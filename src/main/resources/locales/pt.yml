@@ -212,7 +212,7 @@ biomes:
         description: |-
           <gray> Nome de exibição do bioma.
           <gray> Suporta códigos de cor.
-        value: "<gray> Valor Atual: <reset> [name]"
+        value: "<gray> Valor Atual: <reset>[name]"
       deployed:
         name: "<white><bold> Implantado"
         description: |-
@@ -520,7 +520,7 @@ biomes:
         description: |-
           <gray> Alterar nome de exibição
           <gray> do pacote.
-        value: "<yellow> Valor Atual: <reset> [bundle]"
+        value: "<yellow> Valor Atual: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Alterar Ícone"
         description: |-
@@ -754,21 +754,21 @@ biomes:
     island-data-removed: "Dados da ilha de [player] <green> foram removidos."
     confirm-biome-data-deletion: "<yellow> Por favor, confirme que deseja remover todos os biomas de [gamemode]."
     biome-data-removed: "Todos os biomas foram removidos de [gamemode]."
-    click-text-to-purchase: "<yellow> Você desbloqueou <reset> [biome]<reset><yellow>! Clique aqui para comprar."
-    click-text-to-set: "<yellow> Você desbloqueou <reset> [biome]<reset><yellow>! Clique aqui para usar."
-    click-text-to-purchase-other-world: "<yellow> Você desbloqueou <reset> [biome]<reset><yellow> em <reset> [gamemode]<reset><yellow>! Visite aquele mundo para comprar."
-    click-text-to-set-other-world: "<yellow> Você desbloqueou <reset> [biome]<reset><yellow> em <reset> [gamemode]<reset><yellow>! Visite aquele mundo para usar."
+    click-text-to-purchase: "<yellow> Você desbloqueou <reset>[biome]<reset><yellow>! Clique aqui para comprar."
+    click-text-to-set: "<yellow> Você desbloqueou <reset>[biome]<reset><yellow>! Clique aqui para usar."
+    click-text-to-purchase-other-world: "<yellow> Você desbloqueou <reset>[biome]<reset><yellow> em <reset>[gamemode]<reset><yellow>! Visite aquele mundo para comprar."
+    click-text-to-set-other-world: "<yellow> Você desbloqueou <reset>[biome]<reset><yellow> em <reset>[gamemode]<reset><yellow>! Visite aquele mundo para usar."
   messages:
     biome-not-unlocked: "[biome] <reset><red> não está desbloqueado. Você não pode usá-lo."
-    biome-not-purchased: "<red> Você não pode usar <reset> [biome] <reset><red>. Você precisa comprá-lo."
-    biome-cannot-be-unlocked: "<red> Você não pode desbloquear <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Você já comprou <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Você não pode usar <reset>[biome]<reset><red>. Você precisa comprá-lo."
+    biome-cannot-be-unlocked: "<red> Você não pode desbloquear <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Você já comprou <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> requer ter pelo menos nível de ilha: [number]."
     missing-permission: "[biome] <reset><red> requer ter permissão: [permission]."
-    no-credits-buy: "<red> Você não tem créditos suficientes para comprar <reset> [biome] <reset><red>. Custa [number]."
-    no-credits-buy-bank: "<red> Você não tem créditos suficientes em sua conta bancária para comprar <reset> [biome] <reset><red>. Custa [number]."
-    no-items-buy: "<red> Você não tem itens suficientes para comprar <reset> [biome] <reset><red>. Requer [items]."
-    biome-purchased: "<yellow> Você comprou <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> Você não tem créditos suficientes para comprar <reset>[biome]<reset><red>. Custa [number]."
+    no-credits-buy-bank: "<red> Você não tem créditos suficientes em sua conta bancária para comprar <reset>[biome]<reset><red>. Custa [number]."
+    no-items-buy: "<red> Você não tem itens suficientes para comprar <reset>[biome]<reset><red>. Requer [items]."
+    biome-purchased: "<yellow> Você comprou <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Importados [biomes] biomas e [bundles] pacotes."
     start-downloading: "<yellow> Iniciando download da biblioteca."
     update-start: "<green> Iniciando alteração de bioma para [biome] <reset><green> em [number] chunks. <yellow> Tempo estimado: [time] seg."
@@ -776,13 +776,13 @@ biomes:
     waiting: "<green> Adicionada alteração de bioma na fila. <yellow> Tempo de espera estimado: [time] seg."
     biome-already-unlocked: "[biome] <reset><yellow> já está desbloqueado."
     everything-already-bought: "<green> Você já comprou todos os biomas deste modo de jogo."
-    skipping: "<green> Pulando carregamento de <reset> [biome]<reset><green>."
-    overwriting: "<green> Sobrescrevendo <reset> [biome] <reset><green> no cache."
-    imported: "<green> Importado <reset> [biome] <reset><green> no cache."
+    skipping: "<green> Pulando carregamento de <reset>[biome]<reset><green>."
+    overwriting: "<green> Sobrescrevendo <reset>[biome] <reset><green> no cache."
+    imported: "<green> Importado <reset>[biome] <reset><green> no cache."
     migrate-start: "<green> Iniciando migração para novo formato de dados."
     migrate-finish: "<green> Migração para novo formato de dados concluída."
     migrate-valid: "<green> Todos os dados são válidos. Migração não é necessária."
-    bundle-loaded: "<green> Pacote <reset> [bundle] <green> foi carregado."
+    bundle-loaded: "<green> Pacote <reset>[bundle] <green> foi carregado."
     clear-queue: "<green> Fila de tarefas de alteração de bioma para [gamemode] foi limpa."
   errors:
     no-island-data: "<red> A ilha não tem nenhum dado armazenado."

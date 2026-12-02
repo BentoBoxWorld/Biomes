@@ -26,6 +26,7 @@ import world.bentobox.biomes.listeners.JoinLeaveListener;
 import world.bentobox.biomes.managers.BiomesAddonManager;
 import world.bentobox.biomes.managers.BiomesImportManager;
 import world.bentobox.biomes.tasks.UpdateQueue;
+import world.bentobox.biomes.utils.Constants;
 import world.bentobox.biomes.web.WebManager;
 import world.bentobox.greenhouses.Greenhouses;
 import world.bentobox.level.Level;
@@ -300,8 +301,11 @@ public class BiomesAddon extends Addon
         this.saveResource("panels/advanced_panel.yml", false);
         this.saveResource("panels/buy_panel.yml", false);
 
-        // Save template
-        this.saveResource("biomesTemplate.yml", false);
+        // Save templates. Translated copies are offered in the admin template import panel.
+        // Existing files are never overwritten, so admin edits are kept.
+        this.saveResource(Constants.TEMPLATE_FILE + ".yml", false);
+        Constants.TEMPLATE_LANGUAGES.keySet().forEach(suffix ->
+            this.saveResource(Constants.TEMPLATE_FILE + "_" + suffix + ".yml", false));
     }
 
 

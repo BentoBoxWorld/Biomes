@@ -212,7 +212,7 @@ biomes:
         description: |-
           <gray> Biyom için görüntüleme adı.
           <gray> Renk kodlarını destekler.
-        value: "<gray> Geçerli Değer: <reset> [name]"
+        value: "<gray> Geçerli Değer: <reset>[name]"
       deployed:
         name: "<white><bold> Dağıtıldı"
         description: |-
@@ -515,7 +515,7 @@ biomes:
         description: |-
           <gray> Paket görüntüleme adını
           <gray> değiştir.
-        value: "<yellow> Geçerli Değer: <reset> [bundle]"
+        value: "<yellow> Geçerli Değer: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> İkonu Değiştir"
         description: |-
@@ -748,35 +748,35 @@ biomes:
     island-data-removed: "[player] <green> ada verileri kaldırıldı."
     confirm-biome-data-deletion: "<yellow> Lütfen [gamemode] adresindeki tüm biyomları kaldırmak istediğinizi onaylayın."
     biome-data-removed: "Tüm biyomlar [gamemode] adresinden kaldırıldı."
-    click-text-to-purchase: "<yellow> Kilidi açtınız <reset> [biome]<reset><yellow>! Satın almak için buraya tıklayın."
-    click-text-to-set: "<yellow> Kilidi açtınız <reset> [biome]<reset><yellow>! Kullanmak için buraya tıklayın."
-    click-text-to-purchase-other-world: "<yellow> Kilidi açtınız <reset> [biome]<reset><yellow> [gamemode]<reset><yellow> adresinde! Satın almak için o dünyayı ziyaret edin."
-    click-text-to-set-other-world: "<yellow> Kilidi açtınız <reset> [biome]<reset><yellow> [gamemode]<reset><yellow> adresinde! Kullanmak için o dünyayı ziyaret edin."
+    click-text-to-purchase: "<yellow> Kilidi açtınız <reset>[biome]<reset><yellow>! Satın almak için buraya tıklayın."
+    click-text-to-set: "<yellow> Kilidi açtınız <reset>[biome]<reset><yellow>! Kullanmak için buraya tıklayın."
+    click-text-to-purchase-other-world: "<yellow> Kilidi açtınız <reset>[biome]<reset><yellow> [gamemode]<reset><yellow> adresinde! Satın almak için o dünyayı ziyaret edin."
+    click-text-to-set-other-world: "<yellow> Kilidi açtınız <reset>[biome]<reset><yellow> [gamemode]<reset><yellow> adresinde! Kullanmak için o dünyayı ziyaret edin."
   messages:
     biome-not-unlocked: "[biome] <reset><red> kilit açılmadı. Kullanamazsınız."
-    biome-not-purchased: "<red> Kullanamazsınız <reset> [biome] <reset><red>. Satın almanız gerekir."
-    biome-cannot-be-unlocked: "<red> Kilidini açamazsınız <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Zaten satın aldınız <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Kullanamazsınız <reset>[biome]<reset><red>. Satın almanız gerekir."
+    biome-cannot-be-unlocked: "<red> Kilidini açamazsınız <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Zaten satın aldınız <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> en az ada seviyesi gerektirir: [number]."
     missing-permission: "[biome] <reset><red> izin gerektirir: [permission]."
-    no-credits-buy: "<red> Satın almak için yeterli krediniz yok <reset> [biome] <reset><red>. Maliyeti [number]."
-    no-credits-buy-bank: "<red> Satın almak için banka hesabınızda yeterli krediniz yok <reset> [biome] <reset><red>. Maliyeti [number]."
-    no-items-buy: "<red> Satın almak için yeterli öğeniz yok <reset> [biome] <reset><red>. Gerekliliği [items]."
-    biome-purchased: "<yellow> Satın aldınız <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> Satın almak için yeterli krediniz yok <reset>[biome]<reset><red>. Maliyeti [number]."
+    no-credits-buy-bank: "<red> Satın almak için banka hesabınızda yeterli krediniz yok <reset>[biome]<reset><red>. Maliyeti [number]."
+    no-items-buy: "<red> Satın almak için yeterli öğeniz yok <reset>[biome]<reset><red>. Gerekliliği [items]."
+    biome-purchased: "<yellow> Satın aldınız <reset>[biome]<reset><yellow>."
     import-count: "<yellow> [biomes] biyom ve [bundles] paket içe aktarıldı."
     start-downloading: "<yellow> Kütüphane indirmeye başlanıyor."
-    update-start: "<green> Biyomu <reset> [biome] <reset><green> olarak değiştime başlanıyor [number] bölümde. <yellow> Tahmini zaman: [time] sn."
-    update-done: "<green> Biyomu <reset> [biome]<reset><green> olarak değiştirme tamamlandı."
+    update-start: "<green> Biyomu <reset>[biome] <reset><green> olarak değiştime başlanıyor [number] bölümde. <yellow> Tahmini zaman: [time] sn."
+    update-done: "<green> Biyomu <reset>[biome]<reset><green> olarak değiştirme tamamlandı."
     waiting: "<green> Biyom değişikliği kuyrukta eklendi. <yellow> Tahmini bekleme süresi: [time] sn."
     biome-already-unlocked: "[biome] <reset><yellow> zaten kilit açıldı."
     everything-already-bought: "<green> Bu oyun modu için zaten tüm biyomları satın aldınız."
-    skipping: "<green> <reset> [biome]<reset><green> yüklemesi atlanıyor."
-    overwriting: "<green> <reset> [biome] <reset><green> önbellekte üzerine yazılıyor."
-    imported: "<green> <reset> [biome] <reset><green> önbelleğe içe aktarıldı."
+    skipping: "<green> <reset>[biome]<reset><green> yüklemesi atlanıyor."
+    overwriting: "<green> <reset>[biome] <reset><green> önbellekte üzerine yazılıyor."
+    imported: "<green> <reset>[biome] <reset><green> önbelleğe içe aktarıldı."
     migrate-start: "<green> Yeni veri biçimine geçişe başlanıyor."
     migrate-finish: "<green> Yeni veri biçimine geçiş tamamlandı."
     migrate-valid: "<green> Tüm veriler geçerlidir. Geçiş gerekli değildir."
-    bundle-loaded: "<green> Paket <reset> [bundle] <green> yüklendi."
+    bundle-loaded: "<green> Paket <reset>[bundle] <green> yüklendi."
     clear-queue: "<green> [gamemode] için biyom değişiklik görev kuyruğu temizlendi."
   errors:
     no-island-data: "<red> Adanın depolanan verileri yok."

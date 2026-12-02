@@ -198,7 +198,7 @@ biomes:
         description: |-
           <gray> Nosaukums priekš bioma.
           <gray> Atļauj krāsu kodus.
-        value: "<gray> Esošais nosaukums: <reset> [name]"
+        value: "<gray> Esošais nosaukums: <reset>[name]"
       deployed:
         name: "<white><bold> Izlaist"
         description: |-
@@ -469,7 +469,7 @@ biomes:
       bundle_name:
         name: "<white><bold> Mainīt Nosaukumu"
         description: "<gray> Mainīt bundļa nosaukumu."
-        value: "<yellow> Nosaukums: <reset> [bundle]"
+        value: "<yellow> Nosaukums: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Mainīt Ikonu"
         description: ikonu.
@@ -729,24 +729,24 @@ biomes:
     confirm-biome-data-deletion: "<yellow> Lūdzu apstiprini, ka vēlies dzēst visus biomus
       no [gamemode]."
     biome-data-removed: Visi biomi dzēsti no [gamemode].
-    click-text-to-purchase: "<yellow> Tu esi atvēris jaunu biomu: <reset> [biome]<reset><yellow>! Klikšķini
+    click-text-to-purchase: "<yellow> Tu esi atvēris jaunu biomu: <reset>[biome]<reset><yellow>! Klikšķini
       šeit, lai nopirktu."
-    click-text-to-set: "<yellow>Tu esi atvēris jaunu biomu: <reset> [biome]<reset><yellow>! Klikšķini šeit,
+    click-text-to-set: "<yellow>Tu esi atvēris jaunu biomu: <reset>[biome]<reset><yellow>! Klikšķini šeit,
       lai izmantotu."
   messages:
     biome-not-unlocked: "[biome] <reset><red> nav atvērts. Tu nevari to lietot."
-    biome-not-purchased: "<red> Tu nevari lietot <reset> [biome] <reset><red>. Tev tas ir jānopērk."
-    biome-cannot-be-unlocked: "<red> Tu nevari atvērt <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Tu jau esi nopircis <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Tu nevari lietot <reset>[biome]<reset><red>. Tev tas ir jānopērk."
+    biome-cannot-be-unlocked: "<red> Tu nevari atvērt <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Tu jau esi nopircis <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <red> nepieciešams vismaz [number] salas līmenis."
     missing-permission: "[biome] <red> nepieciešama atļauja: [permission]."
-    no-credits-buy: "<red> Tev nav pietiekoši daudz naudas, lai nopirktu <reset> [biome] <reset><red>.
+    no-credits-buy: "<red> Tev nav pietiekoši daudz naudas, lai nopirktu <reset>[biome]<reset><red>.
       Tas maksā [number]."
     no-credits-buy-bank: "<red> Tavā bankas kontā nav pietiekoši daudz naudas, lai nopirktu
-      <reset> [biome] <reset><red>. Tas maksā [number]."
-    no-items-buy: "<red> Tev nav pietiekoši daudz lietas, lai nopirktu <reset> [biome] <reset><red>.
+      <reset>[biome]<reset><red>. Tas maksā [number]."
+    no-items-buy: "<red> Tev nav pietiekoši daudz lietas, lai nopirktu <reset>[biome]<reset><red>.
       Tev nepieciešams [items]."
-    biome-purchased: "<yellow> Tu esi iegādājies <reset> [biome]."
+    biome-purchased: "<yellow> Tu esi iegādājies <reset>[biome]."
     import-count: "<yellow> Ielādēti [biomes] biomi un [bundles] bundļi."
     start-downloading: "<yellow> Sāk bibliotēkas lejupielādi."
     update-start: "<green> Sāk bioma [biome] izmaiņu iekš [number] čunkiem. <yellow> Aptuvenais
@@ -756,13 +756,13 @@ biomes:
     biome-already-unlocked: "<reset> [biome] <yellow> jau ir atvērta."
     everything-already-bought: "<green> Tu jau esi nopircis visus biomus priekš šī spēles
       režīma."
-    skipping: "<green> Izlaiž ielādi: <reset> [biome] <reset><green>."
-    overwriting: "<green> Pārraksta <reset> [biome] <reset><green> atmiņā."
-    imported: "<green> Ielādē <reset> [biome] <reset><green> atmiņā."
+    skipping: "<green> Izlaiž ielādi: <reset>[biome]<reset><green>."
+    overwriting: "<green> Pārraksta <reset>[biome] <reset><green> atmiņā."
+    imported: "<green> Ielādē <reset>[biome] <reset><green> atmiņā."
     migrate-start: "<green> Sāk migrēšanu uz jauno datu formātu."
     migrate-finish: "<green> Migrācija uz jauno datu formātu pabeigta."
     migrate-valid: "<green> Visi dati ir korekti. Migrācija nav nepieciešama."
-    bundle-loaded: "<green> Bundlis <reset> [bundle] <green> ir ielādēts."
+    bundle-loaded: "<green> Bundlis <reset>[bundle] <green> ir ielādēts."
   errors:
     no-island-data: "<red> Esošajai salai nav saglabāti nekādi dati."
     no-biomes-admin: "<red> Esošajam spēles režīmam nav uzstādīts neviens bioms. Lūdzu

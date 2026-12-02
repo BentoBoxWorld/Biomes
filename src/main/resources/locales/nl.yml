@@ -188,7 +188,7 @@ biomes:
         description: |-
           <gray> Weergavenaam voor klimaat.
           <gray> Staat kleur codes toe.
-        value: "<gray> Huidige waarde: <reset> [name]"
+        value: "<gray> Huidige waarde: <reset>[name]"
       deployed:
         name: "<white><bold> geïmplementeerd"
         description: |-
@@ -449,7 +449,7 @@ biomes:
       bundle_name:
         name: "<white><bold> Verander naam"
         description: "<gray> Verander bundel weergave-naam"
-        value: "<yellow> Huidige waarde: <reset> [bundle]"
+        value: "<yellow> Huidige waarde: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Verander icoon"
         description: "<gray> Verander bundel icoon"
@@ -673,24 +673,24 @@ biomes:
     confirm-biome-data-deletion: "<yellow> Bevestig dat je alle klimaat-data wil verwijderen
       voor [gamemode]."
     biome-data-removed: Alle klimaten zijn verwijderd van [gamemode].
-    click-text-to-purchase: "<yellow> You Je hebt <reset> [biome]<reset><yellow>ontgrendeld! Klik hier om
+    click-text-to-purchase: "<yellow> You Je hebt <reset>[biome]<reset><yellow>ontgrendeld! Klik hier om
       het te kopen."
-    click-text-to-set: "<yellow> You Je hebt <reset> [biome]<reset><yellow>ontgrendeld! Klik hier om het
+    click-text-to-set: "<yellow> You Je hebt <reset>[biome]<reset><yellow>ontgrendeld! Klik hier om het
       te gebruiken."
   messages:
     biome-not-unlocked: "[biome] <reset><red> is niet ontgrendeld. Je kan het niet gebruiken."
-    biome-not-purchased: "<red> You kan <reset> [biome] <reset><red>niet gebruiken. Je moet het eerst
+    biome-not-purchased: "<red> You kan <reset>[biome] <reset><red>niet gebruiken. Je moet het eerst
       kopen."
     biome-cannot-be-unlocked: "<reset> [biome] <reset><red>kan niet ontgrendeld worden."
-    biome-already-purchased: "<red> Je hebt klimaat <reset> [biome] <reset><red>al gekocht."
+    biome-already-purchased: "<red> Je hebt klimaat <reset>[biome] <reset><red>al gekocht."
     island-level-not-reached: "<red> Voor <reset>[biome] <reset><red> heb je minimaal eiland level
       [number] nodig."
     missing-permission: "[biome] <reset><red> heeft permissie: [permission] nodig."
-    no-credits-buy: "<red> Je hebt niet genoeg credits om <reset> [biome] <reset><red> te kopen. Het
+    no-credits-buy: "<red> Je hebt niet genoeg credits om <reset>[biome] <reset><red> te kopen. Het
       kost [number]."
     no-credits-buy-bank: "<red> Je hebt niet genoeg credits in je bank-account om <reset>
       [biome] <reset><red> te kopen. Het kost [number]."
-    no-items-buy: "<red> Je hebt niet genoeg items om <reset> [biome] <reset><red> te kopen. Het kost
+    no-items-buy: "<red> Je hebt niet genoeg items om <reset>[biome] <reset><red> te kopen. Het kost
       [items]."
     biome-purchased: "<yellow> Je hebt <reset>[biome]<reset><yellow> gekocht."
     import-count: "<yellow> [biomes] klimaten en [bundles] bundels geïmporteerd."
@@ -702,13 +702,13 @@ biomes:
       [time] sec."
     biome-already-unlocked: "[biome] <reset><yellow> is al ontgrendeld."
     everything-already-bought: "<green> Je hebt alle klimaten al gekocht voor deze gamemode."
-    skipping: "<green> Laden van <reset> [biome]<reset><green> overgeslagen."
+    skipping: "<green> Laden van <reset>[biome]<reset><green> overgeslagen."
     overwriting: "<reset> [biome] <reset><green> aan het overschrijven in cache."
     imported: "<reset> [biome] <green> is geïmporteerd in de cache."
     migrate-start: "<green> Migratie naar een nieuw data-formaat is begonnen."
     migrate-finish: "<green> Migratie naar een nieuw data-formaat is klaar."
     migrate-valid: "<green> Alle data is geldig. Migratie is niet nodig."
-    bundle-loaded: "<green> Bundel <reset> [bundle] <green> is geladen."
+    bundle-loaded: "<green> Bundel <reset>[bundle] <green> is geladen."
   errors:
     no-island-data: "<red> Er is geen data opgeslagen voor dit eiland."
     no-biomes-admin: "<red> Huidige GameMode heeft geen bruikbaar klimaat. Importeer

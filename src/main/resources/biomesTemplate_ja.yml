@@ -1,0 +1,925 @@
+##########################################################################################
+# Biomes template — 日本語 (ja)
+# Same biomes, tiers, costs and bundles as the English biomesTemplate.yml; only names and
+# descriptions are translated. Biome names are the official in-game names.
+# Use: copy to the Biomes addon folder, then /<admin> biomes import biomesTemplate_ja
+# or rename it to biomesTemplate.yml before the first start to make it the default.
+##########################################################################################
+# Example biomesTemplate.yml file. This format is not compatible with ASkyBlock format.
+# Use the biomes import command to import the biomes to your world.
+# For example: /bsbadmin biomes import <file_name>
+# Once biomes are imported, you can edit them directly via admin menu.
+##########################################################################################
+# File format.
+# biomes:                                     # Internal Data Structure. DO NOT CHANGE!
+#  <unique_name>:                             # Unique name for the biome. Required!
+#    biome: <BIOME>                           # Spigot BIOME TYPE. Valid values can be found in link below. Required!
+#    environment: <ENVIRONMENT>               # Spigot WORLD ENVIRONMENT TYPE. World environment value. Default Normal.
+#    name: <String>                           # String. Custom name for biome. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    order: <Integer>                         # Integer. Order of current biome. Default -1.
+#    unlock:                                  # Section that configures biomes unlock/buy options. Not required.
+#      level: <Long>                          # Minimal island level for biome to be unlockable. Requires Level addon. Default 0.
+#      permission: [<String>]                 # Set of permissions for biome to be unlockable. Default empty.
+#      cost: <Double>                         # Purchase cost (once) for biome. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for purchasing biome (once). Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#    change:                                  # Section that configures cost for each biome usage. Not required.
+#      mode: <Mode>                           # Mode how cost is applied. Supported values: STATIC - price never changes, PER_BLOCK - cost is applied for each block in area, PER_USAGE - cost increases by [increment] after each usage. Default STATIC.
+#      cost: <Double>                         # Biome change cost. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for changing biome. Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#      increment: <Double>                    # Increment for all costs (money and items) if usage is set to PER_USAGE. Default 0. (works as static)
+#
+# bundles:                                    # Internal Data Structure.
+#  <unique_name>:                             # Unique name for the bundle. Required!
+#    name: <String>                           # String. Custom name for bundle. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    biomes: [<String>]                       # Set of <unique_names> that you used in biomes section. Default empty.
+##########################################################################################
+# There exists a lot of biomes in Minecraft. The list of the latest supported biome types
+# can be found here:
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html#enum.constant.summary
+# All these biomes are valid for adding in BiomesList. By default only meaningful for
+# skyblock will be added.
+##########################################################################################
+# Icon supports any viewable item from inventory. However, it does not support enchantments
+# and amount.
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+##########################################################################################
+# Environment supports 3 default Minecraft environments:
+#   - `normal` - for overworld
+#   - `nether` - for the nether
+#   - `the_end` - for the end
+# If value is not specified or is not one of these three, normal will be used.
+##########################################################################################
+# Change Mode supports 3 values:
+#   - `STATIC` - cost never changes. Always requires the same amount of money and items.
+#   - `PER_BLOCK` - cost is calculated by number of blocks in selected area. Be aware, players can only hold as many items as there are space in inventory.
+#   - `PER_USAGE` - cost is increased after each time that biome is used. Increment value can be specified.
+# If value is not specified or is not one of these three, static will be used.
+##########################################################################################
+#
+# Biomes are organized by unlock level for easy progression reference.
+# Comments above each biome show what unique mobs/features that biome provides.
+biomes:
+  # ==================== STARTER TIER (Level 0) ====================
+  # Sheep, Pig, Chicken, Cow, Donkey, Horse
+  fields:
+    biome: PLAINS
+    environment: NORMAL
+    name: '<white><bold> 平原'
+    description: |-
+      <gray> ヒツジ、ブタ、ウシ、
+      <gray> ニワトリ、ウマ、ロバが
+      <gray> のびのびと暮らす平和な草原。
+      <gray> 最初の牧場にぴったりです。
+    icon: GRASS_BLOCK
+    change:
+      mode: STATIC
+      cost: 100
+  # Red Fox, Rabbit (brown/gold)
+  taiga:
+    biome: TAIGA
+    environment: NORMAL
+    name: '<white><bold> タイガ'
+    description: |-
+      <gray> キツネとウサギがたくさん
+      <gray> 暮らす寒い森。狩りにも、
+      <gray> 居心地のいい小屋を
+      <gray> 建てるのにも最適です。
+    icon: FERN
+    change:
+      mode: STATIC
+      cost: 100
+  # Dolphins, Cod, Squid
+  simple_ocean:
+    biome: DEEP_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 深海'
+    description: |-
+      <gray> タラとイカが豊富な深い海。
+      <gray> 漁業や海の探索に
+      <gray> 欠かせません。
+    icon: COD
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - COD_BUCKET:1
+  # ==================== EARLY TIER (Level 5-20) ====================
+  # Frogs, Mud
+  mangrove_swamp:
+    biome: MANGROVE_SWAMP
+    environment: NORMAL
+    name: '<white><bold> マングローブの沼地'
+    description: |-
+      <gray> マングローブの根が水に浸かり、
+      <gray> 夕暮れにカエルが歌う沼地。
+      <gray> 泥だらけでも魔法のよう。
+    icon: MANGROVE_PROPAGULE
+    unlock:
+      level: 5
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - MUD:32
+  # Rabbits (white), Igloos
+  snowy_plains:
+    biome: SNOWY_PLAINS
+    environment: NORMAL
+    name: '<white><bold> 雪原'
+    description: |-
+      <gray> 白いウサギが雪の下に
+      <gray> 巣穴を掘る、定番の雪景色。
+      <gray> 雪の砦づくりにぴったり。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 8
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - SNOW_BLOCK:32
+  # Sunflowers, Bees
+  sunflower_plains:
+    biome: SUNFLOWER_PLAINS
+    environment: NORMAL
+    name: '<white><bold> ヒマワリ平原'
+    description: |-
+      <gray> ミツバチが飛び交う
+      <gray> 果てしないヒマワリ畑。
+      <gray> 景色もよく、
+      <gray> ハチミツ集めに最適です。
+    icon: SUNFLOWER
+    unlock:
+      level: 8
+      items:
+        - SUNFLOWER:16
+    change:
+      mode: STATIC
+      cost: 200
+  # Tropical Fish, Puffer fish
+  warm_ocean:
+    biome: WARM_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 暖かい海'
+    description: |-
+      <gray> 色とりどりの魚やフグが
+      <gray> 泳ぐ熱帯の海。
+      <gray> 珍しい魚を集めるなら
+      <gray> 欠かせません。
+    icon: TROPICAL_FISH
+    unlock:
+      level: 10
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - TROPICAL_FISH_BUCKET:1
+  # Turtle
+  beach:
+    biome: BEACH
+    environment: NORMAL
+    name: '<white><bold> 砂浜'
+    description: |-
+      <gray> カメが卵を産む黄金の浜辺。
+      <gray> カメの飼育や
+      <gray> 南国風の建築に
+      <gray> 欠かせません。
+    icon: TURTLE_EGG
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 250
+  # Salmon, Polar Bears
+  frozen_water:
+    biome: FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 凍った海'
+    description: |-
+      <gray> サケが泳ぎ、シロクマが
+      <gray> 歩き回る凍てつく海。
+      <gray> 厳しくも美しく、
+      <gray> 資源も豊富です。
+    icon: ICE
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - ICE:20
+  # Rocky coastline
+  stony_shore:
+    biome: STONY_SHORE
+    environment: NORMAL
+    name: '<white><bold> 石だらけの海岸'
+    description: |-
+      <gray> 岩と海がぶつかり合う
+      <gray> 石だらけの海岸。
+      <gray> 迫力ある海辺の建築に
+      <gray> うってつけです。
+    icon: ANDESITE
+    unlock:
+      level: 18
+    change:
+      mode: STATIC
+      cost: 250
+  # Cherry trees, Bees
+  cherry_grove:
+    biome: CHERRY_GROVE
+    environment: NORMAL
+    name: '<white><bold> サクラの林'
+    description: |-
+      <gray> 桜の花に包まれた
+      <gray> 穏やかな場所。ミツバチが
+      <gray> 飛び交い、春が
+      <gray> 終わることはありません。
+    icon: CHERRY_LOG
+    unlock:
+      level: 20
+      items:
+        - CHERRY_LOG:15
+    change:
+      mode: STATIC
+      cost: 350
+  # No Rain, Husks
+  desert:
+    biome: DESERT
+    environment: NORMAL
+    name: '<white><bold> 砂漠'
+    description: |-
+      <gray> 雨が一滴も降らない
+      <gray> 灼熱の荒れ地。
+      <gray> 天気を気にせず
+      <gray> 建築に打ち込めます。
+    icon: SAND
+    unlock:
+      level: 20
+      items:
+        - SAND:32
+    change:
+      mode: STATIC
+      cost: 400
+  # ==================== MID TIER (Level 25-50) ====================
+  # Wind effects
+  windswept_savanna:
+    biome: WINDSWEPT_SAVANNA
+    environment: NORMAL
+    name: '<white><bold> 吹きさらしのサバンナ'
+    description: |-
+      <gray> 風が吹き荒れる草原と、
+      <gray> ダイナミックな地形。
+      <gray> 広々として美しく、
+      <gray> 大規模な建築に最適です。
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 25
+    change:
+      mode: STATIC
+      cost: 300
+  # Sparse jungle features
+  sparse_jungle:
+    biome: SPARSE_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> まばらなジャングル'
+    description: |-
+      <gray> 竹とまばらな木々が
+      <gray> 独特の景色をつくる
+      <gray> 開けたジャングル。
+      <gray> 穏やかなジャングルです。
+    icon: BAMBOO
+    unlock:
+      level: 30
+      items:
+        - JUNGLE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 400
+  # Wolves, Old growth trees
+  old_growth_pine_taiga:
+    biome: OLD_GROWTH_PINE_TAIGA
+    environment: NORMAL
+    name: '<white><bold> マツの原生林'
+    description: |-
+      <gray> そびえ立つマツの古い森。
+      <gray> オオカミが遠吠えし、
+      <gray> 地面はポドゾルに
+      <gray> 覆われています。
+    icon: SPRUCE_SAPLING
+    unlock:
+      level: 35
+    change:
+      mode: STATIC
+      cost: 500
+      items:
+        - SPRUCE_SAPLING:10
+  # Dark Oak, dense canopy, atmosphere
+  dark_forest:
+    biome: DARK_FOREST
+    environment: NORMAL
+    name: '<white><bold> 暗い森'
+    description: |-
+      <gray> 永遠の闇に包まれた、
+      <gray> うっそうとした暗い森。
+      <gray> 不気味ですが、
+      <gray> ダークオークと冒険の宝庫。
+    icon: DARK_OAK_LOG
+    unlock:
+      level: 35
+      items:
+        - DARK_OAK_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - DARK_OAK_LOG:24
+  # Poplar trees with orange, red and yellow leaves (added in 26.3)
+  dappled_forest:
+    biome: DAPPLED_FOREST
+    environment: NORMAL
+    name: '<white><bold> まだらな森'
+    description: |-
+      <gray> オレンジ、赤、黄色の葉が
+      <gray> まだらに彩る
+      <gray> 明るいポプラの森。
+      <gray> 一年中が紅葉の季節です。
+    icon: ORANGE_POPLAR_LEAVES
+    unlock:
+      level: 38
+      items:
+        - POPLAR_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - POPLAR_LOG:24
+  # Goats, Wildflowers
+  meadow:
+    biome: MEADOW
+    environment: NORMAL
+    name: '<white><bold> 草地'
+    description: |-
+      <gray> ヤギと野の花が広がる、
+      <gray> なだらかで美しい草原。
+      <gray> 牧歌的な建築や
+      <gray> 放牧にぴったりです。
+    icon: ALLIUM
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 600
+      items:
+        - GRASS_BLOCK:32
+  # Llama
+  savanna:
+    biome: SAVANNA_PLATEAU
+    environment: NORMAL
+    name: '<white><bold> サバンナの高原'
+    description: |-
+      <gray> ラマが自由に歩き回る
+      <gray> 乾いた草原。放牧にも
+      <gray> アカシアの栽培にも
+      <gray> 最適です。
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 400
+      items:
+        - ACACIA_SAPLING:12
+  # Wolf, White Rabbit, White Fox
+  cold_fields:
+    biome: SNOWY_TAIGA
+    environment: NORMAL
+    name: '<white><bold> 雪のタイガ'
+    description: |-
+      <gray> 白いウサギやキツネが
+      <gray> たくましく暮らす極寒の地。
+      <gray> 極地の建築家に贈る
+      <gray> 厳しい美しさ。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 45
+    change:
+      mode: STATIC
+      cost: 500
+  # Wind-battered trees
+  windswept_forest:
+    biome: WINDSWEPT_FOREST
+    environment: NORMAL
+    name: '<white><bold> 吹きさらしの森'
+    description: |-
+      <gray> 容赦ない風に
+      <gray> 形づくられた古い森。
+      <gray> 風を感じる建築テーマに
+      <gray> ぴったりです。
+    icon: OAK_LEAVES
+    unlock:
+      level: 45
+      items:
+        - OAK_LOG:16
+    change:
+      mode: STATIC
+      cost: 600
+  # Frozen river
+  frozen_river:
+    biome: FROZEN_RIVER
+    environment: NORMAL
+    name: '<white><bold> 凍った川'
+    description: |-
+      <gray> 時が止まったように凍った川。
+      <gray> 氷上の釣りと凍てつく景色が
+      <gray> 冬の楽園をつくります。
+    icon: ICE
+    unlock:
+      level: 48
+      items:
+        - ICE:16
+    change:
+      mode: STATIC
+      cost: 500
+  # ==================== ADVANCED TIER (Level 50-75) ====================
+  # Parrots, Ocelot, Panda
+  jungle:
+    biome: JUNGLE
+    environment: NORMAL
+    name: '<white><bold> ジャングル'
+    description: |-
+      <gray> オウム、ヤマネコ、パンダが
+      <gray> 暮らす深い熱帯雨林。
+      <gray> 最も多様なバイオームの
+      <gray> ひとつです。
+    icon: JUNGLE_SAPLING
+    unlock:
+      level: 50
+    change:
+      mode: STATIC
+      cost: 500
+  # Eroded cliffs, terracotta
+  eroded_badlands:
+    biome: ERODED_BADLANDS
+    environment: NORMAL
+    name: '<white><bold> 侵食された荒野'
+    description: |-
+      <gray> オレンジと赤のテラコッタが
+      <gray> 重なる見事な縞模様の崖。
+      <gray> 大規模な地形づくりに
+      <gray> うってつけです。
+    icon: ORANGE_TERRACOTTA
+    unlock:
+      level: 50
+      items:
+        - TERRACOTTA:20
+    change:
+      mode: STATIC
+      cost: 700
+  # Axolotl, Glow squid
+  pretty_caves:
+    biome: LUSH_CAVES
+    environment: NORMAL
+    name: '<white><bold> 繁茂した洞窟'
+    description: |-
+      <gray> ウーパールーパーが泳ぎ、
+      <gray> ヒカリイカが暗闇を照らす
+      <gray> 緑あふれる地下世界。
+    icon: FLOWERING_AZALEA
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 700
+      items:
+        - MOSS_BLOCK:64
+  # Pandas, Bamboo farms
+  bamboo_jungle:
+    biome: BAMBOO_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> 竹林'
+    description: |-
+      <gray> パンダがひたすら食べ続ける
+      <gray> そびえ立つ竹林。
+      <gray> 竹の栽培やパンダの
+      <gray> 繁殖にぴったりです。
+    icon: BAMBOO
+    unlock:
+      level: 55
+    change:
+      mode: PER_USAGE
+      cost: 700
+      increment: 50
+      items:
+        - BAMBOO:20
+  # Polar bears, icebergs
+  deep_frozen_ocean:
+    biome: DEEP_FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 凍った深海'
+    description: |-
+      <gray> 氷山が漂い、シロクマが
+      <gray> 氷の上を歩き回る
+      <gray> 冷たく深い海。
+    icon: BLUE_ICE
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - BLUE_ICE:32
+  # Flowers, Bees
+  forest:
+    biome: FLOWER_FOREST
+    environment: NORMAL
+    name: '<white><bold> 花の森'
+    description: |-
+      <gray> どんなミツバチも
+      <gray> 住みたがる楽園。
+      <gray> 望むかぎりの花が
+      <gray> ここに咲き誇ります。
+    icon: ORANGE_TULIP
+    unlock:
+      level: 60
+    change:
+      mode: STATIC
+      cost: 700
+  # Dripstone formations
+  dripstone_caves:
+    biome: DRIPSTONE_CAVES
+    environment: NORMAL
+    name: '<white><bold> 鍾乳洞'
+    description: |-
+      <gray> 鍾乳石が垂れ下がる
+      <gray> 地下の洞窟。異世界のような
+      <gray> 雰囲気を持つ
+      <gray> 独特な洞窟バイオーム。
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - POINTED_DRIPSTONE:32
+  # Sulfur, Sulfur Spikes, Cinnabar (added in 26.3)
+  sulfur_caves:
+    biome: SULFUR_CAVES
+    environment: NORMAL
+    name: '<white><bold> 硫黄の洞窟'
+    description: |-
+      <gray> 黄色い硫黄と
+      <gray> 鋭くとがった硫黄に覆われた、
+      <gray> 鼻をつく匂いの洞窟。
+      <gray> 奇妙な火山の地下世界。
+    icon: SULFUR
+    unlock:
+      level: 68
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - SULFUR:32
+  # Slime, Blue Orchid, Witch Huts
+  swamp:
+    biome: SWAMP
+    environment: NORMAL
+    name: '<white><bold> 沼地'
+    description: |-
+      <gray> スライムが跳ね、
+      <gray> ヒスイランが咲く
+      <gray> 薄暗い湿地。スライム
+      <gray> トラップに欠かせません。
+    icon: BLUE_ORCHID
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 800
+  # Goats, Snowy slopes
+  snowy_slopes:
+    biome: SNOWY_SLOPES
+    environment: NORMAL
+    name: '<white><bold> 雪の斜面'
+    description: |-
+      <gray> ヤギが崖から崖へ跳び、
+      <gray> 雪崩がとどろく
+      <gray> 険しい雪の斜面。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - SNOW_BLOCK:64
+  # Jagged mountain peaks
+  jagged_peaks:
+    biome: JAGGED_PEAKS
+    environment: NORMAL
+    name: '<white><bold> 尖った山頂'
+    description: |-
+      <gray> 鋭い崖がそびえる
+      <gray> 危険な山々。登る者は
+      <gray> わずかですが、勇者には
+      <gray> 壮大な眺めが待っています。
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - STONE:64
+  # Powder snow, spruce trees
+  grove:
+    biome: GROVE
+    environment: NORMAL
+    name: '<white><bold> 林'
+    description: |-
+      <gray> 粉雪が静かに舞い落ちる
+      <gray> 雪の針葉樹林。
+      <gray> 穏やかな冬景色に
+      <gray> ぴったりです。
+    icon: POWDER_SNOW_BUCKET
+    unlock:
+      level: 40
+      items:
+        - SPRUCE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 600
+  # ==================== HIGH TIER (Level 75-100) ====================
+  # Water features
+  river:
+    biome: RIVER
+    environment: NORMAL
+    name: '<white><bold> 河川'
+    description: |-
+      <gray> 自然と水が出会う
+      <gray> ゆったりとした川。
+      <gray> 島に美しい水路を
+      <gray> つくるのに最適です。
+    icon: WATER_BUCKET
+    unlock:
+      level: 85
+    change:
+      mode: STATIC
+      cost: 400
+  # Ice towers
+  ice_spikes:
+    biome: ICE_SPIKES
+    environment: NORMAL
+    name: '<white><bold> 氷樹'
+    description: |-
+      <gray> 凍った大地からそびえ立つ
+      <gray> 氷の塔。珍しく
+      <gray> 壮観な氷の世界です。
+    icon: ICE
+    unlock:
+      level: 90
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - ICE:64
+  # Ice-capped peaks
+  frozen_peaks:
+    biome: FROZEN_PEAKS
+    environment: NORMAL
+    name: '<white><bold> 凍った山頂'
+    description: |-
+      <gray> どこよりも寒さが厳しい、
+      <gray> 氷に覆われた山頂。
+      <gray> 最上級の山岳バイオーム。
+    icon: PACKED_ICE
+    unlock:
+      level: 95
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SNOW_BLOCK:64
+  # ==================== ELITE TIER (Level 150-200) ====================
+  # Mushroom Cow, no hostile mobs
+  mushroom_fields:
+    biome: MUSHROOM_FIELDS
+    environment: NORMAL
+    name: '<white><bold> キノコ島'
+    description: |-
+      <gray> キノコが大きく育ち、
+      <gray> 赤いウシが暮らし、
+      <gray> 敵対モブが一切
+      <gray> 湧かない不思議な楽園。
+    icon: MYCELIUM
+    unlock:
+      level: 160
+      items:
+        - BROWN_MUSHROOM:21
+    change:
+      mode: PER_USAGE
+      cost: 3000
+      increment: 300
+      items:
+        - RED_MUSHROOM:64
+  # The Creaking, Pale Oak
+  pale_garden:
+    biome: PALE_GARDEN
+    environment: NORMAL
+    name: '<white><bold> ペールガーデン'
+    description: |-
+      <gray> 白い樹皮の木々が並ぶ
+      <gray> 不気味で神秘的な青白い森。
+      <gray> ほかに類を見ないモブ、
+      <gray> クリーキングのすみか。
+    icon: PALE_OAK_LOG
+    unlock:
+      level: 180
+      items:
+        - PALE_OAK_LOG:16
+    change:
+      mode: PER_USAGE
+      cost: 2000
+      increment: 200
+      items:
+        - PALE_OAK_LOG:20
+  # Warden, Sculk
+  deep_dark:
+    biome: DEEP_DARK
+    environment: NORMAL
+    name: '<white><bold> ディープダーク'
+    description: |-
+      <gray> 闇が生きているかのような
+      <gray> 地下深く。ウォーデンが
+      <gray> うろつきます。最も勇敢な
+      <gray> 者だけが足を踏み入れます。
+    icon: SCULK
+    unlock:
+      level: 180
+    change:
+      mode: STATIC
+      cost: 2500
+      items:
+        - SCULK:32
+  # End dimension
+  the_end:
+    biome: THE_END
+    environment: THE_END
+    name: '<white><bold> ジ・エンド'
+    description: |-
+      <gray> かつてドラゴンが支配した
+      <gray> ジ・エンド。虚無と石の
+      <gray> 荒涼とした王国は、
+      <gray> 究極の建築家の舞台です。
+    icon: END_STONE
+    unlock:
+      level: 200
+    change:
+      mode: STATIC
+      cost: 1500
+      items:
+        - END_STONE:64
+        - PURPUR_BLOCK:20
+  # ==================== NETHER TIER (Level 220+) ====================
+  # Default Nether Biome
+  hell:
+    biome: NETHER_WASTES
+    environment: NETHER
+    name: '<white><bold> ネザーの荒地'
+    description: |-
+      <gray> 炎と溶岩に満ちた
+      <gray> おなじみのネザーの荒地。
+      <gray> ほかのすべてのネザー
+      <gray> バイオームへの入り口です。
+    icon: NETHERRACK
+    unlock:
+      level: 220
+    change:
+      mode: STATIC
+      cost: 1200
+  # Piglins and Hoglins
+  red_forest:
+    biome: CRIMSON_FOREST
+    environment: NETHER
+    name: '<white><bold> 真紅の森'
+    description: |-
+      <gray> ピグリンが取引をし、
+      <gray> ホグリンが突進する真紅の森。
+      <gray> 地獄にも
+      <gray> 生命は息づいています。
+    icon: CRIMSON_FUNGUS
+    unlock:
+      level: 225
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - CRIMSON_FUNGUS:3
+  # Magma Cube
+  basalt:
+    biome: BASALT_DELTAS
+    environment: NETHER
+    name: '<white><bold> 玄武岩の三角州'
+    description: |-
+      <gray> マグマキューブが
+      <gray> 暗い石の柱の間を
+      <gray> 跳ね回る、
+      <gray> 火山性の玄武岩地帯。
+    icon: BASALT
+    unlock:
+      level: 230
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - BASALT:64
+  # Technically, no hostile mobs spawn here
+  cyan_forest:
+    biome: WARPED_FOREST
+    environment: NETHER
+    name: '<white><bold> 歪んだ森'
+    description: |-
+      <gray> ネザーで唯一の安全な場所。
+      <gray> この穏やかな歪んだ森には
+      <gray> 敵対モブが湧きません。
+    icon: WARPED_FUNGUS
+    unlock:
+      level: 235
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - WARPED_FUNGUS:3
+  # Skeletons and Ghasts
+  lost_souls:
+    biome: SOUL_SAND_VALLEY
+    environment: NETHER
+    name: '<white><bold> ソウルサンドの谷'
+    description: |-
+      <gray> ガストが泣き叫び、
+      <gray> スケルトンがさまよう
+      <gray> 呪われた谷。長居をすると
+      <gray> 二度と出られないかも。
+    icon: SOUL_SAND
+    unlock:
+      level: 240
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SOUL_SAND:64
+# ==================== BUNDLES ====================
+bundles:
+  starter_bundle:
+    name: '<white><bold> スターターセット'
+    description: |-
+      <gray> 島の冒険を始めるのに
+      <gray> 必要なものがすべて。
+      <gray> 初心者のための
+      <gray> 5つの基本バイオーム。
+    icon: GRASS_BLOCK
+    biomes:
+      - fields
+      - taiga
+      - simple_ocean
+      - mangrove_swamp
+      - snowy_plains
+  explorer_bundle:
+    name: '<white><bold> 探検家セット'
+    description: |-
+      <gray> 多彩でわくわくする
+      <gray> バイオームで視野を
+      <gray> 広げよう。すべてを探検
+      <gray> したいプレイヤーに。
+    icon: COMPASS
+    biomes:
+      - desert
+      - beach
+      - savanna
+      - jungle
+      - dark_forest
+      - meadow
+      - cherry_grove
+  nether_end_bundle:
+    name: '<white><bold> ネザー＆エンドセット'
+    description: |-
+      <gray> オーバーワールドの先に
+      <gray> ある次元を解放しよう。
+      <gray> 究極の力を求める
+      <gray> 冒険者のために。
+    icon: NETHERRACK
+    biomes:
+      - hell
+      - basalt
+      - lost_souls
+      - red_forest
+      - cyan_forest
+      - the_end

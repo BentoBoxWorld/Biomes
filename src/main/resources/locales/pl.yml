@@ -186,7 +186,7 @@ biomes:
         description: |-
           <gray> Wyświetlana nazwa biomu.
           <gray> Obsługuje kody kolorów.
-        value: "<gray> Bieżąca wartość: <reset> [name]"
+        value: "<gray> Bieżąca wartość: <reset>[name]"
       deployed:
         name: "<white><bold> Wdrożono"
         description: |-
@@ -465,7 +465,7 @@ biomes:
         description: |-
           <gray> Zmień wyświetlanie pakietu
           <gray> imię.
-        value: "<yellow> Bieżąca wartość: <reset> [bundle]"
+        value: "<yellow> Bieżąca wartość: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Zmień ikonę"
         description: "<gray> Zmień ikonę pakietu."
@@ -694,24 +694,24 @@ biomes:
     confirm-biome-data-deletion: "<yellow> Potwierdź, że chcesz usunąć wszystkie biomy z
       [gamemode]."
     biome-data-removed: Wszystkie biomy są usuwane z [gamemode].
-    click-text-to-purchase: "<yellow> Odblokowałeś <reset> [biome]<reset><yellow>! Kliknij tutaj, aby go
+    click-text-to-purchase: "<yellow> Odblokowałeś <reset>[biome]<reset><yellow>! Kliknij tutaj, aby go
       kupić."
-    click-text-to-set: "<yellow> Odblokowałeś <reset> [biome]<reset><yellow>! Kliknij tutaj, aby z niego
+    click-text-to-set: "<yellow> Odblokowałeś <reset>[biome]<reset><yellow>! Kliknij tutaj, aby z niego
       skorzystać."
   messages:
     biome-not-unlocked: "[biome] <reset><red> nie jest odblokowany. Nie możesz tego użyć."
-    biome-not-purchased: "<red> Nie można używać <reset> [biome] <reset><red>. Musisz go kupić."
-    biome-cannot-be-unlocked: "<red> Nie można odblokować <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Kupiłeś już <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Nie można używać <reset>[biome]<reset><red>. Musisz go kupić."
+    biome-cannot-be-unlocked: "<red> Nie można odblokować <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Kupiłeś już <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <red> wymaga przynajmniej poziomu wyspy: [number]."
     missing-permission: "[biome] itp. wymaga pozwolenia: [permission]."
-    no-credits-buy: "<red> Nie masz wystarczającej ilości kredytów, aby kupić <reset> [biome]
+    no-credits-buy: "<red> Nie masz wystarczającej ilości kredytów, aby kupić <reset>[biome]
       <reset><red>. Kosztuje [number]."
     no-credits-buy-bank: "<red> Nie masz wystarczającej liczby kredytów na swoim koncie
-      bankowym, aby kupić <reset> [biome] <reset><red>. Kosztuje [number]."
-    no-items-buy: "<red> Nie masz wystarczającej liczby przedmiotów do zakupu <reset> [biome]
+      bankowym, aby kupić <reset>[biome]<reset><red>. Kosztuje [number]."
+    no-items-buy: "<red> Nie masz wystarczającej liczby przedmiotów do zakupu <reset>[biome]
       <reset><red>. Wymaga [items]."
-    biome-purchased: "<yellow> Kupiłeś <reset> [biome]."
+    biome-purchased: "<yellow> Kupiłeś <reset>[biome]."
     import-count: "<yellow> Zaimportowane [biomes] biomy i pakiety [bundles]."
     start-downloading: "<yellow> Rozpocznij pobieranie biblioteki."
     update-start: "<green> Rozpoczęcie zmiany biomu na [biome] na [number] chankach. <yellow>
@@ -721,13 +721,13 @@ biomes:
       sek."
     biome-already-unlocked: "<reset> [biome] <yellow> jest już odblokowany."
     everything-already-bought: "<green> Kupiłeś już wszystkie biomy dla tego trybu gry."
-    skipping: "<green> Pomijanie ładowania biomu <reset> [biome] <reset><green>."
-    overwriting: "<green> Nadpisywanie <reset> [biome] <reset><green> w pamięci podręcznej."
-    imported: "<green> Zaimportowany <reset> [biome] <reset><green> do pamięci podręcznej."
+    skipping: "<green> Pomijanie ładowania biomu <reset>[biome]<reset><green>."
+    overwriting: "<green> Nadpisywanie <reset>[biome] <reset><green> w pamięci podręcznej."
+    imported: "<green> Zaimportowany <reset>[biome] <reset><green> do pamięci podręcznej."
     migrate-start: "<green> Rozpoczęcie migracji do nowego formatu danych."
     migrate-finish: "<green> Migracja do nowego formatu danych zakończona."
     migrate-valid: "<green> Wszystkie dane są prawidłowe. Migracja nie jest konieczna."
-    bundle-loaded: "<green> Pakiet <reset> [bundle] <green> jest załadowany."
+    bundle-loaded: "<green> Pakiet <reset>[bundle] <green> jest załadowany."
   errors:
     no-island-data: "<red> Wyspa nie ma żadnych zapisanych danych."
     no-biomes-admin: "<red> W bieżącym trybie gry nie ma żadnego użytecznego biomu. Zaimportuj

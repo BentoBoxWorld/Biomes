@@ -185,7 +185,7 @@ biomes:
         description: |-
           <gray> バイオームの表示名。
           <gray> カラーコードをサポートします。
-        value: "<gray> 現在の値: <reset> [name]"
+        value: "<gray> 現在の値: <reset>[name]"
       deployed:
         name: "<white><bold> デプロイ済み"
         description: |-
@@ -440,7 +440,7 @@ biomes:
         description: |-
           <gray> バンドルの表示を変更します
           <gray> 名前。
-        value: "<yellow> 現在の値: <reset> [bundle]"
+        value: "<yellow> 現在の値: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> アイコンを変更"
         description: "<gray> バンドルアイコンを変更します。"
@@ -650,20 +650,20 @@ biomes:
     island-data-removed: "[player] <green>島のデータが削除されます。"
     confirm-biome-data-deletion: "<yellow> [gamemode] からすべてのバイオームを削除することを確認してください。"
     biome-data-removed: すべてのバイオームが[gamemode]から削除されます。
-    click-text-to-purchase: "<yellow> <reset> [biome]<reset><yellow> のロックを解除しました。購入するにはここをクリックしてください。"
-    click-text-to-set: "<yellow> <reset> [biome]<reset><yellow> のロックを解除しました。使用するにはここをクリックしてください。"
+    click-text-to-purchase: "<yellow> <reset>[biome]<reset><yellow> のロックを解除しました。購入するにはここをクリックしてください。"
+    click-text-to-set: "<yellow> <reset>[biome]<reset><yellow> のロックを解除しました。使用するにはここをクリックしてください。"
   messages:
     biome-not-unlocked: "[biome] <reset><red> はロック解除されていません。使用できません。"
-    biome-not-purchased: "<red> <reset> [biome] <reset><red>は使用できません。購入する必要があります。"
-    biome-cannot-be-unlocked: "<red> <reset> [biome] <reset><red> のロックを解除できません。"
-    biome-already-purchased: "<red> すでに <reset> [biome] <reset><red> を購入しています。"
+    biome-not-purchased: "<red> <reset>[biome] <reset><red>は使用できません。購入する必要があります。"
+    biome-cannot-be-unlocked: "<red> <reset>[biome] <reset><red> のロックを解除できません。"
+    biome-already-purchased: "<red> すでに <reset>[biome] <reset><red> を購入しています。"
     island-level-not-reached: "[biome] <reset><red> には少なくとも島レベル [number] が必要です。"
     missing-permission: "[biome] <reset><red> には権限が必要です: [permission]。"
-    no-credits-buy: "<red> <reset> [biome] <reset><red> を購入するのに十分なクレジットがありません。費用は [number] です。"
-    no-credits-buy-bank: "<red> 銀行口座に <reset> [biome] <reset><red> を購入するのに十分なクレジットがありません。費用は [number]
+    no-credits-buy: "<red> <reset>[biome] <reset><red> を購入するのに十分なクレジットがありません。費用は [number] です。"
+    no-credits-buy-bank: "<red> 銀行口座に <reset>[biome] <reset><red> を購入するのに十分なクレジットがありません。費用は [number]
       です。"
-    no-items-buy: "<red> 購入するためのアイテムが足りません <reset> [biome] <reset><red>。[items]が必要です。"
-    biome-purchased: "<yellow> <reset> [biome]<reset><yellow> を購入しました。"
+    no-items-buy: "<red> 購入するためのアイテムが足りません <reset>[biome] <reset><red>。[items]が必要です。"
+    biome-purchased: "<yellow> <reset>[biome]<reset><yellow> を購入しました。"
     import-count: "<yellow> [biomes] バイオームと [bundles] バンドルをインポートしました。"
     start-downloading: "<yellow> ライブラリのダウンロードを開始します。"
     update-start: "<green> 開始バイオームを [biome] に変更します。<reset><green> [number] チャンクで。<yellow> 推定時間: [time]
@@ -672,13 +672,13 @@ biomes:
     waiting: "<green> キューにバイオームの変更を追加しました。<yellow> 推定待機時間: [time] 秒。"
     biome-already-unlocked: "[biome] <reset><yellow> はすでにロック解除されています。"
     everything-already-bought: "<green> このゲームモードのすべてのバイオームをすでに購入しています。"
-    skipping: "<green> <reset> [biome]<reset><green> の読み込みをスキップします。"
-    overwriting: "<green> キャッシュ内の <reset> [biome] <reset><green> を上書きしています。"
-    imported: "<green> <reset> [biome] <reset><green> をキャッシュにインポートしました。"
+    skipping: "<green> <reset>[biome]<reset><green> の読み込みをスキップします。"
+    overwriting: "<green> キャッシュ内の <reset>[biome] <reset><green> を上書きしています。"
+    imported: "<green> <reset>[biome] <reset><green> をキャッシュにインポートしました。"
     migrate-start: "<green> 新しいデータ形式への移行を開始します。"
     migrate-finish: 新しいデータ形式への移行が完了しました。
     migrate-valid: "<green> すべてのデータは有効です。移行は必要ありません。"
-    bundle-loaded: "<green> バンドル <reset> [bundle] <green> がロードされました。"
+    bundle-loaded: "<green> バンドル <reset>[bundle] <green> がロードされました。"
     clear-queue: "<green> [gamemode] のバイオーム変更タスク キューがクリアされます。"
   errors:
     no-island-data: "<red> 島には保存されたデータがありません。"

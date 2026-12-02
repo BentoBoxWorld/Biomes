@@ -401,7 +401,8 @@ public class Utils
                 || biome == Biome.FLOWER_FOREST || biome == Biome.BIRCH_FOREST || biome == Biome.OLD_GROWTH_BIRCH_FOREST
                 || biome == Biome.DARK_FOREST || biome == Biome.SWAMP || biome == Biome.MANGROVE_SWAMP
                 || biome == Biome.JUNGLE || biome == Biome.SPARSE_JUNGLE || biome == Biome.BAMBOO_JUNGLE
-                || biome == Biome.RIVER || biome == Biome.BEACH || biome == Biome.MUSHROOM_FIELDS);
+                || biome == Biome.RIVER || biome == Biome.BEACH || biome == Biome.MUSHROOM_FIELDS
+                || biome == Biome.DAPPLED_FOREST);
 
     }
 
@@ -461,7 +462,8 @@ public class Utils
      * @return {@code true} if I think it is cave biome, {@code false} otherwise.
      */
     public static boolean isCaveBiome(Biome biome) {
-        return (biome == Biome.LUSH_CAVES || biome == Biome.DRIPSTONE_CAVES || biome == Biome.DEEP_DARK);
+        return (biome == Biome.LUSH_CAVES || biome == Biome.DRIPSTONE_CAVES || biome == Biome.DEEP_DARK
+                || biome == Biome.SULFUR_CAVES);
     }
 
 

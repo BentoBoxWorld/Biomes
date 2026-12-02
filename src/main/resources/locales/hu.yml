@@ -215,7 +215,7 @@ biomes:
         description: |-
           <gray> A bióma megjelenítési neve.
           <gray> Támogatja a színkódokat.
-        value: "<gray> Aktuális érték: <reset> [name]"
+        value: "<gray> Aktuális érték: <reset>[name]"
       deployed:
         name: "<white><bold> Telepítve"
         description: |-
@@ -514,7 +514,7 @@ biomes:
         description: |-
           <gray> A csomag megjelenítési
           <gray> nevét módosítja.
-        value: "<yellow> Aktuális érték: <reset> [bundle]"
+        value: "<yellow> Aktuális érték: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Ikon módosítása"
         description: |-
@@ -748,21 +748,21 @@ biomes:
     island-data-removed: "[player] <green> sziget adatai el lettek távolítva."
     confirm-biome-data-deletion: "<yellow> Kérjük, erősítse meg, hogy szeretné eltávolítani az összes biómáját a [gamemode]-ból."
     biome-data-removed: "Az összes bióma el lett távolítva a [gamemode]-ból."
-    click-text-to-purchase: "<yellow> Feloldotta a <reset> [biome]<reset><yellow>! Kattintson ide a vásárlásához."
-    click-text-to-set: "<yellow> Feloldotta a <reset> [biome]<reset><yellow>! Kattintson ide a használatához."
-    click-text-to-purchase-other-world: "<yellow> Feloldotta a <reset> [biome]<reset><yellow> erre: <reset> [gamemode]<reset><yellow>! Látogassa meg azt a világot a vásárlásához."
-    click-text-to-set-other-world: "<yellow> Feloldotta a <reset> [biome]<reset><yellow> erre: <reset> [gamemode]<reset><yellow>! Látogassa meg azt a világot a használatához."
+    click-text-to-purchase: "<yellow> Feloldotta a <reset>[biome]<reset><yellow>! Kattintson ide a vásárlásához."
+    click-text-to-set: "<yellow> Feloldotta a <reset>[biome]<reset><yellow>! Kattintson ide a használatához."
+    click-text-to-purchase-other-world: "<yellow> Feloldotta a <reset>[biome]<reset><yellow> erre: <reset>[gamemode]<reset><yellow>! Látogassa meg azt a világot a vásárlásához."
+    click-text-to-set-other-world: "<yellow> Feloldotta a <reset>[biome]<reset><yellow> erre: <reset>[gamemode]<reset><yellow>! Látogassa meg azt a világot a használatához."
   messages:
     biome-not-unlocked: "[biome] <reset><red> nincs feloldva. Nem használhatja."
-    biome-not-purchased: "<red> Nem használhatja a <reset> [biome] <reset><red>. Meg kell vásárolnia."
-    biome-cannot-be-unlocked: "<red> Nem tudja feloldani a <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Már megvásárolt a <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Nem használhatja a <reset>[biome]<reset><red>. Meg kell vásárolnia."
+    biome-cannot-be-unlocked: "<red> Nem tudja feloldani a <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Már megvásárolt a <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> szükséges legalább sziget szintje: [number]."
     missing-permission: "[biome] <reset><red> szükséges a következő engedély: [permission]."
-    no-credits-buy: "<red> Nincs elég kreditje a vásárláshoz <reset> [biome] <reset><red>. [number] költsége."
-    no-credits-buy-bank: "<red> Nincs elég kredidje a bank számláján a vásárláshoz <reset> [biome] <reset><red>. [number] költsége."
-    no-items-buy: "<red> Nincs elég eleme a vásárláshoz <reset> [biome] <reset><red>. [items] szükséges."
-    biome-purchased: "<yellow> Megvásárolt a <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> Nincs elég kreditje a vásárláshoz <reset>[biome]<reset><red>. [number] költsége."
+    no-credits-buy-bank: "<red> Nincs elég kredidje a bank számláján a vásárláshoz <reset>[biome]<reset><red>. [number] költsége."
+    no-items-buy: "<red> Nincs elég eleme a vásárláshoz <reset>[biome]<reset><red>. [items] szükséges."
+    biome-purchased: "<yellow> Megvásárolt a <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Importálva [biomes] biómák és [bundles] csomagok."
     start-downloading: "<yellow> Megkezdődött a könyvtár letöltése."
     update-start: "<green> Megkezdődött a bióma módosítása erre: [biome] <reset><green> [number] chunk-ban. <yellow> Becsült idő: [time] mp."
@@ -771,12 +771,12 @@ biomes:
     biome-already-unlocked: "[biome] <reset><yellow> már fel van oldva."
     everything-already-bought: "<green> Már megvásárolt az összes biómát erre a játékmódra."
     skipping: "<green> Kihagyás [biome]<reset><green> betöltéséről."
-    overwriting: "<green> Felülírás <reset> [biome] <reset><green> a gyorsítótárban."
-    imported: "<green> Importálás <reset> [biome] <reset><green> a gyorsítótárban."
+    overwriting: "<green> Felülírás <reset>[biome] <reset><green> a gyorsítótárban."
+    imported: "<green> Importálás <reset>[biome] <reset><green> a gyorsítótárban."
     migrate-start: "<green> Megkezdődött az új adatformátumba való migráció."
     migrate-finish: "<green> Az új adatformátumba való migráció befejeződött."
     migrate-valid: "<green> Az összes adat érvényes. Migráció nem szükséges."
-    bundle-loaded: "<green> Csomag <reset> [bundle] <green> betöltve."
+    bundle-loaded: "<green> Csomag <reset>[bundle] <green> betöltve."
     clear-queue: "<green> A bióma frissítési feladat sora a [gamemode] lett törölve."
   errors:
     no-island-data: "<red> A szigetnek nincs tárolt adata."
