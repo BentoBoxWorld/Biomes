@@ -212,7 +212,7 @@ biomes:
         description: |-
           <gray> 生物群系的顯示名稱。
           <gray> 支援色彩代碼。
-        value: "<gray> 目前值: <reset> [name]"
+        value: "<gray> 目前值: <reset>[name]"
       deployed:
         name: "<white><bold> 已部署"
         description: |-
@@ -513,7 +513,7 @@ biomes:
         name: "<white><bold> 更改名稱"
         description: |-
           <gray> 更改套件顯示名稱。
-        value: "<yellow> 目前值: <reset> [bundle]"
+        value: "<yellow> 目前值: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> 更改圖示"
         description: |-
@@ -747,21 +747,21 @@ biomes:
     island-data-removed: "[player] <green> 島嶼資料已移除。"
     confirm-biome-data-deletion: "<yellow> 請確認您要從 [gamemode] 中移除所有生物群系。"
     biome-data-removed: "所有生物群系已從 [gamemode] 中移除。"
-    click-text-to-purchase: "<yellow> 您已解鎖 <reset> [biome]<reset><yellow>! 按一下此處購買。"
-    click-text-to-set: "<yellow> 您已解鎖 <reset> [biome]<reset><yellow>! 按一下此處使用。"
-    click-text-to-purchase-other-world: "<yellow> 您已在 <reset> [gamemode]<reset><yellow> 中解鎖 <reset> [biome]<reset><yellow>! 訪問該世界購買。"
-    click-text-to-set-other-world: "<yellow> 您已在 <reset> [gamemode]<reset><yellow> 中解鎖 <reset> [biome]<reset><yellow>! 訪問該世界使用。"
+    click-text-to-purchase: "<yellow> 您已解鎖 <reset>[biome]<reset><yellow>! 按一下此處購買。"
+    click-text-to-set: "<yellow> 您已解鎖 <reset>[biome]<reset><yellow>! 按一下此處使用。"
+    click-text-to-purchase-other-world: "<yellow> 您已在 <reset>[gamemode]<reset><yellow> 中解鎖 <reset>[biome]<reset><yellow>! 訪問該世界購買。"
+    click-text-to-set-other-world: "<yellow> 您已在 <reset>[gamemode]<reset><yellow> 中解鎖 <reset>[biome]<reset><yellow>! 訪問該世界使用。"
   messages:
     biome-not-unlocked: "[biome] <reset><red> 未被解鎖。您無法使用它。"
-    biome-not-purchased: "<red> 您無法使用 <reset> [biome] <reset><red>。您需要購買它。"
-    biome-cannot-be-unlocked: "<red> 您無法解鎖 <reset> [biome] <reset><red>。"
-    biome-already-purchased: "<red> 您已購買 <reset> [biome] <reset><red>。"
+    biome-not-purchased: "<red> 您無法使用 <reset>[biome] <reset><red>。您需要購買它。"
+    biome-cannot-be-unlocked: "<red> 您無法解鎖 <reset>[biome] <reset><red>。"
+    biome-already-purchased: "<red> 您已購買 <reset>[biome] <reset><red>。"
     island-level-not-reached: "[biome] <reset><red> 要求島嶼等級至少為: [number]。"
     missing-permission: "[biome] <reset><red> 要求擁有權限: [permission]。"
-    no-credits-buy: "<red> 您沒有足夠的信用購買 <reset> [biome] <reset><red>。它費用 [number]。"
-    no-credits-buy-bank: "<red> 您的銀行帳戶中沒有足夠的信用購買 <reset> [biome] <reset><red>。它費用 [number]。"
-    no-items-buy: "<red> 您沒有足夠的物品購買 <reset> [biome] <reset><red>。它需要 [items]。"
-    biome-purchased: "<yellow> 您已購買 <reset> [biome]<reset><yellow>。"
+    no-credits-buy: "<red> 您沒有足夠的信用購買 <reset>[biome] <reset><red>。它費用 [number]。"
+    no-credits-buy-bank: "<red> 您的銀行帳戶中沒有足夠的信用購買 <reset>[biome] <reset><red>。它費用 [number]。"
+    no-items-buy: "<red> 您沒有足夠的物品購買 <reset>[biome] <reset><red>。它需要 [items]。"
+    biome-purchased: "<yellow> 您已購買 <reset>[biome]<reset><yellow>。"
     import-count: "<yellow> 已匯入 [biomes] 個生物群系和 [bundles] 個套件。"
     start-downloading: "<yellow> 開始下載資料庫。"
     update-start: "<green> 開始將生物群系更改為 [biome] <reset><green> 在 [number] 個區塊中。<yellow> 估計時間: [time] 秒。"
@@ -769,13 +769,13 @@ biomes:
     waiting: "<green> 已將生物群系更改添加到隊列中。<yellow> 估計等待時間: [time] 秒。"
     biome-already-unlocked: "[biome] <reset><yellow> 已被解鎖。"
     everything-already-bought: "<green> 您已購買此遊戲模式的所有生物群系。"
-    skipping: "<green> 跳過載入 <reset> [biome]<reset><green>。"
-    overwriting: "<green> 在快取中覆蓋 <reset> [biome] <reset><green>。"
-    imported: "<green> 在快取中匯入 <reset> [biome] <reset><green>。"
+    skipping: "<green> 跳過載入 <reset>[biome]<reset><green>。"
+    overwriting: "<green> 在快取中覆蓋 <reset>[biome] <reset><green>。"
+    imported: "<green> 在快取中匯入 <reset>[biome] <reset><green>。"
     migrate-start: "<green> 開始遷移到新資料格式。"
     migrate-finish: "<green> 遷移到新資料格式已完成。"
     migrate-valid: "<green> 所有資料有效。不需要遷移。"
-    bundle-loaded: "<green> 套件 <reset> [bundle] <green> 已載入。"
+    bundle-loaded: "<green> 套件 <reset>[bundle] <green> 已載入。"
     clear-queue: "<green> [gamemode] 的生物群系更改任務隊列已清除。"
   errors:
     no-island-data: "<red> 島嶼沒有任何儲存的資料。"

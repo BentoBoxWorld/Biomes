@@ -50,6 +50,23 @@ public record LibraryEntry(String name, Material icon, String description, Strin
 
     public static LibraryEntry fromTemplate(String name, Material icon)
     {
-        return new LibraryEntry(name, icon, "", "", "", 0, "", "", "");
+        return fromTemplate(name, icon, "", "", "");
+    }
+
+
+    /**
+     * Creates an entry for a local template file.
+     *
+     * @param name Template file name without extension.
+     * @param icon Icon to display.
+     * @param language Language of the template, or empty if unknown.
+     * @param author Author of the template, or empty if unknown.
+     * @param version Biomes version the template was made with, or empty if unknown.
+     * @return LibraryEntry for the template.
+     */
+    public static LibraryEntry fromTemplate(String name, Material icon, String language, String author,
+        String version)
+    {
+        return new LibraryEntry(name, icon, "", "", language, 0, "", author, version);
     }
 }

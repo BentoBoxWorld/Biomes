@@ -212,7 +212,7 @@ biomes:
         description: |-
           <gray> Nume afișat pentru biom.
           <gray> Suportă coduri de culoare.
-        value: "<gray> Valoare Actuală: <reset> [name]"
+        value: "<gray> Valoare Actuală: <reset>[name]"
       deployed:
         name: "<white><bold> Implementat"
         description: |-
@@ -518,7 +518,7 @@ biomes:
         description: |-
           <gray> Schimbă numele afișat
           <gray> al pachetului.
-        value: "<yellow> Valoare Actuală: <reset> [bundle]"
+        value: "<yellow> Valoare Actuală: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Schimbă Pictogramă"
         description: |-
@@ -752,35 +752,35 @@ biomes:
     island-data-removed: "[player] <green> datele insulei sunt eliminate."
     confirm-biome-data-deletion: "<yellow> Vă rog confirmați că doriți să eliminați toate biomele din [gamemode]."
     biome-data-removed: "Toate biomele sunt eliminate din [gamemode]."
-    click-text-to-purchase: "<yellow> Ați deblocat <reset> [biome]<reset><yellow>! Apasă aici pentru a-l cumpăra."
-    click-text-to-set: "<yellow> Ați deblocat <reset> [biome]<reset><yellow>! Apasă aici pentru a-l folosi."
-    click-text-to-purchase-other-world: "<yellow> Ați deblocat <reset> [biome]<reset><yellow> în <reset> [gamemode]<reset><yellow>! Vizitați acea lume pentru a-l cumpăra."
-    click-text-to-set-other-world: "<yellow> Ați deblocat <reset> [biome]<reset><yellow> în <reset> [gamemode]<reset><yellow>! Vizitați acea lume pentru a-l folosi."
+    click-text-to-purchase: "<yellow> Ați deblocat <reset>[biome]<reset><yellow>! Apasă aici pentru a-l cumpăra."
+    click-text-to-set: "<yellow> Ați deblocat <reset>[biome]<reset><yellow>! Apasă aici pentru a-l folosi."
+    click-text-to-purchase-other-world: "<yellow> Ați deblocat <reset>[biome]<reset><yellow> în <reset>[gamemode]<reset><yellow>! Vizitați acea lume pentru a-l cumpăra."
+    click-text-to-set-other-world: "<yellow> Ați deblocat <reset>[biome]<reset><yellow> în <reset>[gamemode]<reset><yellow>! Vizitați acea lume pentru a-l folosi."
   messages:
     biome-not-unlocked: "[biome] <reset><red> nu este deblocat. Nu îl puteți folosi."
-    biome-not-purchased: "<red> Nu puteți folosi <reset> [biome] <reset><red>. Trebuie să-l cumpărați."
-    biome-cannot-be-unlocked: "<red> Nu puteți debloca <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Ați cumpărat deja <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Nu puteți folosi <reset>[biome]<reset><red>. Trebuie să-l cumpărați."
+    biome-cannot-be-unlocked: "<red> Nu puteți debloca <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Ați cumpărat deja <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> necesită să aveți cel puțin nivelul insulei: [number]."
     missing-permission: "[biome] <reset><red> necesită să aveți permisiune: [permission]."
-    no-credits-buy: "<red> Nu aveți suficiente credite pentru a cumpăra <reset> [biome] <reset><red>. Costă [number]."
-    no-credits-buy-bank: "<red> Nu aveți suficiente credite în contul vostru bancar pentru a cumpăra <reset> [biome] <reset><red>. Costă [number]."
-    no-items-buy: "<red> Nu aveți suficiente articole pentru a cumpăra <reset> [biome] <reset><red>. Necesită [items]."
-    biome-purchased: "<yellow> Ați cumpărat <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> Nu aveți suficiente credite pentru a cumpăra <reset>[biome]<reset><red>. Costă [number]."
+    no-credits-buy-bank: "<red> Nu aveți suficiente credite în contul vostru bancar pentru a cumpăra <reset>[biome]<reset><red>. Costă [number]."
+    no-items-buy: "<red> Nu aveți suficiente articole pentru a cumpăra <reset>[biome]<reset><red>. Necesită [items]."
+    biome-purchased: "<yellow> Ați cumpărat <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Importate [biomes] biome și [bundles] pachete."
     start-downloading: "<yellow> Descărcarea bibliotecii se începe."
-    update-start: "<green> Se începe schimbarea biomului în <reset> [biome] <reset><green> în [number] chunckuri. <yellow> Timp estimat: [time] sec."
-    update-done: "<green> Schimbarea biomului în <reset> [biome]<reset><green> este terminată."
+    update-start: "<green> Se începe schimbarea biomului în <reset>[biome] <reset><green> în [number] chunckuri. <yellow> Timp estimat: [time] sec."
+    update-done: "<green> Schimbarea biomului în <reset>[biome]<reset><green> este terminată."
     waiting: "<green> Schimbare biom adăugată în coadă. <yellow> Timp de așteptare estimat: [time] sec."
     biome-already-unlocked: "[biome] <reset><yellow> este deja deblocat."
     everything-already-bought: "<green> Ați cumpărat deja toate biomele pentru acest mod de joc."
-    skipping: "<green> Se omite încărcarea <reset> [biome]<reset><green>."
-    overwriting: "<green> Se suprascrie <reset> [biome] <reset><green> în cache."
-    imported: "<green> Importat <reset> [biome] <reset><green> în cache."
+    skipping: "<green> Se omite încărcarea <reset>[biome]<reset><green>."
+    overwriting: "<green> Se suprascrie <reset>[biome] <reset><green> în cache."
+    imported: "<green> Importat <reset>[biome] <reset><green> în cache."
     migrate-start: "<green> Se începe migrarea la noul format de date."
     migrate-finish: "<green> Migrarea la noul format de date este finalizată."
     migrate-valid: "<green> Toate datele sunt valide. Migrarea nu este necesară."
-    bundle-loaded: "<green> Pachetul <reset> [bundle] <green> este încărcat."
+    bundle-loaded: "<green> Pachetul <reset>[bundle] <green> este încărcat."
     clear-queue: "<green> Coada de sarcini de schimbare a biomului pentru [gamemode] este golită."
   errors:
     no-island-data: "<red> Insula nu are niciun fel de date stocate."

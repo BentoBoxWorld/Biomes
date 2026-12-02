@@ -7,6 +7,9 @@
 package world.bentobox.biomes.utils;
 
 
+import java.util.Map;
+
+
 /**
  * This class contains String constants used in messages and guis.
  */
@@ -243,4 +246,33 @@ public class Constants
      * Reference string to mode parameter in translations.
      */
     public static final String PARAMETER_MODE = "[mode]";
+
+// ---------------------------------------------------------------------
+// Section: Templates
+// ---------------------------------------------------------------------
+
+
+    /**
+     * Base name of the default biomes template file (without extension).
+     */
+    public static final String TEMPLATE_FILE = "biomesTemplate";
+
+    /**
+     * Translated biome templates shipped in the jar, as file suffix to native language name.
+     * Each one is saved as {@code biomesTemplate_<suffix>.yml} in the addon data folder.
+     */
+    public static final Map<String, String> TEMPLATE_LANGUAGES = Map.ofEntries(
+        Map.entry("de", "Deutsch"),
+        Map.entry("es", "Español"),
+        Map.entry("fr", "Français"),
+        Map.entry("it", "Italiano"),
+        Map.entry("ja", "日本語"),
+        Map.entry("ko", "한국어"),
+        Map.entry("lzh", "文言"),
+        Map.entry("nl", "Nederlands"),
+        Map.entry("pt-BR", "Português (Brasil)"),
+        Map.entry("ru", "Русский"),
+        Map.entry("th", "ไทย"),
+        Map.entry("uk", "Українська"),
+        Map.entry("zh", "简体中文"));
 }

@@ -1,4 +1,8 @@
 # Biomes Addon
+
+<!-- BentoBox stats badges: https://download.bentobox.world/admin (Badges tab) -->
+[![Servers](https://download.bentobox.world/badge/Biomes/servers.svg)](https://download.bentobox.world/) [![Popularity](https://download.bentobox.world/badge/Biomes/rank.svg)](https://download.bentobox.world/) [![Downloads](https://download.bentobox.world/badge/Biomes/downloads.svg)](https://download.bentobox.world/) [![Minecraft](https://download.bentobox.world/badge/Biomes/mc.svg)](https://download.bentobox.world/)
+
 [![Discord](https://img.shields.io/discord/272499714048524288.svg?logo=discord)](https://discord.bentobox.world)
 [![Build Status](https://ci.codemc.org/buildStatus/icon?job=BentoBoxWorld/Biomes)](https://ci.codemc.org/job/BentoBoxWorld/job/Biomes/)
 
@@ -39,6 +43,36 @@ If you change values in biomes.yml, then to apply them, you must run **/bsb biom
 
 If you want to force an overwrite of the biomes via an import, add the **overwrite** option to the end of the import command.
 Note that you must import biomes into both BSkyBlock and AcidIsland separately.
+
+### Translated templates
+
+Biome names and descriptions are stored in the database when they are imported, so every player sees them in the
+language of the template that was imported. Translated copies of the default template are saved into the addon's
+data folder (`plugins/BentoBox/addons/Biomes/`) on startup. Existing files are never overwritten, so your edits are kept:
+
+| Language | File |
+|----------|------|
+| Deutsch | `biomesTemplate_de.yml` |
+| Español | `biomesTemplate_es.yml` |
+| Français | `biomesTemplate_fr.yml` |
+| Italiano | `biomesTemplate_it.yml` |
+| 日本語 | `biomesTemplate_ja.yml` |
+| 한국어 | `biomesTemplate_ko.yml` |
+| 文言 | `biomesTemplate_lzh.yml` |
+| Nederlands | `biomesTemplate_nl.yml` |
+| Português (Brasil) | `biomesTemplate_pt-BR.yml` |
+| Русский | `biomesTemplate_ru.yml` |
+| ไทย | `biomesTemplate_th.yml` |
+| Українська | `biomesTemplate_uk.yml` |
+| 简体中文 | `biomesTemplate_zh.yml` |
+
+They have the same biomes, unlock levels, costs and bundles as `biomesTemplate.yml`; biome names use the official
+in-game translations. To use one, open the admin panel (`/[admin command] biomes`), choose **Import Template** and
+click the template you want. The panel shows each template's language. Or run
+`/[admin command] biomes import biomesTemplate_<lang>`. Importing replaces the game mode's existing biomes.
+
+Biomes that are already set up are not changed automatically. On a new server, the English `biomesTemplate.yml` is
+imported by default; to start in another language, replace its contents with a translated template before the first start.
 
 ## User commands
 

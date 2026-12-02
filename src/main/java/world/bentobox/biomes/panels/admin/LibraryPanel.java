@@ -116,11 +116,45 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
             return Collections.emptyList();
         }
 
+        String version = this.addon.getDescription().getVersion();
+
         return Arrays.stream(files).
-            map(file -> LibraryEntry.fromTemplate(
-                file.getName().substring(0, file.getName().length() - 4),
-                Material.PAPER)).
+            map(file -> file.getName().substring(0, file.getName().length() - 4)).
+            sorted().
+            map(name -> {
+                String language = templateLanguage(name);
+                // Templates shipped with the addon have a known language, author and version.
+                return language.isEmpty() ?
+                    LibraryEntry.fromTemplate(name, Material.PAPER) :
+                    LibraryEntry.fromTemplate(name, Material.PAPER, language, TEMPLATE_AUTHOR, version);
+            }).
             collect(Collectors.toList());
+    }
+
+
+    /**
+     * Author shown for the templates that ship with the addon.
+     */
+    static final String TEMPLATE_AUTHOR = "tastybento";
+
+
+    /**
+     * Returns the language of a template file from its name, e.g. "Deutsch" for biomesTemplate_de.
+     *
+     * @param name Template file name without extension.
+     * @return Native language name, "English" for the default template, or empty if unknown.
+     */
+    static String templateLanguage(String name)
+    {
+        if (name.equals(Constants.TEMPLATE_FILE))
+        {
+            return "English";
+        }
+
+        String prefix = Constants.TEMPLATE_FILE + "_";
+
+        return name.startsWith(prefix) ?
+            Constants.TEMPLATE_LANGUAGES.getOrDefault(name.substring(prefix.length()), "") : "";
     }
 
 
@@ -358,16 +392,35 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
 
         List<String> description = new ArrayList<>();
 
-        description.add(this.user.getTranslation(reference + "author",
-            "[author]", entry.author()));
-        description.add(entry.description());
+        // Skip lines whose value is unknown, e.g. author or game mode of a local template file.
+        if (!entry.author().isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + "author",
+                "[author]", entry.author()));
+        }
 
-        description.add(this.user.getTranslation(reference + "gamemode",
-            "[gamemode]", entry.gameMode()));
-        description.add(this.user.getTranslation(reference + "lang",
-            "[lang]", entry.language()));
-        description.add(this.user.getTranslation(reference + "version",
-            "[version]", entry.version()));
+        if (!entry.description().isEmpty())
+        {
+            description.add(entry.description());
+        }
+
+        if (!entry.gameMode().isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + "gamemode",
+                "[gamemode]", entry.gameMode()));
+        }
+
+        if (!entry.language().isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + "lang",
+                "[lang]", entry.language()));
+        }
+
+        if (!entry.version().isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + "version",
+                "[version]", entry.version()));
+        }
 
         return description;
     }

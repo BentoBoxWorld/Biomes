@@ -196,7 +196,7 @@ biomes:
         description: |-
           <gray> Відображувана назва біома.
           <gray> Підтримує кольорові коди.
-        value: "<gray> Поточне значення: <reset> [name]"
+        value: "<gray> Поточне значення: <reset>[name]"
       deployed:
         name: "<white><bold> Розгорнуто"
         description: |-
@@ -494,7 +494,7 @@ biomes:
         description: |-
           <gray> Змінити відображення пакета
           <gray> ім'я.
-        value: "<yellow> Поточне значення: <reset> [bundle]"
+        value: "<yellow> Поточне значення: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Змінити значок"
         description: "<gray> Змінити значок пакета."
@@ -723,26 +723,26 @@ biomes:
     confirm-biome-data-deletion: "<yellow> Підтвердьте, що ви хочете видалити всі біоми
       з [gamemode]."
     biome-data-removed: Усі біоми видалено з [gamemode].
-    click-text-to-purchase: "<yellow> Ви розблокували <reset> [biome]<reset><yellow>! Натисніть тут, щоб
+    click-text-to-purchase: "<yellow> Ви розблокували <reset>[biome]<reset><yellow>! Натисніть тут, щоб
       купити."
-    click-text-to-set: "<yellow> Ви розблокували <reset> [biome]<reset><yellow>! Натисніть тут, щоб використати
+    click-text-to-set: "<yellow> Ви розблокували <reset>[biome]<reset><yellow>! Натисніть тут, щоб використати
       його."
   messages:
     biome-not-unlocked: "[biome] <reset><red> не розблоковано. Ви не можете використовувати
       його."
-    biome-not-purchased: "<red> Ви не можете використовувати <reset> [biome] <reset><red>. Вам потрібно
+    biome-not-purchased: "<red> Ви не можете використовувати <reset>[biome]<reset><red>. Вам потрібно
       його придбати."
-    biome-cannot-be-unlocked: "<red> Ви не можете розблокувати <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Ви вже придбали <reset> [biome] <reset><red>."
+    biome-cannot-be-unlocked: "<red> Ви не можете розблокувати <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Ви вже придбали <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> вимагає принаймні рівня острова: [number]."
     missing-permission: "[biome] <reset><red> потребує дозволу: [permission]."
-    no-credits-buy: "<red> У вас недостатньо кредитів, щоб купити <reset> [biome] <reset><red>. Це
+    no-credits-buy: "<red> У вас недостатньо кредитів, щоб купити <reset>[biome]<reset><red>. Це
       коштує [number]."
     no-credits-buy-bank: "<red> У вас недостатньо кредитів на вашому банківському рахунку,
-      щоб купити <reset> [biome] <reset><red>. Це коштує [number]."
-    no-items-buy: "<red> У вас недостатньо предметів, щоб купити <reset> [biome] <reset><red>. Це
+      щоб купити <reset>[biome]<reset><red>. Це коштує [number]."
+    no-items-buy: "<red> У вас недостатньо предметів, щоб купити <reset>[biome]<reset><red>. Це
       вимагає [items]."
-    biome-purchased: "<yellow> Ви придбали <reset> [biome]<reset><yellow>."
+    biome-purchased: "<yellow> Ви придбали <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Імпортовані [biomes] біоми та [bundles] пакети."
     start-downloading: "<yellow> Розпочати завантаження бібліотеки."
     update-start: "<green> Початок зміни біому на [biome]<reset><green> в [number] фрагментів. <yellow>
@@ -752,13 +752,13 @@ biomes:
       сек."
     biome-already-unlocked: "[biome] <reset><yellow> вже розблоковано."
     everything-already-bought: "<green> Ви вже купили всі біоми для цього ігрового режиму."
-    skipping: "<green> Пропуск завантаження <reset> [biome]<reset><green>."
-    overwriting: "<green> Перезапис <reset> [biome] <reset><green> в кеші."
-    imported: "<green> Імпортований <reset> [biome] <reset><green> в кеші."
+    skipping: "<green> Пропуск завантаження <reset>[biome]<reset><green>."
+    overwriting: "<green> Перезапис <reset>[biome] <reset><green> в кеші."
+    imported: "<green> Імпортований <reset>[biome] <reset><green> в кеші."
     migrate-start: "<green> Початок міграції до нового формату даних."
     migrate-finish: "<green> Перехід до нового формату даних завершено."
     migrate-valid: "<green> Усі дані дійсні. Міграція не потрібна."
-    bundle-loaded: "<green> Bundle <reset> [bundle] <green> завантажено."
+    bundle-loaded: "<green> Bundle <reset>[bundle] <green> завантажено."
     clear-queue: "&черга завдань зміни біома для [gamemode] очищена."
   errors:
     no-island-data: "<red> Острів не має збережених даних."
