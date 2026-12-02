@@ -331,6 +331,26 @@ biomes:
       cost: 800
       items:
         - DARK_OAK_LOG:24
+  # Poplar trees with orange, red and yellow leaves (added in 26.3)
+  dappled_forest:
+    biome: DAPPLED_FOREST
+    environment: NORMAL
+    name: '<white><bold> Dappled Forest'
+    description: |-
+      <gray> A bright woodland of poplar
+      <gray> trees, their leaves splashed
+      <gray> with orange, red and yellow.
+      <gray> Autumn colors all year round.
+    icon: ORANGE_POPLAR_LEAVES
+    unlock:
+      level: 38
+      items:
+        - POPLAR_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - POPLAR_LOG:24
   # Goats, Wildflowers
   meadow:
     biome: MEADOW
@@ -542,6 +562,24 @@ biomes:
       cost: 900
       items:
         - POINTED_DRIPSTONE:32
+  # Sulfur, Sulfur Spikes, Cinnabar (added in 26.3)
+  sulfur_caves:
+    biome: SULFUR_CAVES
+    environment: NORMAL
+    name: '<white><bold> Sulfur Caves'
+    description: |-
+      <gray> Pungent caverns crusted with
+      <gray> yellow sulfur and jagged
+      <gray> sulfur spikes. A strange,
+      <gray> volcanic underworld.
+    icon: SULFUR
+    unlock:
+      level: 68
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - SULFUR:32
   # Slime, Blue Orchid, Witch Huts
   swamp:
     biome: SWAMP

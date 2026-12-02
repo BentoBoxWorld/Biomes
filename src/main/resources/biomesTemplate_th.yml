@@ -1,0 +1,938 @@
+##########################################################################################
+# Biomes template — ไทย (th)
+# Same biomes, tiers, costs and bundles as the English biomesTemplate.yml; only names and
+# descriptions are translated. Biome names are the official in-game names.
+# Use: copy to the Biomes addon folder, then /<admin> biomes import biomesTemplate_th
+# or rename it to biomesTemplate.yml before the first start to make it the default.
+##########################################################################################
+# Example biomesTemplate.yml file. This format is not compatible with ASkyBlock format.
+# Use the biomes import command to import the biomes to your world.
+# For example: /bsbadmin biomes import <file_name>
+# Once biomes are imported, you can edit them directly via admin menu.
+##########################################################################################
+# File format.
+# biomes:                                     # Internal Data Structure. DO NOT CHANGE!
+#  <unique_name>:                             # Unique name for the biome. Required!
+#    biome: <BIOME>                           # Spigot BIOME TYPE. Valid values can be found in link below. Required!
+#    environment: <ENVIRONMENT>               # Spigot WORLD ENVIRONMENT TYPE. World environment value. Default Normal.
+#    name: <String>                           # String. Custom name for biome. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    order: <Integer>                         # Integer. Order of current biome. Default -1.
+#    unlock:                                  # Section that configures biomes unlock/buy options. Not required.
+#      level: <Long>                          # Minimal island level for biome to be unlockable. Requires Level addon. Default 0.
+#      permission: [<String>]                 # Set of permissions for biome to be unlockable. Default empty.
+#      cost: <Double>                         # Purchase cost (once) for biome. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for purchasing biome (once). Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#    change:                                  # Section that configures cost for each biome usage. Not required.
+#      mode: <Mode>                           # Mode how cost is applied. Supported values: STATIC - price never changes, PER_BLOCK - cost is applied for each block in area, PER_USAGE - cost increases by [increment] after each usage. Default STATIC.
+#      cost: <Double>                         # Biome change cost. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for changing biome. Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#      increment: <Double>                    # Increment for all costs (money and items) if usage is set to PER_USAGE. Default 0. (works as static)
+#
+# bundles:                                    # Internal Data Structure.
+#  <unique_name>:                             # Unique name for the bundle. Required!
+#    name: <String>                           # String. Custom name for bundle. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    biomes: [<String>]                       # Set of <unique_names> that you used in biomes section. Default empty.
+##########################################################################################
+# There exists a lot of biomes in Minecraft. The list of the latest supported biome types
+# can be found here:
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html#enum.constant.summary
+# All these biomes are valid for adding in BiomesList. By default only meaningful for
+# skyblock will be added.
+##########################################################################################
+# Icon supports any viewable item from inventory. However, it does not support enchantments
+# and amount.
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+##########################################################################################
+# Environment supports 3 default Minecraft environments:
+#   - `normal` - for overworld
+#   - `nether` - for the nether
+#   - `the_end` - for the end
+# If value is not specified or is not one of these three, normal will be used.
+##########################################################################################
+# Change Mode supports 3 values:
+#   - `STATIC` - cost never changes. Always requires the same amount of money and items.
+#   - `PER_BLOCK` - cost is calculated by number of blocks in selected area. Be aware, players can only hold as many items as there are space in inventory.
+#   - `PER_USAGE` - cost is increased after each time that biome is used. Increment value can be specified.
+# If value is not specified or is not one of these three, static will be used.
+##########################################################################################
+#
+# Biomes are organized by unlock level for easy progression reference.
+# Comments above each biome show what unique mobs/features that biome provides.
+biomes:
+  # ==================== STARTER TIER (Level 0) ====================
+  # Sheep, Pig, Chicken, Cow, Donkey, Horse
+  fields:
+    biome: PLAINS
+    environment: NORMAL
+    name: '<white><bold> ที่ราบ'
+    description: |-
+      <gray> ทุ่งหญ้าอันสงบสุข
+      <gray> ที่แกะ หมู วัว ไก่ ม้า
+      <gray> และลา เดินเล่นอย่างอิสระ
+      <gray> เหมาะกับฟาร์มแรกของคุณ
+    icon: GRASS_BLOCK
+    change:
+      mode: STATIC
+      cost: 100
+  # Red Fox, Rabbit (brown/gold)
+  taiga:
+    biome: TAIGA
+    environment: NORMAL
+    name: '<white><bold> ไทกา'
+    description: |-
+      <gray> ป่าหนาวที่เต็มไปด้วย
+      <gray> หมาจิ้งจอกและกระต่าย
+      <gray> เหมาะกับการล่าสัตว์
+      <gray> และสร้างกระท่อมอบอุ่น
+    icon: FERN
+    change:
+      mode: STATIC
+      cost: 100
+  # Dolphins, Cod, Squid
+  simple_ocean:
+    biome: DEEP_OCEAN
+    environment: NORMAL
+    name: '<white><bold> มหาสมุทรลึก'
+    description: |-
+      <gray> ทะเลลึกที่อุดมด้วย
+      <gray> ปลาค็อดและหมึก
+      <gray> สำคัญต่อการเลี้ยงปลา
+      <gray> และการสำรวจมหาสมุทร
+    icon: COD
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - COD_BUCKET:1
+  # ==================== EARLY TIER (Level 5-20) ====================
+  # Frogs, Mud
+  mangrove_swamp:
+    biome: MANGROVE_SWAMP
+    environment: NORMAL
+    name: '<white><bold> ป่าชายเลน'
+    description: |-
+      <gray> รากไม้โกงกางจมอยู่ในน้ำ
+      <gray> กบร้องเพลงยามเย็น
+      <gray> เต็มไปด้วยโคลน
+      <gray> แต่ก็แสนมหัศจรรย์
+    icon: MANGROVE_PROPAGULE
+    unlock:
+      level: 5
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - MUD:32
+  # Rabbits (white), Igloos
+  snowy_plains:
+    biome: SNOWY_PLAINS
+    environment: NORMAL
+    name: '<white><bold> ที่ราบหิมะ'
+    description: |-
+      <gray> ทิวทัศน์หิมะแบบคลาสสิก
+      <gray> กระต่ายสีขาวขุดโพรง
+      <gray> ใต้หิมะ เหมาะกับ
+      <gray> การสร้างป้อมหิมะ
+    icon: SNOW_BLOCK
+    unlock:
+      level: 8
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - SNOW_BLOCK:32
+  # Sunflowers, Bees
+  sunflower_plains:
+    biome: SUNFLOWER_PLAINS
+    environment: NORMAL
+    name: '<white><bold> ที่ราบทานตะวัน'
+    description: |-
+      <gray> ทุ่งดอกทานตะวันสุดลูกหูลูกตา
+      <gray> มีผึ้งบินว่อน
+      <gray> สวยงามและเหมาะกับ
+      <gray> การผลิตน้ำผึ้ง
+    icon: SUNFLOWER
+    unlock:
+      level: 8
+      items:
+        - SUNFLOWER:16
+    change:
+      mode: STATIC
+      cost: 200
+  # Tropical Fish, Puffer fish
+  warm_ocean:
+    biome: WARM_OCEAN
+    environment: NORMAL
+    name: '<white><bold> มหาสมุทรอุ่น'
+    description: |-
+      <gray> ทะเลเขตร้อนที่ปลาหลากสี
+      <gray> และปลาปักเป้าแหวกว่าย
+      <gray> ต้องมาหากอยากสะสม
+      <gray> ปลาหายาก
+    icon: TROPICAL_FISH
+    unlock:
+      level: 10
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - TROPICAL_FISH_BUCKET:1
+  # Turtle
+  beach:
+    biome: BEACH
+    environment: NORMAL
+    name: '<white><bold> หาด'
+    description: |-
+      <gray> หาดทรายสีทอง
+      <gray> ที่เต่ามาวางไข่
+      <gray> สำคัญต่อการเลี้ยงเต่า
+      <gray> และสิ่งก่อสร้างสไตล์ทรอปิคอล
+    icon: TURTLE_EGG
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 250
+  # Salmon, Polar Bears
+  frozen_water:
+    biome: FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> มหาสมุทรแช่แข็ง'
+    description: |-
+      <gray> ทะเลเยือกแข็งที่ปลาแซลมอน
+      <gray> แหวกว่ายและหมีขั้วโลก
+      <gray> เดินเตร่ โหดร้าย สวยงาม
+      <gray> และอุดมด้วยทรัพยากร
+    icon: ICE
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - ICE:20
+  # Rocky coastline
+  stony_shore:
+    biome: STONY_SHORE
+    environment: NORMAL
+    name: '<white><bold> ชายฝั่งหิน'
+    description: |-
+      <gray> ชายฝั่งหินที่โขดหิน
+      <gray> บรรจบกับทะเล
+      <gray> เหมาะกับสิ่งก่อสร้าง
+      <gray> ริมฝั่งที่ยิ่งใหญ่
+    icon: ANDESITE
+    unlock:
+      level: 18
+    change:
+      mode: STATIC
+      cost: 250
+  # Cherry trees, Bees
+  cherry_grove:
+    biome: CHERRY_GROVE
+    environment: NORMAL
+    name: '<white><bold> ป่าซากุระ'
+    description: |-
+      <gray> สถานที่อันสงบ
+      <gray> เต็มไปด้วยดอกซากุระ
+      <gray> ผึ้งบินหึ่ง และฤดูใบไม้ผลิ
+      <gray> ไม่มีวันสิ้นสุด
+    icon: CHERRY_LOG
+    unlock:
+      level: 20
+      items:
+        - CHERRY_LOG:15
+    change:
+      mode: STATIC
+      cost: 350
+  # No Rain, Husks
+  desert:
+    biome: DESERT
+    environment: NORMAL
+    name: '<white><bold> ทะเลทราย'
+    description: |-
+      <gray> ดินแดนร้อนระอุ
+      <gray> ที่ฝนไม่เคยตก
+      <gray> สร้างสิ่งก่อสร้างได้
+      <gray> โดยไม่ต้องห่วงสภาพอากาศ
+    icon: SAND
+    unlock:
+      level: 20
+      items:
+        - SAND:32
+    change:
+      mode: STATIC
+      cost: 400
+  # ==================== MID TIER (Level 25-50) ====================
+  # Wind effects
+  windswept_savanna:
+    biome: WINDSWEPT_SAVANNA
+    environment: NORMAL
+    name: '<white><bold> สะวันนาลมแรง'
+    description: |-
+      <gray> ทุ่งหญ้าที่ลมพัดแรง
+      <gray> พร้อมภูมิประเทศน่าตื่นตา
+      <gray> สวยงามและกว้างขวาง
+      <gray> เหมาะกับงานสร้างขนาดใหญ่
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 25
+    change:
+      mode: STATIC
+      cost: 300
+  # Sparse jungle features
+  sparse_jungle:
+    biome: SPARSE_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> ป่าดงดิบเบาบาง'
+    description: |-
+      <gray> ลานโล่งกลางป่า
+      <gray> ที่ไผ่และต้นไม้ห่าง ๆ
+      <gray> สร้างทิวทัศน์ไม่เหมือนใคร
+      <gray> ป่าดงดิบแบบสงบ
+    icon: BAMBOO
+    unlock:
+      level: 30
+      items:
+        - JUNGLE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 400
+  # Wolves, Old growth trees
+  old_growth_pine_taiga:
+    biome: OLD_GROWTH_PINE_TAIGA
+    environment: NORMAL
+    name: '<white><bold> ไทกาสนเก่าแก่'
+    description: |-
+      <gray> ป่าสนเก่าแก่สูงตระหง่าน
+      <gray> ที่หมาป่าหอน
+      <gray> และดินพอดซอล
+      <gray> ปกคลุมพื้นดิน
+    icon: SPRUCE_SAPLING
+    unlock:
+      level: 35
+    change:
+      mode: STATIC
+      cost: 500
+      items:
+        - SPRUCE_SAPLING:10
+  # Dark Oak, dense canopy, atmosphere
+  dark_forest:
+    biome: DARK_FOREST
+    environment: NORMAL
+    name: '<white><bold> ป่ามืด'
+    description: |-
+      <gray> ป่าทึบที่มืดครึ้ม
+      <gray> ตลอดกาล น่าขนลุก
+      <gray> แต่อุดมด้วยไม้โอ๊กดำ
+      <gray> และการผจญภัย
+    icon: DARK_OAK_LOG
+    unlock:
+      level: 35
+      items:
+        - DARK_OAK_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - DARK_OAK_LOG:24
+  # Poplar trees with orange, red and yellow leaves (added in 26.3)
+  dappled_forest:
+    biome: DAPPLED_FOREST
+    environment: NORMAL
+    name: '<white><bold> ป่าแสงรำไร'
+    description: |-
+      <gray> ป่าพอปลาร์ที่สว่างสดใส
+      <gray> ใบไม้แต้มสีส้ม แดง
+      <gray> และเหลือง
+      <gray> สีสันฤดูใบไม้ร่วงตลอดปี
+    icon: ORANGE_POPLAR_LEAVES
+    unlock:
+      level: 38
+      items:
+        - POPLAR_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - POPLAR_LOG:24
+  # Goats, Wildflowers
+  meadow:
+    biome: MEADOW
+    environment: NORMAL
+    name: '<white><bold> ทุ่งหญ้า'
+    description: |-
+      <gray> ทุ่งหญ้าลูกคลื่น
+      <gray> มีแพะ ดอกไม้ป่า
+      <gray> และธรรมชาติอันงดงาม
+      <gray> เหมาะกับบ้านชนบท
+      <gray> และการเลี้ยงสัตว์
+    icon: ALLIUM
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 600
+      items:
+        - GRASS_BLOCK:32
+  # Llama
+  savanna:
+    biome: SAVANNA_PLATEAU
+    environment: NORMAL
+    name: '<white><bold> ที่ราบสูงสะวันนา'
+    description: |-
+      <gray> ทุ่งหญ้าแห้งที่ลามะ
+      <gray> เดินเล่นอย่างอิสระ
+      <gray> เหมาะกับการเลี้ยงสัตว์
+      <gray> และการปลูกต้นอะเคเซีย
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 400
+      items:
+        - ACACIA_SAPLING:12
+  # Wolf, White Rabbit, White Fox
+  cold_fields:
+    biome: SNOWY_TAIGA
+    environment: NORMAL
+    name: '<white><bold> ไทกาหิมะ'
+    description: |-
+      <gray> ทุนดราหนาวเหน็บ
+      <gray> ที่กระต่ายสีขาวและ
+      <gray> หมาจิ้งจอกอาศัยอยู่
+      <gray> ความงามอันโหดร้าย
+      <gray> สำหรับนักสร้างขั้วโลก
+    icon: SNOW_BLOCK
+    unlock:
+      level: 45
+    change:
+      mode: STATIC
+      cost: 500
+  # Wind-battered trees
+  windswept_forest:
+    biome: WINDSWEPT_FOREST
+    environment: NORMAL
+    name: '<white><bold> ป่าลมแรง'
+    description: |-
+      <gray> ป่าโบราณที่ถูกลมแรง
+      <gray> ไม่หยุดหย่อนหล่อหลอม
+      <gray> เหมาะกับงานสร้าง
+      <gray> ธีมลมพัดแรง
+    icon: OAK_LEAVES
+    unlock:
+      level: 45
+      items:
+        - OAK_LOG:16
+    change:
+      mode: STATIC
+      cost: 600
+  # Frozen river
+  frozen_river:
+    biome: FROZEN_RIVER
+    environment: NORMAL
+    name: '<white><bold> แม่น้ำแช่แข็ง'
+    description: |-
+      <gray> แม่น้ำที่เยือกแข็ง
+      <gray> ราวกับเวลาหยุดนิ่ง
+      <gray> การตกปลาบนน้ำแข็ง
+      <gray> สร้างดินแดนฤดูหนาว
+      <gray> แสนวิเศษ
+    icon: ICE
+    unlock:
+      level: 48
+      items:
+        - ICE:16
+    change:
+      mode: STATIC
+      cost: 500
+  # ==================== ADVANCED TIER (Level 50-75) ====================
+  # Parrots, Ocelot, Panda
+  jungle:
+    biome: JUNGLE
+    environment: NORMAL
+    name: '<white><bold> ป่าดงดิบ'
+    description: |-
+      <gray> ป่าฝนหนาทึบ
+      <gray> ที่เต็มไปด้วยนกแก้ว
+      <gray> แมวป่า และหมีแพนด้า
+      <gray> หนึ่งในไบโอม
+      <gray> ที่หลากหลายที่สุด
+    icon: JUNGLE_SAPLING
+    unlock:
+      level: 50
+    change:
+      mode: STATIC
+      cost: 500
+  # Eroded cliffs, terracotta
+  eroded_badlands:
+    biome: ERODED_BADLANDS
+    environment: NORMAL
+    name: '<white><bold> แบดแลนด์กัดกร่อน'
+    description: |-
+      <gray> หน้าผาลายทางตระการตา
+      <gray> ด้วยชั้นดินเผาสีส้ม
+      <gray> และสีแดง เหมาะกับ
+      <gray> งานปรับแต่งภูมิประเทศ
+    icon: ORANGE_TERRACOTTA
+    unlock:
+      level: 50
+      items:
+        - TERRACOTTA:20
+    change:
+      mode: STATIC
+      cost: 700
+  # Axolotl, Glow squid
+  pretty_caves:
+    biome: LUSH_CAVES
+    environment: NORMAL
+    name: '<white><bold> ถ้ำเขียวชอุ่ม'
+    description: |-
+      <gray> พืชพรรณเขียวขจีใต้ดิน
+      <gray> ที่แอกโซลอเติลแหวกว่าย
+      <gray> และหมึกเรืองแสง
+      <gray> ส่องสว่างความมืด
+    icon: FLOWERING_AZALEA
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 700
+      items:
+        - MOSS_BLOCK:64
+  # Pandas, Bamboo farms
+  bamboo_jungle:
+    biome: BAMBOO_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> ป่าไผ่'
+    description: |-
+      <gray> ป่าไม้ไผ่สูงตระหง่าน
+      <gray> ที่หมีแพนด้ากินไม่หยุด
+      <gray> เหมาะกับการปลูกไม้ไผ่
+      <gray> และเพาะพันธุ์หมีแพนด้า
+    icon: BAMBOO
+    unlock:
+      level: 55
+    change:
+      mode: PER_USAGE
+      cost: 700
+      increment: 50
+      items:
+        - BAMBOO:20
+  # Polar bears, icebergs
+  deep_frozen_ocean:
+    biome: DEEP_FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> มหาสมุทรแช่แข็งลึก'
+    description: |-
+      <gray> มหาสมุทรลึกอันหนาวเย็น
+      <gray> ที่ภูเขาน้ำแข็งลอยอยู่
+      <gray> และหมีขั้วโลก
+      <gray> เดินเตร่บนน้ำแข็ง
+    icon: BLUE_ICE
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - BLUE_ICE:32
+  # Flowers, Bees
+  forest:
+    biome: FLOWER_FOREST
+    environment: NORMAL
+    name: '<white><bold> ป่าดอกไม้'
+    description: |-
+      <gray> สวรรค์ที่ผึ้งทุกตัว
+      <gray> อยากอาศัยอยู่
+      <gray> ดอกไม้ทุกชนิดที่คุณ
+      <gray> ต้องการบานสะพรั่งที่นี่
+    icon: ORANGE_TULIP
+    unlock:
+      level: 60
+    change:
+      mode: STATIC
+      cost: 700
+  # Dripstone formations
+  dripstone_caves:
+    biome: DRIPSTONE_CAVES
+    environment: NORMAL
+    name: '<white><bold> ถ้ำหินหยด'
+    description: |-
+      <gray> ถ้ำใต้ดิน
+      <gray> ที่มีหินหยดห้อยระย้า
+      <gray> ไบโอมถ้ำอันโดดเด่น
+      <gray> บรรยากาศราวต่างโลก
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - POINTED_DRIPSTONE:32
+  # Sulfur, Sulfur Spikes, Cinnabar (added in 26.3)
+  sulfur_caves:
+    biome: SULFUR_CAVES
+    environment: NORMAL
+    name: '<white><bold> ถ้ำกำมะถัน'
+    description: |-
+      <gray> ถ้ำกลิ่นฉุน
+      <gray> ที่ปกคลุมด้วยกำมะถันสีเหลือง
+      <gray> และยอดแหลมกำมะถันคมกริบ
+      <gray> โลกใต้ดินภูเขาไฟ
+      <gray> อันแปลกประหลาด
+    icon: SULFUR
+    unlock:
+      level: 68
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - SULFUR:32
+  # Slime, Blue Orchid, Witch Huts
+  swamp:
+    biome: SWAMP
+    environment: NORMAL
+    name: '<white><bold> ที่ลุ่มน้ำขัง'
+    description: |-
+      <gray> บึงน้ำขุ่นที่สไลม์
+      <gray> กระดอนไปมา และ
+      <gray> กล้วยไม้น้ำเงินบานสะพรั่ง
+      <gray> สำคัญต่อฟาร์มสไลม์
+    icon: BLUE_ORCHID
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 800
+  # Goats, Snowy slopes
+  snowy_slopes:
+    biome: SNOWY_SLOPES
+    environment: NORMAL
+    name: '<white><bold> เนินลาดหิมะ'
+    description: |-
+      <gray> ลาดเขาหิมะสูงชัน
+      <gray> ที่แพะกระโดดข้ามหน้าผา
+      <gray> และหิมะถล่มกระหึ่ม
+    icon: SNOW_BLOCK
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - SNOW_BLOCK:64
+  # Jagged mountain peaks
+  jagged_peaks:
+    biome: JAGGED_PEAKS
+    environment: NORMAL
+    name: '<white><bold> ยอดเขาขรุขระ'
+    description: |-
+      <gray> ภูเขาอันตราย
+      <gray> ที่มีหน้าผาคม
+      <gray> น้อยคนจะกล้าปีน
+      <gray> วิวอันยิ่งใหญ่รอคนกล้า
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - STONE:64
+  # Powder snow, spruce trees
+  grove:
+    biome: GROVE
+    environment: NORMAL
+    name: '<white><bold> ป่าหิมะ'
+    description: |-
+      <gray> ป่าสนปกคลุมด้วยหิมะ
+      <gray> ที่หิมะผงโปรยปราย
+      <gray> อย่างแผ่วเบา
+      <gray> ดินแดนฤดูหนาวอันสงบ
+    icon: POWDER_SNOW_BUCKET
+    unlock:
+      level: 40
+      items:
+        - SPRUCE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 600
+  # ==================== HIGH TIER (Level 75-100) ====================
+  # Water features
+  river:
+    biome: RIVER
+    environment: NORMAL
+    name: '<white><bold> แม่น้ำ'
+    description: |-
+      <gray> แม่น้ำที่ธรรมชาติ
+      <gray> และสายน้ำมาบรรจบ
+      <gray> เหมาะกับการสร้าง
+      <gray> ทางน้ำสวยงามบนเกาะ
+    icon: WATER_BUCKET
+    unlock:
+      level: 85
+    change:
+      mode: STATIC
+      cost: 400
+  # Ice towers
+  ice_spikes:
+    biome: ICE_SPIKES
+    environment: NORMAL
+    name: '<white><bold> ทุ่งน้ำแข็ง'
+    description: |-
+      <gray> หอคอยน้ำแข็งอัดแน่น
+      <gray> ตั้งตระหง่านจาก
+      <gray> ผืนดินเยือกแข็ง
+      <gray> ทิวทัศน์หายากและงดงาม
+    icon: ICE
+    unlock:
+      level: 90
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - ICE:64
+  # Ice-capped peaks
+  frozen_peaks:
+    biome: FROZEN_PEAKS
+    environment: NORMAL
+    name: '<white><bold> ยอดเขาแช่แข็ง'
+    description: |-
+      <gray> ยอดเขาปกคลุมน้ำแข็ง
+      <gray> ที่หนาวเหน็บกว่าที่ใด
+      <gray> ไบโอมภูเขาระดับสุดยอด
+    icon: PACKED_ICE
+    unlock:
+      level: 95
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SNOW_BLOCK:64
+  # ==================== ELITE TIER (Level 150-200) ====================
+  # Mushroom Cow, no hostile mobs
+  mushroom_fields:
+    biome: MUSHROOM_FIELDS
+    environment: NORMAL
+    name: '<white><bold> ทุ่งเห็ด'
+    description: |-
+      <gray> สวรรค์แปลกตา
+      <gray> ที่เห็ดเติบโตสูงใหญ่
+      <gray> วัวเป็นสีแดง และไม่มี
+      <gray> ม็อบศัตรูกล้าเกิด
+    icon: MYCELIUM
+    unlock:
+      level: 160
+      items:
+        - BROWN_MUSHROOM:21
+    change:
+      mode: PER_USAGE
+      cost: 3000
+      increment: 300
+      items:
+        - RED_MUSHROOM:64
+  # The Creaking, Pale Oak
+  pale_garden:
+    biome: PALE_GARDEN
+    environment: NORMAL
+    name: '<white><bold> สวนซีดจาง'
+    description: |-
+      <gray> ป่าสีซีดอันลึกลับ
+      <gray> ต้นไม้เปลือกสีขาว
+      <gray> บรรยากาศน่าขนลุก
+      <gray> ถิ่นของครีกกิ้ง
+      <gray> ม็อบที่ไม่เหมือนใคร
+    icon: PALE_OAK_LOG
+    unlock:
+      level: 180
+      items:
+        - PALE_OAK_LOG:16
+    change:
+      mode: PER_USAGE
+      cost: 2000
+      increment: 200
+      items:
+        - PALE_OAK_LOG:20
+  # Warden, Sculk
+  deep_dark:
+    biome: DEEP_DARK
+    environment: NORMAL
+    name: '<white><bold> มืดสงัด'
+    description: |-
+      <gray> ใต้ดินลึกที่ความมืด
+      <gray> มีชีวิต และวอร์เดน
+      <gray> ออกล่า มีเพียง
+      <gray> ผู้กล้าที่สุดที่เข้ามา
+    icon: SCULK
+    unlock:
+      level: 180
+    change:
+      mode: STATIC
+      cost: 2500
+      items:
+        - SCULK:32
+  # End dimension
+  the_end:
+    biome: THE_END
+    environment: THE_END
+    name: '<white><bold> ดิเอนด์'
+    description: |-
+      <gray> ดิเอนด์ มิติที่มังกร
+      <gray> เคยปกครอง อาณาจักร
+      <gray> รกร้างแห่งความว่างเปล่า
+      <gray> และหินสำหรับนักสร้างตัวจริง
+    icon: END_STONE
+    unlock:
+      level: 200
+    change:
+      mode: STATIC
+      cost: 1500
+      items:
+        - END_STONE:64
+        - PURPUR_BLOCK:20
+  # ==================== NETHER TIER (Level 220+) ====================
+  # Default Nether Biome
+  hell:
+    biome: NETHER_WASTES
+    environment: NETHER
+    name: '<white><bold> เนเธอร์โล้น'
+    description: |-
+      <gray> ดินแดนรกร้างเนเธอร์
+      <gray> แห่งไฟและลาวา
+      <gray> ประตูสู่ไบโอมเนเธอร์
+      <gray> อื่น ๆ ทั้งหมด
+    icon: NETHERRACK
+    unlock:
+      level: 220
+    change:
+      mode: STATIC
+      cost: 1200
+  # Piglins and Hoglins
+  red_forest:
+    biome: CRIMSON_FOREST
+    environment: NETHER
+    name: '<white><bold> ป่าสีเลือด'
+    description: |-
+      <gray> ป่าสีเลือดที่พิกลิน
+      <gray> ค้าขายและฮอกลิน
+      <gray> พุ่งชน ชีวิตยังอยู่รอด
+      <gray> แม้ในนรก
+    icon: CRIMSON_FUNGUS
+    unlock:
+      level: 225
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - CRIMSON_FUNGUS:3
+  # Magma Cube
+  basalt:
+    biome: BASALT_DELTAS
+    environment: NETHER
+    name: '<white><bold> สันดอนหินบะซอลต์'
+    description: |-
+      <gray> หินบะซอลต์จากภูเขาไฟ
+      <gray> ที่สไลม์ไฟกระดอนไปมา
+      <gray> ระหว่างเสาหินสีเข้ม
+    icon: BASALT
+    unlock:
+      level: 230
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - BASALT:64
+  # Technically, no hostile mobs spawn here
+  cyan_forest:
+    biome: WARPED_FOREST
+    environment: NETHER
+    name: '<white><bold> ป่าวิปริต'
+    description: |-
+      <gray> ที่ปลอดภัยแห่งเดียว
+      <gray> ในเนเธอร์ ไม่มีม็อบ
+      <gray> ศัตรูเกิดในป่าวิปริต
+      <gray> อันเงียบสงบนี้
+    icon: WARPED_FUNGUS
+    unlock:
+      level: 235
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - WARPED_FUNGUS:3
+  # Skeletons and Ghasts
+  lost_souls:
+    biome: SOUL_SAND_VALLEY
+    environment: NETHER
+    name: '<white><bold> หุบเขาทรายวิญญาณ'
+    description: |-
+      <gray> หุบเขาผีสิงที่แก๊สต์
+      <gray> ร่ำไห้และโครงกระดูก
+      <gray> เดินเตร่ ใครอยู่นานเกินไป
+      <gray> อาจไม่ได้กลับออกไป
+    icon: SOUL_SAND
+    unlock:
+      level: 240
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SOUL_SAND:64
+# ==================== BUNDLES ====================
+bundles:
+  starter_bundle:
+    name: '<white><bold> ชุดเริ่มต้น'
+    description: |-
+      <gray> ทุกสิ่งที่ต้องใช้
+      <gray> เพื่อเริ่มผจญภัยบนเกาะ
+      <gray> ห้าไบโอมสำคัญ
+      <gray> สำหรับผู้เล่นใหม่
+    icon: GRASS_BLOCK
+    biomes:
+      - fields
+      - taiga
+      - simple_ocean
+      - mangrove_swamp
+      - snowy_plains
+  explorer_bundle:
+    name: '<white><bold> ชุดนักสำรวจ'
+    description: |-
+      <gray> เปิดโลกกว้างด้วยไบโอม
+      <gray> ที่หลากหลายและน่าตื่นเต้น
+      <gray> สำหรับผู้เล่นที่พร้อม
+      <gray> สำรวจทุกสิ่ง
+    icon: COMPASS
+    biomes:
+      - desert
+      - beach
+      - savanna
+      - jungle
+      - dark_forest
+      - meadow
+      - cherry_grove
+  nether_end_bundle:
+    name: '<white><bold> ชุดเนเธอร์และดิเอนด์'
+    description: |-
+      <gray> ปลดล็อกมิติที่อยู่
+      <gray> เหนือโลกปกติ
+      <gray> สำหรับนักผจญภัย
+      <gray> ที่แสวงหาพลังสูงสุด
+    icon: NETHERRACK
+    biomes:
+      - hell
+      - basalt
+      - lost_souls
+      - red_forest
+      - cyan_forest
+      - the_end

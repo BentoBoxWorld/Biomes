@@ -212,7 +212,7 @@ biomes:
         description: |-
           <gray> Tên hiển thị cho biome.
           <gray> Hỗ trợ mã màu.
-        value: "<gray> Giá Trị Hiện Tại: <reset> [name]"
+        value: "<gray> Giá Trị Hiện Tại: <reset>[name]"
       deployed:
         name: "<white><bold> Được Triển Khai"
         description: |-
@@ -519,7 +519,7 @@ biomes:
         description: |-
           <gray> Thay đổi tên hiển thị
           <gray> của gói.
-        value: "<yellow> Giá Trị Hiện Tại: <reset> [bundle]"
+        value: "<yellow> Giá Trị Hiện Tại: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Thay Đổi Biểu Tượng"
         description: |-
@@ -753,21 +753,21 @@ biomes:
     island-data-removed: "Dữ liệu đảo [player] <green> được loại bỏ."
     confirm-biome-data-deletion: "<yellow> Vui lòng xác nhận rằng bạn muốn loại bỏ tất cả biome khỏi [gamemode]."
     biome-data-removed: "Tất cả biome được loại bỏ khỏi [gamemode]."
-    click-text-to-purchase: "<yellow> Bạn đã mở khóa <reset> [biome]<reset><yellow>! Nhấp vào đây để mua nó."
-    click-text-to-set: "<yellow> Bạn đã mở khóa <reset> [biome]<reset><yellow>! Nhấp vào đây để sử dụng nó."
-    click-text-to-purchase-other-world: "<yellow> Bạn đã mở khóa <reset> [biome]<reset><yellow> trong <reset> [gamemode]<reset><yellow>! Ghé thăm thế giới đó để mua nó."
-    click-text-to-set-other-world: "<yellow> Bạn đã mở khóa <reset> [biome]<reset><yellow> trong <reset> [gamemode]<reset><yellow>! Ghé thăm thế giới đó để sử dụng nó."
+    click-text-to-purchase: "<yellow> Bạn đã mở khóa <reset>[biome]<reset><yellow>! Nhấp vào đây để mua nó."
+    click-text-to-set: "<yellow> Bạn đã mở khóa <reset>[biome]<reset><yellow>! Nhấp vào đây để sử dụng nó."
+    click-text-to-purchase-other-world: "<yellow> Bạn đã mở khóa <reset>[biome]<reset><yellow> trong <reset>[gamemode]<reset><yellow>! Ghé thăm thế giới đó để mua nó."
+    click-text-to-set-other-world: "<yellow> Bạn đã mở khóa <reset>[biome]<reset><yellow> trong <reset>[gamemode]<reset><yellow>! Ghé thăm thế giới đó để sử dụng nó."
   messages:
     biome-not-unlocked: "[biome] <reset><red> không được mở khóa. Bạn không thể sử dụng nó."
-    biome-not-purchased: "<red> Bạn không thể sử dụng <reset> [biome] <reset><red>. Bạn cần phải mua nó."
-    biome-cannot-be-unlocked: "<red> Bạn không thể mở khóa <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Bạn đã mua <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Bạn không thể sử dụng <reset>[biome]<reset><red>. Bạn cần phải mua nó."
+    biome-cannot-be-unlocked: "<red> Bạn không thể mở khóa <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Bạn đã mua <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> yêu cầu có ít nhất cấp độ đảo: [number]."
     missing-permission: "[biome] <reset><red> yêu cầu có quyền hạn: [permission]."
-    no-credits-buy: "<red> Bạn không có đủ tín dụng để mua <reset> [biome] <reset><red>. Nó chi phí [number]."
-    no-credits-buy-bank: "<red> Bạn không có đủ tín dụng trong tài khoản ngân hàng của bạn để mua <reset> [biome] <reset><red>. Nó chi phí [number]."
-    no-items-buy: "<red> Bạn không có đủ mục để mua <reset> [biome] <reset><red>. Nó yêu cầu [items]."
-    biome-purchased: "<yellow> Bạn đã mua <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> Bạn không có đủ tín dụng để mua <reset>[biome]<reset><red>. Nó chi phí [number]."
+    no-credits-buy-bank: "<red> Bạn không có đủ tín dụng trong tài khoản ngân hàng của bạn để mua <reset>[biome]<reset><red>. Nó chi phí [number]."
+    no-items-buy: "<red> Bạn không có đủ mục để mua <reset>[biome]<reset><red>. Nó yêu cầu [items]."
+    biome-purchased: "<yellow> Bạn đã mua <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Đã nhập [biomes] biome và [bundles] gói."
     start-downloading: "<yellow> Bắt đầu tải xuống thư viện."
     update-start: "<green> Bắt đầu thay đổi biome thành [biome] <reset><green> trong [number] khối. <yellow> Thời gian ước tính: [time] giây."
@@ -775,13 +775,13 @@ biomes:
     waiting: "<green> Thêm thay đổi biome vào hàng đợi. <yellow> Thời gian chờ ước tính: [time] giây."
     biome-already-unlocked: "[biome] <reset><yellow> đã được mở khóa."
     everything-already-bought: "<green> Bạn đã mua tất cả biome cho chế độ trò chơi này."
-    skipping: "<green> Bỏ qua tải <reset> [biome]<reset><green>."
-    overwriting: "<green> Ghi đè <reset> [biome] <reset><green> trong bộ nhớ cache."
-    imported: "<green> Đã nhập <reset> [biome] <reset><green> vào bộ nhớ cache."
+    skipping: "<green> Bỏ qua tải <reset>[biome]<reset><green>."
+    overwriting: "<green> Ghi đè <reset>[biome] <reset><green> trong bộ nhớ cache."
+    imported: "<green> Đã nhập <reset>[biome] <reset><green> vào bộ nhớ cache."
     migrate-start: "<green> Bắt đầu di chuyển sang định dạng dữ liệu mới."
     migrate-finish: "<green> Di chuyển sang định dạng dữ liệu mới đã hoàn tất."
     migrate-valid: "<green> Tất cả dữ liệu hợp lệ. Di chuyển không cần thiết."
-    bundle-loaded: "<green> Gói <reset> [bundle] <green> được tải."
+    bundle-loaded: "<green> Gói <reset>[bundle] <green> được tải."
     clear-queue: "<green> Hàng đợi tác vụ thay đổi biome cho [gamemode] được xóa."
   errors:
     no-island-data: "<red> Đảo không có bất kỳ dữ liệu được lưu trữ nào."

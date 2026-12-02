@@ -213,7 +213,7 @@ biomes:
         description: |-
           <gray> Zobrazovaný název bioma.
           <gray> Podporuje barevné kódy.
-        value: "<gray> Aktuální Hodnota: <reset> [name]"
+        value: "<gray> Aktuální Hodnota: <reset>[name]"
       deployed:
         name: "<white><bold> Nasazeno"
         description: |-
@@ -518,7 +518,7 @@ biomes:
         description: |-
           <gray> Změnit zobrazovaný
           <gray> název balíčku.
-        value: "<yellow> Aktuální Hodnota: <reset> [bundle]"
+        value: "<yellow> Aktuální Hodnota: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Změnit Ikonu"
         description: |-
@@ -752,21 +752,21 @@ biomes:
     island-data-removed: "[player] <green> data ostrova jsou odebrána."
     confirm-biome-data-deletion: "<yellow> Prosím potvrďte, že chcete odebrat všechna bioma z [gamemode]."
     biome-data-removed: "Všechna bioma jsou odebrána z [gamemode]."
-    click-text-to-purchase: "<yellow> Odemkli jste <reset> [biome]<reset><yellow>! Klikněte zde k nákupu."
-    click-text-to-set: "<yellow> Odemkli jste <reset> [biome]<reset><yellow>! Klikněte zde k použití."
-    click-text-to-purchase-other-world: "<yellow> Odemkli jste <reset> [biome]<reset><yellow> v <reset> [gamemode]<reset><yellow>! Navštivte tento svět k nákupu."
-    click-text-to-set-other-world: "<yellow> Odemkli jste <reset> [biome]<reset><yellow> v <reset> [gamemode]<reset><yellow>! Navštivte tento svět k použití."
+    click-text-to-purchase: "<yellow> Odemkli jste <reset>[biome]<reset><yellow>! Klikněte zde k nákupu."
+    click-text-to-set: "<yellow> Odemkli jste <reset>[biome]<reset><yellow>! Klikněte zde k použití."
+    click-text-to-purchase-other-world: "<yellow> Odemkli jste <reset>[biome]<reset><yellow> v <reset>[gamemode]<reset><yellow>! Navštivte tento svět k nákupu."
+    click-text-to-set-other-world: "<yellow> Odemkli jste <reset>[biome]<reset><yellow> v <reset>[gamemode]<reset><yellow>! Navštivte tento svět k použití."
   messages:
     biome-not-unlocked: "[biome] <reset><red> není odemčeno. Nemůžete jej používat."
-    biome-not-purchased: "<red> Nemůžete používat <reset> [biome] <reset><red>. Musíte jej koupit."
-    biome-cannot-be-unlocked: "<red> Nemůžete odemknout <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Již jste koupili <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Nemůžete používat <reset>[biome]<reset><red>. Musíte jej koupit."
+    biome-cannot-be-unlocked: "<red> Nemůžete odemknout <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Již jste koupili <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> vyžaduje dosažení nejméně úrovně ostrova: [number]."
     missing-permission: "[biome] <reset><red> vyžaduje oprávnění: [permission]."
-    no-credits-buy: "<red> Nemáte dostatek kreditu k nákupu <reset> [biome] <reset><red>. Stojí [number]."
-    no-credits-buy-bank: "<red> Nemáte dostatek kreditu na vašem bankovním účtu k nákupu <reset> [biome] <reset><red>. Stojí [number]."
-    no-items-buy: "<red> Nemáte dostatek předmětů k nákupu <reset> [biome] <reset><red>. Vyžaduje [items]."
-    biome-purchased: "<yellow> Koupili jste <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> Nemáte dostatek kreditu k nákupu <reset>[biome]<reset><red>. Stojí [number]."
+    no-credits-buy-bank: "<red> Nemáte dostatek kreditu na vašem bankovním účtu k nákupu <reset>[biome]<reset><red>. Stojí [number]."
+    no-items-buy: "<red> Nemáte dostatek předmětů k nákupu <reset>[biome]<reset><red>. Vyžaduje [items]."
+    biome-purchased: "<yellow> Koupili jste <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Importováno [biomes] biomů a [bundles] balíčků."
     start-downloading: "<yellow> Začíná stahování knihovny."
     update-start: "<green> Začínám měnit biom na [biome] <reset><green> v [number] chuncích. <yellow> Odhadovaný čas: [time] sec."
@@ -774,13 +774,13 @@ biomes:
     waiting: "<green> Změna bioma přidána do fronty. <yellow> Odhadovaný čas čekání: [time] sec."
     biome-already-unlocked: "[biome] <reset><yellow> je již odemčeno."
     everything-already-bought: "<green> Již jste si koupili všechna bioma pro tento herní režim."
-    skipping: "<green> Přeskakuji načítání <reset> [biome]<reset><green>."
-    overwriting: "<green> Přepisuji <reset> [biome] <reset><green> v mezipaměti."
-    imported: "<green> Importoval jsem <reset> [biome] <reset><green> v mezipaměti."
+    skipping: "<green> Přeskakuji načítání <reset>[biome]<reset><green>."
+    overwriting: "<green> Přepisuji <reset>[biome] <reset><green> v mezipaměti."
+    imported: "<green> Importoval jsem <reset>[biome] <reset><green> v mezipaměti."
     migrate-start: "<green> Začínám migraci do nového formátu dat."
     migrate-finish: "<green> Migrace do nového formátu dat dokončena."
     migrate-valid: "<green> Všechna data jsou platná. Migrace není nutná."
-    bundle-loaded: "<green> Balíček <reset> [bundle] <green> je načten."
+    bundle-loaded: "<green> Balíček <reset>[bundle] <green> je načten."
     clear-queue: "<green> Fronta úkolů změny bioma pro [gamemode] je vymazána."
   errors:
     no-island-data: "<red> Ostrov nemá žádná uložená data."

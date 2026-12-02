@@ -213,7 +213,7 @@ biomes:
         description: |-
           <gray> Prikazani naziv za biom.
           <gray> Podržava boje kodove.
-        value: "<gray> Trenutna Vrijednost: <reset> [name]"
+        value: "<gray> Trenutna Vrijednost: <reset>[name]"
       deployed:
         name: "<white><bold> Postavljeno"
         description: |-
@@ -518,7 +518,7 @@ biomes:
         description: |-
           <gray> Promijeni prikazani
           <gray> naziv paketa.
-        value: "<yellow> Trenutna Vrijednost: <reset> [bundle]"
+        value: "<yellow> Trenutna Vrijednost: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Promijeni Ikonu"
         description: |-
@@ -752,21 +752,21 @@ biomes:
     island-data-removed: "[player] <green> podaci otoka su uklonjeni."
     confirm-biome-data-deletion: "<yellow> Molim potvrdite da želite ukloniti sve biome iz [gamemode]."
     biome-data-removed: "Svi biomi su uklonjeni iz [gamemode]."
-    click-text-to-purchase: "<yellow> Otključali ste <reset> [biome]<reset><yellow>! Klikni ovdje za kupnju."
-    click-text-to-set: "<yellow> Otključali ste <reset> [biome]<reset><yellow>! Klikni ovdje za korištenje."
-    click-text-to-purchase-other-world: "<yellow> Otključali ste <reset> [biome]<reset><yellow> u <reset> [gamemode]<reset><yellow>! Posjetite taj svijet za kupnju."
-    click-text-to-set-other-world: "<yellow> Otključali ste <reset> [biome]<reset><yellow> u <reset> [gamemode]<reset><yellow>! Posjetite taj svijet za korištenje."
+    click-text-to-purchase: "<yellow> Otključali ste <reset>[biome]<reset><yellow>! Klikni ovdje za kupnju."
+    click-text-to-set: "<yellow> Otključali ste <reset>[biome]<reset><yellow>! Klikni ovdje za korištenje."
+    click-text-to-purchase-other-world: "<yellow> Otključali ste <reset>[biome]<reset><yellow> u <reset>[gamemode]<reset><yellow>! Posjetite taj svijet za kupnju."
+    click-text-to-set-other-world: "<yellow> Otključali ste <reset>[biome]<reset><yellow> u <reset>[gamemode]<reset><yellow>! Posjetite taj svijet za korištenje."
   messages:
     biome-not-unlocked: "[biome] <reset><red> nije otključano. Ne možete ga koristiti."
-    biome-not-purchased: "<red> Ne možete koristiti <reset> [biome] <reset><red>. Trebate ga kupiti."
-    biome-cannot-be-unlocked: "<red> Ne možete otključati <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Već ste kupili <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Ne možete koristiti <reset>[biome]<reset><red>. Trebate ga kupiti."
+    biome-cannot-be-unlocked: "<red> Ne možete otključati <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Već ste kupili <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> zahtijeva minimalno razinu otoka: [number]."
     missing-permission: "[biome] <reset><red> zahtijeva dozvolu: [permission]."
-    no-credits-buy: "<red> Nemate dovoljno kredita za kupnju <reset> [biome] <reset><red>. Košta [number]."
-    no-credits-buy-bank: "<red> Nemate dovoljno kredita na svojem bankovnom računu za kupnju <reset> [biome] <reset><red>. Košta [number]."
-    no-items-buy: "<red> Nemate dovoljno stavki za kupnju <reset> [biome] <reset><red>. Zahtijeva [items]."
-    biome-purchased: "<yellow> Kupili ste <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> Nemate dovoljno kredita za kupnju <reset>[biome]<reset><red>. Košta [number]."
+    no-credits-buy-bank: "<red> Nemate dovoljno kredita na svojem bankovnom računu za kupnju <reset>[biome]<reset><red>. Košta [number]."
+    no-items-buy: "<red> Nemate dovoljno stavki za kupnju <reset>[biome]<reset><red>. Zahtijeva [items]."
+    biome-purchased: "<yellow> Kupili ste <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Uvezeni [biomes] biomi i [bundles] paketi."
     start-downloading: "<yellow> Počni preuzimati knjižnicu."
     update-start: "<green> Započinjem promjenu biomima u [biome] <reset><green> u [number] komada. <yellow> Procijenjeno vrijeme: [time] sec."
@@ -774,13 +774,13 @@ biomes:
     waiting: "<green> Dodao sam promjenu biomima u red čekanja. <yellow> Procijenjeno vrijeme čekanja: [time] sec."
     biome-already-unlocked: "[biome] <reset><yellow> je već otključano."
     everything-already-bought: "<green> Već ste kupili sve biome za ovaj način igre."
-    skipping: "<green> Preskaču se učitavanje <reset> [biome]<reset><green>."
-    overwriting: "<green> Prebrisujem <reset> [biome] <reset><green> u cache-u."
-    imported: "<green> Uvezao sam <reset> [biome] <reset><green> u cache-u."
+    skipping: "<green> Preskaču se učitavanje <reset>[biome]<reset><green>."
+    overwriting: "<green> Prebrisujem <reset>[biome] <reset><green> u cache-u."
+    imported: "<green> Uvezao sam <reset>[biome] <reset><green> u cache-u."
     migrate-start: "<green> Započinjem migraciju u novi format podataka."
     migrate-finish: "<green> Migracija u novi format podataka je dovršena."
     migrate-valid: "<green> Svi podaci su valjani. Migracija nije potrebna."
-    bundle-loaded: "<green> Paket <reset> [bundle] <green> je učitan."
+    bundle-loaded: "<green> Paket <reset>[bundle] <green> je učitan."
     clear-queue: "<green> Red čekanja zadataka promjene biomima za [gamemode] je obrisan."
   errors:
     no-island-data: "<red> Otok nema nikakvih pohenjenih podataka."

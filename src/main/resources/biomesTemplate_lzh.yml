@@ -1,0 +1,887 @@
+##########################################################################################
+# Biomes template — 文言 (lzh)
+# Same biomes, tiers, costs and bundles as the English biomesTemplate.yml; only names and
+# descriptions are translated. Biome names are the official in-game names.
+# Use: copy to the Biomes addon folder, then /<admin> biomes import biomesTemplate_lzh
+# or rename it to biomesTemplate.yml before the first start to make it the default.
+##########################################################################################
+# Example biomesTemplate.yml file. This format is not compatible with ASkyBlock format.
+# Use the biomes import command to import the biomes to your world.
+# For example: /bsbadmin biomes import <file_name>
+# Once biomes are imported, you can edit them directly via admin menu.
+##########################################################################################
+# File format.
+# biomes:                                     # Internal Data Structure. DO NOT CHANGE!
+#  <unique_name>:                             # Unique name for the biome. Required!
+#    biome: <BIOME>                           # Spigot BIOME TYPE. Valid values can be found in link below. Required!
+#    environment: <ENVIRONMENT>               # Spigot WORLD ENVIRONMENT TYPE. World environment value. Default Normal.
+#    name: <String>                           # String. Custom name for biome. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    order: <Integer>                         # Integer. Order of current biome. Default -1.
+#    unlock:                                  # Section that configures biomes unlock/buy options. Not required.
+#      level: <Long>                          # Minimal island level for biome to be unlockable. Requires Level addon. Default 0.
+#      permission: [<String>]                 # Set of permissions for biome to be unlockable. Default empty.
+#      cost: <Double>                         # Purchase cost (once) for biome. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for purchasing biome (once). Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#    change:                                  # Section that configures cost for each biome usage. Not required.
+#      mode: <Mode>                           # Mode how cost is applied. Supported values: STATIC - price never changes, PER_BLOCK - cost is applied for each block in area, PER_USAGE - cost increases by [increment] after each usage. Default STATIC.
+#      cost: <Double>                         # Biome change cost. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for changing biome. Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#      increment: <Double>                    # Increment for all costs (money and items) if usage is set to PER_USAGE. Default 0. (works as static)
+#
+# bundles:                                    # Internal Data Structure.
+#  <unique_name>:                             # Unique name for the bundle. Required!
+#    name: <String>                           # String. Custom name for bundle. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    biomes: [<String>]                       # Set of <unique_names> that you used in biomes section. Default empty.
+##########################################################################################
+# There exists a lot of biomes in Minecraft. The list of the latest supported biome types
+# can be found here:
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html#enum.constant.summary
+# All these biomes are valid for adding in BiomesList. By default only meaningful for
+# skyblock will be added.
+##########################################################################################
+# Icon supports any viewable item from inventory. However, it does not support enchantments
+# and amount.
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+##########################################################################################
+# Environment supports 3 default Minecraft environments:
+#   - `normal` - for overworld
+#   - `nether` - for the nether
+#   - `the_end` - for the end
+# If value is not specified or is not one of these three, normal will be used.
+##########################################################################################
+# Change Mode supports 3 values:
+#   - `STATIC` - cost never changes. Always requires the same amount of money and items.
+#   - `PER_BLOCK` - cost is calculated by number of blocks in selected area. Be aware, players can only hold as many items as there are space in inventory.
+#   - `PER_USAGE` - cost is increased after each time that biome is used. Increment value can be specified.
+# If value is not specified or is not one of these three, static will be used.
+##########################################################################################
+#
+# Biomes are organized by unlock level for easy progression reference.
+# Comments above each biome show what unique mobs/features that biome provides.
+biomes:
+  # ==================== STARTER TIER (Level 0) ====================
+  # Sheep, Pig, Chicken, Cow, Donkey, Horse
+  fields:
+    biome: PLAINS
+    environment: NORMAL
+    name: '<white><bold> 原野'
+    description: |-
+      <gray> 原野靜好，綿羊、豕、牛、
+      <gray> 雞、馬、驢，悠然自適。
+      <gray> 初闢農圃，莫善於此。
+    icon: GRASS_BLOCK
+    change:
+      mode: STATIC
+      cost: 100
+  # Red Fox, Rabbit (brown/gold)
+  taiga:
+    biome: TAIGA
+    environment: NORMAL
+    name: '<white><bold> 棘林'
+    description: |-
+      <gray> 寒林之中，狐兔繁衍。
+      <gray> 宜狩獵，
+      <gray> 亦宜結廬而居。
+    icon: FERN
+    change:
+      mode: STATIC
+      cost: 100
+  # Dolphins, Cod, Squid
+  simple_ocean:
+    biome: DEEP_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 深海'
+    description: |-
+      <gray> 深海之水，鱈鰂豐饒。
+      <gray> 養魚探海，
+      <gray> 不可或缺。
+    icon: COD
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - COD_BUCKET:1
+  # ==================== EARLY TIER (Level 5-20) ====================
+  # Frogs, Mud
+  mangrove_swamp:
+    biome: MANGROVE_SWAMP
+    environment: NORMAL
+    name: '<white><bold> 沒潮木澤'
+    description: |-
+      <gray> 沒潮木根浸於水中，
+      <gray> 鼃鳴如暮歌。
+      <gray> 泥濘而有奇趣。
+    icon: MANGROVE_PROPAGULE
+    unlock:
+      level: 5
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - MUD:32
+  # Rabbits (white), Igloos
+  snowy_plains:
+    biome: SNOWY_PLAINS
+    environment: NORMAL
+    name: '<white><bold> 雪原'
+    description: |-
+      <gray> 雪原之景，
+      <gray> 白兔穴於雪下。
+      <gray> 築雪堡之勝地也。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 8
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - SNOW_BLOCK:32
+  # Sunflowers, Bees
+  sunflower_plains:
+    biome: SUNFLOWER_PLAINS
+    environment: NORMAL
+    name: '<white><bold> 向日葵原'
+    description: |-
+      <gray> 向日葵之田無際，
+      <gray> 群蜂嗡嗡。
+      <gray> 景致清佳，宜於釀蜜。
+    icon: SUNFLOWER
+    unlock:
+      level: 8
+      items:
+        - SUNFLOWER:16
+    change:
+      mode: STATIC
+      cost: 200
+  # Tropical Fish, Puffer fish
+  warm_ocean:
+    biome: WARM_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 暖海'
+    description: |-
+      <gray> 溫海之中，
+      <gray> 文魚與河豚遊焉。
+      <gray> 求珍魚者必至之所。
+    icon: TROPICAL_FISH
+    unlock:
+      level: 10
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - TROPICAL_FISH_BUCKET:1
+  # Turtle
+  beach:
+    biome: BEACH
+    environment: NORMAL
+    name: '<white><bold> 灘'
+    description: |-
+      <gray> 金沙之濱，海龜築巢。
+      <gray> 養龜、營南國之屋，
+      <gray> 皆賴於此。
+    icon: TURTLE_EGG
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 250
+  # Salmon, Polar Bears
+  frozen_water:
+    biome: FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 凍海'
+    description: |-
+      <gray> 冰封之海，鮭遊其下，
+      <gray> 雪熊行其上。
+      <gray> 嚴寒而美，物產豐饒。
+    icon: ICE
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - ICE:20
+  # Rocky coastline
+  stony_shore:
+    biome: STONY_SHORE
+    environment: NORMAL
+    name: '<white><bold> 石岸'
+    description: |-
+      <gray> 石與海相接之岸。
+      <gray> 宜築雄奇之海濱屋宇。
+    icon: ANDESITE
+    unlock:
+      level: 18
+    change:
+      mode: STATIC
+      cost: 250
+  # Cherry trees, Bees
+  cherry_grove:
+    biome: CHERRY_GROVE
+    environment: NORMAL
+    name: '<white><bold> 櫻林'
+    description: |-
+      <gray> 櫻花滿谷，幽靜之地，
+      <gray> 蜂鳴不絕，
+      <gray> 春色長存。
+    icon: CHERRY_LOG
+    unlock:
+      level: 20
+      items:
+        - CHERRY_LOG:15
+    change:
+      mode: STATIC
+      cost: 350
+  # No Rain, Husks
+  desert:
+    biome: DESERT
+    environment: NORMAL
+    name: '<white><bold> 大漠'
+    description: |-
+      <gray> 炎熱荒漠，終歲無雨。
+      <gray> 營造於此，
+      <gray> 不憂風雨之擾。
+    icon: SAND
+    unlock:
+      level: 20
+      items:
+        - SAND:32
+    change:
+      mode: STATIC
+      cost: 400
+  # ==================== MID TIER (Level 25-50) ====================
+  # Wind effects
+  windswept_savanna:
+    biome: WINDSWEPT_SAVANNA
+    environment: NORMAL
+    name: '<white><bold> 當風莽原'
+    description: |-
+      <gray> 風蕩之莽原，
+      <gray> 地勢奇崛。
+      <gray> 開闊壯美，宜大興土木。
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 25
+    change:
+      mode: STATIC
+      cost: 300
+  # Sparse jungle features
+  sparse_jungle:
+    biome: SPARSE_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> 疏叢莽'
+    description: |-
+      <gray> 叢林疏曠，
+      <gray> 竹與疏木相映成景。
+      <gray> 叢林之幽靜者也。
+    icon: BAMBOO
+    unlock:
+      level: 30
+      items:
+        - JUNGLE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 400
+  # Wolves, Old growth trees
+  old_growth_pine_taiga:
+    biome: OLD_GROWTH_PINE_TAIGA
+    environment: NORMAL
+    name: '<white><bold> 古松棘林'
+    description: |-
+      <gray> 古松參天之林，
+      <gray> 狼嗥其間，
+      <gray> 灰土覆地。
+    icon: SPRUCE_SAPLING
+    unlock:
+      level: 35
+    change:
+      mode: STATIC
+      cost: 500
+      items:
+        - SPRUCE_SAPLING:10
+  # Dark Oak, dense canopy, atmosphere
+  dark_forest:
+    biome: DARK_FOREST
+    environment: NORMAL
+    name: '<white><bold> 黯林'
+    description: |-
+      <gray> 林木蓊鬱，
+      <gray> 長籠於幽暗之中。
+      <gray> 陰森而多黯柞，
+      <gray> 可資探幽。
+    icon: DARK_OAK_LOG
+    unlock:
+      level: 35
+      items:
+        - DARK_OAK_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - DARK_OAK_LOG:24
+  # Poplar trees with orange, red and yellow leaves (added in 26.3)
+  dappled_forest:
+    biome: DAPPLED_FOREST
+    environment: NORMAL
+    name: '<white><bold> 斑林'
+    description: |-
+      <gray> 楊林明媚，
+      <gray> 葉綴橙、赤、黃三色。
+      <gray> 四時皆秋色。
+    icon: ORANGE_POPLAR_LEAVES
+    unlock:
+      level: 38
+      items:
+        - POPLAR_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - POPLAR_LOG:24
+  # Goats, Wildflowers
+  meadow:
+    biome: MEADOW
+    environment: NORMAL
+    name: '<white><bold> 甸'
+    description: |-
+      <gray> 草甸起伏，
+      <gray> 山羊、野花，自然之美。
+      <gray> 宜田園之屋，宜牧養。
+    icon: ALLIUM
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 600
+      items:
+        - GRASS_BLOCK:32
+  # Llama
+  savanna:
+    biome: SAVANNA_PLATEAU
+    environment: NORMAL
+    name: '<white><bold> 莽塬'
+    description: |-
+      <gray> 乾燥之原，
+      <gray> 美洲駝悠遊其間。
+      <gray> 宜牧養，宜植㭜木。
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 400
+      items:
+        - ACACIA_SAPLING:12
+  # Wolf, White Rabbit, White Fox
+  cold_fields:
+    biome: SNOWY_TAIGA
+    environment: NORMAL
+    name: '<white><bold> 雪棘林'
+    description: |-
+      <gray> 酷寒凍原，
+      <gray> 白兔與狐生息其間。
+      <gray> 嚴寒之美，
+      <gray> 以待極地之匠。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 45
+    change:
+      mode: STATIC
+      cost: 500
+  # Wind-battered trees
+  windswept_forest:
+    biome: WINDSWEPT_FOREST
+    environment: NORMAL
+    name: '<white><bold> 當風林'
+    description: |-
+      <gray> 古林為烈風所塑。
+      <gray> 欲營風蝕之境者，
+      <gray> 莫善於此。
+    icon: OAK_LEAVES
+    unlock:
+      level: 45
+      items:
+        - OAK_LOG:16
+    change:
+      mode: STATIC
+      cost: 600
+  # Frozen river
+  frozen_river:
+    biome: FROZEN_RIVER
+    environment: NORMAL
+    name: '<white><bold> 凍川'
+    description: |-
+      <gray> 川流凝凍，如時光止息。
+      <gray> 冰上垂釣，冰景環列，
+      <gray> 冬日之仙境也。
+    icon: ICE
+    unlock:
+      level: 48
+      items:
+        - ICE:16
+    change:
+      mode: STATIC
+      cost: 500
+  # ==================== ADVANCED TIER (Level 50-75) ====================
+  # Parrots, Ocelot, Panda
+  jungle:
+    biome: JUNGLE
+    environment: NORMAL
+    name: '<white><bold> 叢莽'
+    description: |-
+      <gray> 雨林茂密，
+      <gray> 鸚鵡、虎貓、㹮充盈其中。
+      <gray> 群系之最繁富者。
+    icon: JUNGLE_SAPLING
+    unlock:
+      level: 50
+    change:
+      mode: STATIC
+      cost: 500
+  # Eroded cliffs, terracotta
+  eroded_badlands:
+    biome: ERODED_BADLANDS
+    environment: NORMAL
+    name: '<white><bold> 風蝕墝埆'
+    description: |-
+      <gray> 崖壁斑斕，
+      <gray> 橙赤之陶層層相疊。
+      <gray> 改造地形之壯舉也。
+    icon: ORANGE_TERRACOTTA
+    unlock:
+      level: 50
+      items:
+        - TERRACOTTA:20
+    change:
+      mode: STATIC
+      cost: 700
+  # Axolotl, Glow squid
+  pretty_caves:
+    biome: LUSH_CAVES
+    environment: NORMAL
+    name: '<white><bold> 葳蕤窟'
+    description: |-
+      <gray> 地下之綠境，
+      <gray> 蠑螈遊於水，
+      <gray> 爍鰂照幽冥。
+    icon: FLOWERING_AZALEA
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 700
+      items:
+        - MOSS_BLOCK:64
+  # Pandas, Bamboo farms
+  bamboo_jungle:
+    biome: BAMBOO_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> 竹林'
+    description: |-
+      <gray> 修竹參天，
+      <gray> 㹮食之無休。
+      <gray> 宜種竹，宜育㹮。
+    icon: BAMBOO
+    unlock:
+      level: 55
+    change:
+      mode: PER_USAGE
+      cost: 700
+      increment: 50
+      items:
+        - BAMBOO:20
+  # Polar bears, icebergs
+  deep_frozen_ocean:
+    biome: DEEP_FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 深凍海'
+    description: |-
+      <gray> 深海酷寒，冰山浮游，
+      <gray> 雪熊行於冰上。
+    icon: BLUE_ICE
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - BLUE_ICE:32
+  # Flowers, Bees
+  forest:
+    biome: FLOWER_FOREST
+    environment: NORMAL
+    name: '<white><bold> 芳林'
+    description: |-
+      <gray> 群蜂嚮往之樂土。
+      <gray> 百花齊放，
+      <gray> 凡所欲者皆在焉。
+    icon: ORANGE_TULIP
+    unlock:
+      level: 60
+    change:
+      mode: STATIC
+      cost: 700
+  # Dripstone formations
+  dripstone_caves:
+    biome: DRIPSTONE_CAVES
+    environment: NORMAL
+    name: '<white><bold> 鐘乳石窟'
+    description: |-
+      <gray> 地下洞窟，鐘乳石垂懸。
+      <gray> 洞穴之奇者，
+      <gray> 氣象超然。
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - POINTED_DRIPSTONE:32
+  # Sulfur, Sulfur Spikes, Cinnabar (added in 26.3)
+  sulfur_caves:
+    biome: SULFUR_CAVES
+    environment: NORMAL
+    name: '<white><bold> 硫黃窟'
+    description: |-
+      <gray> 洞窟氣味辛烈，
+      <gray> 黃色硫黃覆壁，
+      <gray> 硫黃錐嶙峋。
+      <gray> 火山之奇異幽境也。
+    icon: SULFUR
+    unlock:
+      level: 68
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - SULFUR:32
+  # Slime, Blue Orchid, Witch Huts
+  swamp:
+    biome: SWAMP
+    environment: NORMAL
+    name: '<white><bold> 澤'
+    description: |-
+      <gray> 幽暗澤地，
+      <gray> 黏膠魔跳躍，蘭花盛開。
+      <gray> 養黏膠魔者必資於此。
+    icon: BLUE_ORCHID
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 800
+  # Goats, Snowy slopes
+  snowy_slopes:
+    biome: SNOWY_SLOPES
+    environment: NORMAL
+    name: '<white><bold> 雪阪'
+    description: |-
+      <gray> 雪坡陡峭，
+      <gray> 山羊躍於崖間，
+      <gray> 雪崩隆隆。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - SNOW_BLOCK:64
+  # Jagged mountain peaks
+  jagged_peaks:
+    biome: JAGGED_PEAKS
+    environment: NORMAL
+    name: '<white><bold> 尖峰'
+    description: |-
+      <gray> 山勢險峻，崖壁如刃，
+      <gray> 鮮有敢攀者。
+      <gray> 勇者乃得見奇景。
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - STONE:64
+  # Powder snow, spruce trees
+  grove:
+    biome: GROVE
+    environment: NORMAL
+    name: '<white><bold> 雪林'
+    description: |-
+      <gray> 雪覆松林，
+      <gray> 齏雪輕落。
+      <gray> 清幽之冬日仙境。
+    icon: POWDER_SNOW_BUCKET
+    unlock:
+      level: 40
+      items:
+        - SPRUCE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 600
+  # ==================== HIGH TIER (Level 75-100) ====================
+  # Water features
+  river:
+    biome: RIVER
+    environment: NORMAL
+    name: '<white><bold> 川'
+    description: |-
+      <gray> 川流不息，
+      <gray> 自然與水相會。
+      <gray> 宜於島上營造水景。
+    icon: WATER_BUCKET
+    unlock:
+      level: 85
+    change:
+      mode: STATIC
+      cost: 400
+  # Ice towers
+  ice_spikes:
+    biome: ICE_SPIKES
+    environment: NORMAL
+    name: '<white><bold> 冰錐原'
+    description: |-
+      <gray> 凝冰之塔，
+      <gray> 拔起於凍土之上。
+      <gray> 壯麗罕見之冰景。
+    icon: ICE
+    unlock:
+      level: 90
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - ICE:64
+  # Ice-capped peaks
+  frozen_peaks:
+    biome: FROZEN_PEAKS
+    environment: NORMAL
+    name: '<white><bold> 凍峰'
+    description: |-
+      <gray> 冰封之峰，
+      <gray> 其寒甚於他處。
+      <gray> 山岳群系之上品。
+    icon: PACKED_ICE
+    unlock:
+      level: 95
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SNOW_BLOCK:64
+  # ==================== ELITE TIER (Level 150-200) ====================
+  # Mushroom Cow, no hostile mobs
+  mushroom_fields:
+    biome: MUSHROOM_FIELDS
+    environment: NORMAL
+    name: '<white><bold> 蕈野'
+    description: |-
+      <gray> 奇異之樂土：蕈高如樹，
+      <gray> 牛色赤而為牟蕈，
+      <gray> 敵怪莫敢生焉。
+    icon: MYCELIUM
+    unlock:
+      level: 160
+      items:
+        - BROWN_MUSHROOM:21
+    change:
+      mode: PER_USAGE
+      cost: 3000
+      increment: 300
+      items:
+        - RED_MUSHROOM:64
+  # The Creaking, Pale Oak
+  pale_garden:
+    biome: PALE_GARDEN
+    environment: NORMAL
+    name: '<white><bold> 縞苑'
+    description: |-
+      <gray> 神秘縞林，樹皮皓白，
+      <gray> 氣象詭譎。
+      <gray> 䦪鬼棲焉，
+      <gray> 天下無雙之物也。
+    icon: PALE_OAK_LOG
+    unlock:
+      level: 180
+      items:
+        - PALE_OAK_LOG:16
+    change:
+      mode: PER_USAGE
+      cost: 2000
+      increment: 200
+      items:
+        - PALE_OAK_LOG:20
+  # Warden, Sculk
+  deep_dark:
+    biome: DEEP_DARK
+    environment: NORMAL
+    name: '<white><bold> 黯淵'
+    description: |-
+      <gray> 深埋地底，
+      <gray> 幽暗若有生命，
+      <gray> 監守潛行其間。
+      <gray> 唯至勇者敢入。
+    icon: SCULK
+    unlock:
+      level: 180
+    change:
+      mode: STATIC
+      cost: 2500
+      items:
+        - SCULK:32
+  # End dimension
+  the_end:
+    biome: THE_END
+    environment: THE_END
+    name: '<white><bold> 終界'
+    description: |-
+      <gray> 終界，昔為終眇龍所治。
+      <gray> 虛空與石之荒國，
+      <gray> 大匠之極境也。
+    icon: END_STONE
+    unlock:
+      level: 200
+    change:
+      mode: STATIC
+      cost: 1500
+      items:
+        - END_STONE:64
+        - PURPUR_BLOCK:20
+  # ==================== NETHER TIER (Level 220+) ====================
+  # Default Nether Biome
+  hell:
+    biome: NETHER_WASTES
+    environment: NETHER
+    name: '<white><bold> 焱界漠'
+    description: |-
+      <gray> 下界荒原，火與熔漿。
+      <gray> 通往諸下界群系之門戶。
+    icon: NETHERRACK
+    unlock:
+      level: 220
+    change:
+      mode: STATIC
+      cost: 1200
+  # Piglins and Hoglins
+  red_forest:
+    biome: CRIMSON_FOREST
+    environment: NETHER
+    name: '<white><bold> 緋蕈林'
+    description: |-
+      <gray> 緋紅之林，豕靈交易，
+      <gray> 獷豕衝突。
+      <gray> 雖處煉獄，生機猶存。
+    icon: CRIMSON_FUNGUS
+    unlock:
+      level: 225
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - CRIMSON_FUNGUS:3
+  # Magma Cube
+  basalt:
+    biome: BASALT_DELTAS
+    environment: NETHER
+    name: '<white><bold> 黑堦石三角洲'
+    description: |-
+      <gray> 火山黑堦石之地，
+      <gray> 火漿魔跳躍於
+      <gray> 暗石柱之間。
+    icon: BASALT
+    unlock:
+      level: 230
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - BASALT:64
+  # Technically, no hostile mobs spawn here
+  cyan_forest:
+    biome: WARPED_FOREST
+    environment: NETHER
+    name: '<white><bold> 譎蕈林'
+    description: |-
+      <gray> 下界唯一安寧之所。
+      <gray> 幽靜之譎林，
+      <gray> 敵怪不生。
+    icon: WARPED_FUNGUS
+    unlock:
+      level: 235
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - WARPED_FUNGUS:3
+  # Skeletons and Ghasts
+  lost_souls:
+    biome: SOUL_SAND_VALLEY
+    environment: NETHER
+    name: '<white><bold> 魂沙谷'
+    description: |-
+      <gray> 鬼谷陰森，魄哀號，
+      <gray> 骷髏遊蕩。
+      <gray> 久留者，恐不得歸。
+    icon: SOUL_SAND
+    unlock:
+      level: 240
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SOUL_SAND:64
+# ==================== BUNDLES ====================
+bundles:
+  starter_bundle:
+    name: '<white><bold> 初學之集'
+    description: |-
+      <gray> 島上歷險，所需皆備。
+      <gray> 為新至者擇
+      <gray> 五要群系。
+    icon: GRASS_BLOCK
+    biomes:
+      - fields
+      - taiga
+      - simple_ocean
+      - mangrove_swamp
+      - snowy_plains
+  explorer_bundle:
+    name: '<white><bold> 探險之集'
+    description: |-
+      <gray> 遍歷諸般奇異群系，
+      <gray> 以廣見聞。
+      <gray> 為欲盡覽天下者設。
+    icon: COMPASS
+    biomes:
+      - desert
+      - beach
+      - savanna
+      - jungle
+      - dark_forest
+      - meadow
+      - cherry_grove
+  nether_end_bundle:
+    name: '<white><bold> 下界與終界之集'
+    description: |-
+      <gray> 解鎖主世界之外諸界。
+      <gray> 為求無上之力者設。
+    icon: NETHERRACK
+    biomes:
+      - hell
+      - basalt
+      - lost_souls
+      - red_forest
+      - cyan_forest
+      - the_end

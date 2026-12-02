@@ -198,7 +198,7 @@ biomes:
         description: |-
           <gray> Nombre para mostrar del bioma.
           <gray> Admite códigos de color.
-        value: "<gray> Valor actual: <reset> [name]"
+        value: "<gray> Valor actual: <reset>[name]"
       deployed:
         name: "<white><bold> Desplegado"
         description: |-
@@ -499,7 +499,7 @@ biomes:
         description: |-
           <gray> Cambiar visualización de paquete
           <gray> nombre.
-        value: "<yellow> Valor actual: <reset> [bundle]"
+        value: "<yellow> Valor actual: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Cambiar Icono"
         description: "<gray> Cambiar icono de paquete."
@@ -731,24 +731,24 @@ biomes:
     confirm-biome-data-deletion: "<yellow> Confirme que desea eliminar todos los biomas
       de [gamemode]."
     biome-data-removed: Todos los biomas se eliminan del [gamemode].
-    click-text-to-purchase: "<yellow> ¡Has desbloqueado <reset> [biome]<reset><yellow>! Haga clic aquí para
+    click-text-to-purchase: "<yellow> ¡Has desbloqueado <reset>[biome]<reset><yellow>! Haga clic aquí para
       comprarlo."
-    click-text-to-set: "<yellow> ¡Has desbloqueado <reset> [biome]<reset><yellow>! Haga clic aquí para usarlo."
+    click-text-to-set: "<yellow> ¡Has desbloqueado <reset>[biome]<reset><yellow>! Haga clic aquí para usarlo."
   messages:
     biome-not-unlocked: "[biome] <reset><red> no está desbloqueado. No puedes usarlo."
-    biome-not-purchased: "<red> No puedes usar <reset> [biome] <reset><red>. Necesitas comprarlo."
-    biome-cannot-be-unlocked: "<red> No puedes desbloquear <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Ya has comprado <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> No puedes usar <reset>[biome]<reset><red>. Necesitas comprarlo."
+    biome-cannot-be-unlocked: "<red> No puedes desbloquear <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Ya has comprado <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> requiere tener al menos el nivel de isla:
       [number]."
     missing-permission: "[biome] <reset><red> requiere tener permiso: [permission]."
-    no-credits-buy: "<red> No tienes suficientes créditos para comprar <reset> [biome] <reset><red>.
+    no-credits-buy: "<red> No tienes suficientes créditos para comprar <reset>[biome]<reset><red>.
       Cuesta [number]."
     no-credits-buy-bank: "<red> No tienes suficientes créditos en tu cuenta bancaria
-      para comprar <reset> [biome] <reset><red>. Cuesta [number]."
-    no-items-buy: "<red> No tienes suficientes artículos para comprar <reset> [biome] <reset><red>.
+      para comprar <reset>[biome]<reset><red>. Cuesta [number]."
+    no-items-buy: "<red> No tienes suficientes artículos para comprar <reset>[biome]<reset><red>.
       Requiere [items]."
-    biome-purchased: "<yellow> Has comprado <reset> [biome]<reset><yellow>."
+    biome-purchased: "<yellow> Has comprado <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Se importaron [biome] biomas y [bundles] paquetes."
     start-downloading: "<yellow> Comience a descargar la biblioteca."
     update-start: "<green> El bioma inicial cambia a [biome] <reset><green> en [number] fragmentos.
@@ -761,11 +761,11 @@ biomes:
       de juego."
     skipping: Omitiendo la importación [biome].
     overwriting: Sobreescritura [biome].
-    imported: "<green> Importado <reset> [biome] <reset><green> en caché."
+    imported: "<green> Importado <reset>[biome] <reset><green> en caché."
     migrate-start: "<green> Iniciando la migración al nuevo formato de datos."
     migrate-finish: "<green> Migración al nuevo formato de datos completada."
     migrate-valid: "<green> Todos los datos son válidos. La migración no es necesaria."
-    bundle-loaded: "<green> Paquete <reset> [bundle] <green> está cargado."
+    bundle-loaded: "<green> Paquete <reset>[bundle] <green> está cargado."
     clear-queue: "& Se borra la cola de tareas de cambio de bioma para [gamemode]."
   errors:
     no-island-data: "<red> Island no tiene ningún dato almacenado."

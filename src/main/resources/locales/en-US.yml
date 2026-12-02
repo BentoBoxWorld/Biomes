@@ -225,7 +225,7 @@ biomes:
         description: |-
           <gray> Display name for biome.
           <gray> Supports color codes.
-        value: "<gray> Current Value: <reset> [name]"
+        value: "<gray> Current Value: <reset>[name]"
       deployed:
         name: "<white><bold> Deployed"
         description: |-
@@ -533,7 +533,7 @@ biomes:
         description: |-
           <gray> Change bundle display
           <gray> name.
-        value: "<yellow> Current Value: <reset> [bundle]"
+        value: "<yellow> Current Value: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Change Icon"
         description: |-
@@ -825,34 +825,34 @@ biomes:
     # Message that appears when admin removed biome.
     biome-data-removed: "All biomes are removed from [gamemode]."
     # Message that appears when user unlocks new biome and need to buy it.
-    click-text-to-purchase: "<yellow> You have unlocked <reset> [biome]<reset><yellow>! Click here to buy it."
+    click-text-to-purchase: "<yellow> You have unlocked <reset>[biome]<reset><yellow>! Click here to buy it."
     # Message that appears when user unlocks new biome and can already use it.
-    click-text-to-set: "<yellow> You have unlocked <reset> [biome]<reset><yellow>! Click here to use it."
+    click-text-to-set: "<yellow> You have unlocked <reset>[biome]<reset><yellow>! Click here to use it."
     # Message shown when a biome is unlocked while the player is outside that gamemode world.
-    click-text-to-purchase-other-world: "<yellow> You have unlocked <reset> [biome]<reset><yellow> in <reset> [gamemode]<reset><yellow>! Visit that world to buy it."
+    click-text-to-purchase-other-world: "<yellow> You have unlocked <reset>[biome]<reset><yellow> in <reset>[gamemode]<reset><yellow>! Visit that world to buy it."
     # Message shown when a biome is unlocked while the player is outside that gamemode world.
-    click-text-to-set-other-world: "<yellow> You have unlocked <reset> [biome]<reset><yellow> in <reset> [gamemode]<reset><yellow>! Visit that world to use it."
+    click-text-to-set-other-world: "<yellow> You have unlocked <reset>[biome]<reset><yellow> in <reset>[gamemode]<reset><yellow>! Visit that world to use it."
   messages:
     # Message that is sent to a player if he tries to use locked biome.
     biome-not-unlocked: "[biome] <reset><red> is not unlocked. You cannot use it."
     # Message that is sent to a player if he tries to use biome which he has not purchased.
-    biome-not-purchased: "<red> You cannot use <reset> [biome] <reset><red>. You need to purchase it."
+    biome-not-purchased: "<red> You cannot use <reset>[biome]<reset><red>. You need to purchase it."
     # Message that is sent to player if he tries to unlock invalid or undeployed biome.
-    biome-cannot-be-unlocked: "<red> You cannot unlock <reset> [biome] <reset><red>."
+    biome-cannot-be-unlocked: "<red> You cannot unlock <reset>[biome]<reset><red>."
     # Message that is sent to player if he tries to buy biome that he already owns.
-    biome-already-purchased: "<red> You have already purchased <reset> [biome] <reset><red>."
+    biome-already-purchased: "<red> You have already purchased <reset>[biome]<reset><red>."
     # Message that is sent to player if he tries purchase biome without reaching required level.
     island-level-not-reached: "[biome] <reset><red> requires to have at least island level: [number]."
     # Message that is sent to player if he tries purchase biome without required permission.
     missing-permission: "[biome] <reset><red> requires to have permission: [permission]."
     # Message that is sent to player if he tries purchase biome without required money in account.
-    no-credits-buy: "<red> You do not have enough credits to buy <reset> [biome] <reset><red>. It costs [number]."
+    no-credits-buy: "<red> You do not have enough credits to buy <reset>[biome]<reset><red>. It costs [number]."
     # Message that is sent to player if he tries purchase biome without required money in bank account.
-    no-credits-buy-bank: "<red> You do not have enough credits in your bank account to buy <reset> [biome] <reset><red>. It costs [number]."
+    no-credits-buy-bank: "<red> You do not have enough credits in your bank account to buy <reset>[biome]<reset><red>. It costs [number]."
     # Message that is sent to player if he tries purchase biome without required items in account.
-    no-items-buy: "<red> You do not have enough items to buy <reset> [biome] <reset><red>. It requires [items]."
+    no-items-buy: "<red> You do not have enough items to buy <reset>[biome]<reset><red>. It requires [items]."
     # Message that is sent to player when he buys a biome.
-    biome-purchased: "<yellow> You have purchased <reset> [biome]<reset><yellow>."
+    biome-purchased: "<yellow> You have purchased <reset>[biome]<reset><yellow>."
     # Message that is sent to player after importing biomes.
     import-count: "<yellow> Imported [biomes] biomes and [bundles] bundles."
     # Message that appears after clicking on download button in web library.
@@ -867,13 +867,13 @@ biomes:
     biome-already-unlocked: "[biome] <reset><yellow> is already unlocked."
     # Message that is displayed for players if gamemode does not have any biome.
     everything-already-bought: "<green> You already have bought all biomes for this gamemode."
-    skipping: "<green> Skipping loading <reset> [biome]<reset><green>."
-    overwriting: "<green> Overwriting <reset> [biome] <reset><green> in cache."
-    imported: "<green> Imported <reset> [biome] <reset><green> in cache."
+    skipping: "<green> Skipping loading <reset>[biome]<reset><green>."
+    overwriting: "<green> Overwriting <reset>[biome] <reset><green> in cache."
+    imported: "<green> Imported <reset>[biome] <reset><green> in cache."
     migrate-start: "<green> Starting migration to new data format."
     migrate-finish: "<green> Migration to new data format completed."
     migrate-valid: "<green> All data is valid. Migration is not necessary."
-    bundle-loaded: "<green> Bundle <reset> [bundle] <green> is loaded."
+    bundle-loaded: "<green> Bundle <reset>[bundle] <green> is loaded."
     clear-queue: "<green> Biome change task queue for [gamemode] is cleared."
   errors:
     # Message that is displayed if requested user or island does not have any valid data.

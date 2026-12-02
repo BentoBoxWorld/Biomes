@@ -1,1027 +1,892 @@
-# Rename this file to biomesTemplate.yml to use it for Chinese
-# 将此文件重命名为`biomesTemplate.yml`，以便用于中文。
+##########################################################################################
+# Biomes template — 简体中文 (zh)
+# Same biomes, tiers, costs and bundles as the English biomesTemplate.yml; only names and
+# descriptions are translated. Biome names are the official in-game names.
+# Use: copy to the Biomes addon folder, then /<admin> biomes import biomesTemplate_zh
+# or rename it to biomesTemplate.yml before the first start to make it the default.
+##########################################################################################
+# Example biomesTemplate.yml file. This format is not compatible with ASkyBlock format.
+# Use the biomes import command to import the biomes to your world.
+# For example: /bsbadmin biomes import <file_name>
+# Once biomes are imported, you can edit them directly via admin menu.
+##########################################################################################
+# File format.
+# biomes:                                     # Internal Data Structure. DO NOT CHANGE!
+#  <unique_name>:                             # Unique name for the biome. Required!
+#    biome: <BIOME>                           # Spigot BIOME TYPE. Valid values can be found in link below. Required!
+#    environment: <ENVIRONMENT>               # Spigot WORLD ENVIRONMENT TYPE. World environment value. Default Normal.
+#    name: <String>                           # String. Custom name for biome. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    order: <Integer>                         # Integer. Order of current biome. Default -1.
+#    unlock:                                  # Section that configures biomes unlock/buy options. Not required.
+#      level: <Long>                          # Minimal island level for biome to be unlockable. Requires Level addon. Default 0.
+#      permission: [<String>]                 # Set of permissions for biome to be unlockable. Default empty.
+#      cost: <Double>                         # Purchase cost (once) for biome. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for purchasing biome (once). Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#    change:                                  # Section that configures cost for each biome usage. Not required.
+#      mode: <Mode>                           # Mode how cost is applied. Supported values: STATIC - price never changes, PER_BLOCK - cost is applied for each block in area, PER_USAGE - cost increases by [increment] after each usage. Default STATIC.
+#      cost: <Double>                         # Biome change cost. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for changing biome. Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#      increment: <Double>                    # Increment for all costs (money and items) if usage is set to PER_USAGE. Default 0. (works as static)
+#
+# bundles:                                    # Internal Data Structure.
+#  <unique_name>:                             # Unique name for the bundle. Required!
+#    name: <String>                           # String. Custom name for bundle. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    biomes: [<String>]                       # Set of <unique_names> that you used in biomes section. Default empty.
+##########################################################################################
+# There exists a lot of biomes in Minecraft. The list of the latest supported biome types
+# can be found here:
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html#enum.constant.summary
+# All these biomes are valid for adding in BiomesList. By default only meaningful for
+# skyblock will be added.
+##########################################################################################
+# Icon supports any viewable item from inventory. However, it does not support enchantments
+# and amount.
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+##########################################################################################
+# Environment supports 3 default Minecraft environments:
+#   - `normal` - for overworld
+#   - `nether` - for the nether
+#   - `the_end` - for the end
+# If value is not specified or is not one of these three, normal will be used.
+##########################################################################################
+# Change Mode supports 3 values:
+#   - `STATIC` - cost never changes. Always requires the same amount of money and items.
+#   - `PER_BLOCK` - cost is calculated by number of blocks in selected area. Be aware, players can only hold as many items as there are space in inventory.
+#   - `PER_USAGE` - cost is increased after each time that biome is used. Increment value can be specified.
+# If value is not specified or is not one of these three, static will be used.
+##########################################################################################
+#
+# Biomes are organized by unlock level for easy progression reference.
+# Comments above each biome show what unique mobs/features that biome provides.
 biomes:
-# 恶地
-  badlands:
-    biome: badlands
-    environment: normal
-    name: '<aqua>恶地'
-    icon: terracotta
-  badlandsd:
-    biome: badlands
-    environment: nether
-    name: '<aqua>恶地'
-    icon: terracotta
-  badlandsm:
-    biome: badlands
-    environment: the_end
-    name: '<aqua>恶地'
-    icon: terracotta
-# 竹林
-  bamboo_jungle:
-    biome: bamboo_jungle
-    environment: normal
-    name: '<aqua>竹林'
-    icon: bamboo
-  bamboo_jungled:
-    biome: bamboo_jungle
-    environment: nether
-    name: '<aqua>竹林'
-    icon: bamboo
-  bamboo_junglem:
-    biome: bamboo_jungle
-    environment: the_end
-    name: '<aqua>竹林'
-    icon: bamboo
-# 玄武岩三角洲
-  basalt_deltas:
-    biome: basalt_deltas
-    environment: normal
-    name: '<aqua>玄武岩三角洲'
-    icon: basalt
-  basalt_deltasd:
-    biome: basalt_deltas
-    environment: nether
-    name: '<aqua>玄武岩三角洲'
-    icon: basalt
-  basalt_deltasm:
-    biome: basalt_deltas
-    environment: the_end
-    name: '<aqua>玄武岩三角洲'
-    icon: basalt
-# 沙滩
-  beach:
-    biome: beach
-    environment: normal
-    name: '<aqua>沙滩'
-    icon: turtle_egg
-  beachd:
-    biome: beach
-    environment: nether
-    name: '<aqua>沙滩'
-    icon: turtle_egg
-  beachm:
-    biome: beach
-    environment: the_end
-    name: '<aqua>沙滩'
-    icon: turtle_egg
-# 桦木森林
-  birch_forest:
-    biome: birch_forest
-    environment: normal
-    name: '<aqua>桦木森林'
-    icon: grass_block
-  birch_forestd:
-    biome: birch_forest
-    environment: nether
-    name: '<aqua>桦木森林'
-    icon: grass_block
-  birch_forestm:
-    biome: birch_forest
-    environment: the_end
-    name: '<aqua>桦木森林'
-    icon: grass_block
-# 樱花树林
-  cherry_grove:
-    biome: cherry_grove
-    environment: normal
-    name: '<aqua>樱花树林'
-    icon: cherry_log
-  cherry_groved:
-    biome: cherry_grove
-    environment: nether
-    name: '<aqua>樱花树林'
-    icon: cherry_log
-  cherry_grovem:
-    biome: cherry_grove
-    environment: the_end
-    name: '<aqua>樱花树林'
-    icon: cherry_log
-# 冷水海洋
-  cold_ocean:
-    biome: cold_ocean
-    environment: normal
-    name: '<aqua>冷水海洋'
-    icon: grass_block
-  cold_oceand:
-    biome: cold_ocean
-    environment: nether
-    name: '<aqua>冷水海洋'
-    icon: grass_block
-  cold_oceanm:
-    biome: cold_ocean
-    environment: the_end
-    name: '<aqua>冷水海洋'
-    icon: grass_block
-# 绯红森林
-  crimson_forest:
-    biome: crimson_forest
-    environment: normal
-    name: '<aqua>绯红森林'
-    icon: crimson_nylium
-  crimson_forestd:
-    biome: crimson_forest
-    environment: nether
-    name: '<aqua>绯红森林'
-    icon: crimson_nylium
-  crimson_forestm:
-    biome: crimson_forest
-    environment: the_end
-    name: '<aqua>绯红森林'
-    icon: crimson_nylium 
-# 黑森林
-  dark_forest:
-    biome: dark_forest
-    environment: normal
-    name: '<aqua>黑森林'
-    icon: grass_block
-  dark_forestd:
-    biome: dark_forest
-    environment: nether
-    name: '<aqua>黑森林'
-    icon: grass_block
-  dark_forestm:
-    biome: dark_forest
-    environment: the_end
-    name: '<aqua>黑森林'
-    icon: grass_block
-# 冷水深海
-  deep_cold_ocean:
-    biome: deep_cold_ocean
-    environment: normal
-    name: '<aqua>冷水深海'
-    icon: grass_block
-  deep_cold_oceand:
-    biome: deep_cold_ocean
-    environment: nether
-    name: '<aqua>冷水深海'
-    icon: grass_block
-  deep_cold_oceanm:
-    biome: deep_cold_ocean
-    environment: the_end
-    name: '<aqua>冷水深海'
-    icon: grass_block
-# 深暗之域
-  deep_dark:
-    biome: deep_dark
-    environment: normal
-    name: '<aqua>深暗之域'
-    icon: grass_block
-  deep_darkd:
-    biome: deep_dark
-    environment: nether
-    name: '<aqua>深暗之域'
-    icon: grass_block
-  deep_darkm:
-    biome: deep_dark
-    environment: the_end
-    name: '<aqua>深暗之域'
-    icon: grass_block
-# 冰冻深海
-  deep_frozen_ocean:
-    biome: deep_frozen_ocean
-    environment: normal
-    name: '<aqua>冰冻深海'
-    icon: blue_ice
-  deep_frozen_oceand:
-    biome: deep_frozen_ocean
-    environment: nether
-    name: '<aqua>冰冻深海'
-    icon: blue_ice
-  deep_frozen_oceanm:
-    biome: deep_frozen_ocean
-    environment: the_end
-    name: '<aqua>冰冻深海'
-    icon: blue_ice
-# 温水深海
-  deep_lukewarm_ocean:
-    biome: deep_lukewarm_ocean
-    environment: normal
-    name: '<aqua>温水深海'
-    icon: grass_block
-  deep_lukewarm_oceand:
-    biome: deep_lukewarm_ocean
-    environment: nether
-    name: '<aqua>温水深海'
-    icon: grass_block
-  deep_lukewarm_oceanm:
-    biome: deep_lukewarm_ocean
-    environment: the_end
-    name: '<aqua>温水深海'
-    icon: grass_block
-# 深海
-  deep_ocean:
-    biome: deep_ocean
-    environment: normal
-    name: '<aqua>深海'
-    icon: grass_block
-  deep_ocean_nether:
-    biome: deep_ocean
-    environment: nether
-    name: '<aqua>深海'
-    icon: grass_block
-  deep_ocean_end:
-    biome: deep_ocean
-    environment: the_end
-    name: '<aqua>深海'
-    icon: grass_block
-# 沙漠
-  desert:
-    biome: desert
-    environment: normal
-    name: '<aqua>沙漠'
-    icon: sand
-  desert-nether:
-    biome: desert
-    environment: nether
-    name: '<aqua>沙漠'
-    icon: sand
-  desert-end:
-    biome: desert
-    environment: the_end
-    name: '<aqua>沙漠'
-    icon: sand
-# 溶洞
-  dripstone_caves:
-    biome: dripstone_caves
-    environment: normal
-    name: '<aqua>溶洞'
-    icon: dripstone_block
-  dripstone_cavesd:
-    biome: dripstone_caves
-    environment: nether
-    name: '<aqua>溶洞'
-    icon: dripstone_block
-  dripstone_cavesm:
-    biome: dripstone_caves
-    environment: the_end
-    name: '<aqua>溶洞'
-    icon: dripstone_block
-# 末地荒地
-  end_barrens:
-    biome: end_barrens
-    environment: normal
-    name: '<aqua>末地荒地'
-    icon: grass_block
-  end_barrensd:
-    biome: end_barrens
-    environment: nether
-    name: '<aqua>末地荒地'
-    icon: grass_block
-  end_barrensm:
-    biome: end_barrens
-    environment: the_end
-    name: '<aqua>末地荒地'
-    icon: grass_block
-# 末地高地
-  end_highlands:
-    biome: end_highlands
-    environment: normal
-    name: '<aqua>末地高地'
-    icon: grass_block
-  end_highlandsd:
-    biome: end_highlands
-    environment: nether
-    name: '<aqua>末地高地'
-    icon: grass_block
-  end_highlandsm:
-    biome: end_highlands
-    environment: the_end
-    name: '<aqua>末地高地'
-    icon: grass_block
-# 末地内陆
-  end_midlands:
-    biome: end_midlands
-    environment: normal
-    name: '<aqua>末地内陆'
-    icon: grass_block
-  end_midlandsd:
-    biome: end_midlands
-    environment: nether
-    name: '<aqua>末地内陆'
-    icon: grass_block
-  end_midlandsm:
-    biome: end_midlands
-    environment: the_end
-    name: '<aqua>末地内陆'
-    icon: grass_block
-# 风蚀恶地
-  eroded_badlands:
-    biome: eroded_badlands
-    environment: normal
-    name: '<aqua>风蚀恶地'
-    icon: grass_block
-  eroded_badlandsd:
-    biome: eroded_badlands
-    environment: nether
-    name: '<aqua>风蚀恶地'
-    icon: grass_block
-  eroded_badlandsm:
-    biome: eroded_badlands
-    environment: the_end
-    name: '<aqua>风蚀恶地'
-    icon: grass_block
-# 繁花森林
-  flower_forest:
-    biome: flower_forest
-    environment: normal
-    name: '<aqua>繁花森林'
-    icon: allium
-  flower_forestd:
-    biome: flower_forest
-    environment: nether
-    name: '<aqua>繁花森林'
-    icon: allium
-  flower_forestm:
-    biome: flower_forest
-    environment: the_end
-    name: '<aqua>繁花森林'
-    icon: allium
-# 森林
-  forest:
-    biome: forest
-    environment: normal
-    name: '<aqua>森林'
-    icon: grass_block
-  forestd:
-    biome: forest
-    environment: nether
-    name: '<aqua>森林'
-    icon: grass_block
-  forestm:
-    biome: forest
-    environment: the_end
-    name: '<aqua>森林'
-    icon: grass_block
-# 冻洋
-  frozen_ocean:
-    biome: frozen_ocean
-    environment: normal
-    name: '<aqua>冻洋'
-    icon: grass_block
-  frozen_oceand:
-    biome: frozen_ocean
-    environment: nether
-    name: '<aqua>冻洋'
-    icon: grass_block
-  frozen_oceanm:
-    biome: frozen_ocean
-    environment: the_end
-    name: '<aqua>冻洋'
-    icon: grass_block
-# 冰封山峰
-  frozen_peaks:
-    biome: frozen_peaks
-    environment: normal
-    name: '<aqua>冰封山峰'
-    icon: grass_block
-  frozen_peaksd:
-    biome: frozen_peaks
-    environment: nether
-    name: '<aqua>冰封山峰'
-    icon: grass_block
-  frozen_peaksm:
-    biome: frozen_peaks
-    environment: the_end
-    name: '<aqua>冰封山峰'
-    icon: grass_block 
-# 冻河
-  frozen_river:
-    biome: frozen_river
-    environment: normal
-    name: '<aqua>冻河'
-    icon: grass_block
-  frozen_riverd:
-    biome: frozen_river
-    environment: nether
-    name: '<aqua>冻河'
-    icon: grass_block
-  frozen_riverm:
-    biome: frozen_river
-    environment: the_end
-    name: '<aqua>冻河'
-    icon: grass_block
-# 雪林
-  grove:
-    biome: grove
-    environment: normal
-    name: '<aqua>雪林'
-    icon: grass_block
-  groved:
-    biome: grove
-    environment: nether
-    name: '<aqua>雪林'
-    icon: grass_block
-  grovem:
-    biome: grove
-    environment: the_end
-    name: '<aqua>雪林'
-    icon: grass_block
-# 冰刺之地
-  ice_spikes:
-    biome: ice_spikes
-    environment: normal
-    name: '<aqua>冰刺之地'
-    icon: grass_block
-  ice_spikesd:
-    biome: ice_spikes
-    environment: nether
-    name: '<aqua>冰刺之地'
-    icon: grass_block
-  ice_spikesm:
-    biome: ice_spikes
-    environment: the_end
-    name: '<aqua>冰刺之地'
-    icon: grass_block
-# 尖峭山峰
-  jagged_peaks:
-    biome: jagged_peaks
-    environment: normal
-    name: '<aqua>尖峭山峰'
-    icon: grass_block
-  jagged_peaksd:
-    biome: jagged_peaks
-    environment: nether
-    name: '<aqua>尖峭山峰'
-    icon: grass_block
-  jagged_peaksm:
-    biome: jagged_peaks
-    environment: the_end
-    name: '<aqua>尖峭山峰'
-    icon: grass_block
-# 丛林
-  jungle:
-    biome: jungle
-    environment: normal
-    name: '<aqua>丛林'
-    icon: jungle_log
-  jungled:
-    biome: jungle
-    environment: nether
-    name: '<aqua>丛林'
-    icon: jungle_log
-  junglem:
-    biome: jungle
-    environment: the_end
-    name: '<aqua>丛林'
-    icon: jungle_log
-# 温水海洋
-  lukewarm_ocean:
-    biome: lukewarm_ocean
-    environment: normal
-    name: '<aqua>温水海洋'
-    icon: grass_block
-  lukewarm_oceand:
-    biome: lukewarm_ocean
-    environmentd: nether
-    name: '<aqua>温水海洋'
-    icon: grass_block
-  lukewarm_oceanm:
-    biome: lukewarm_ocean
-    environment: the_end
-    name: '<aqua>温水海洋'
-    icon: grass_block
-# 繁茂洞穴
-  lush_caves:
-    biome: lush_caves
-    environment: normal
-    name: '<aqua>繁茂洞穴'
-    icon: moss_block
-  lush_cavesd:
-    biome: lush_caves
-    environment: nether
-    name: '<aqua>繁茂洞穴'
-    icon: moss_block
-  lush_cavesm:
-    biome: lush_caves
-    environment: the_end
-    name: '<aqua>繁茂洞穴'
-    icon: moss_block
-# 红树林沼泽
-  mangrove_swamp:
-    biome: mangrove_swamp
-    environment: normal
-    name: '<aqua>红树林沼泽'
-    icon: grass_block
-  mangrove_swampd:
-    biome: mangrove_swamp
-    environment: nether
-    name: '<aqua>红树林沼泽'
-    icon: grass_block
-  mangrove_swampm:
-    biome: mangrove_swamp
-    environment: the_end
-    name: '<aqua>红树林沼泽'
-    icon: grass_block
-# 草甸
-  meadow:
-    biome: meadow
-    environment: normal
-    name: '<aqua>草甸'
-    icon: tall_grass
-  meadowd:
-    biome: meadow
-    environment: nether
-    name: '<aqua>草甸'
-    icon: tall_grass
-  meadowm:
-    biome: meadow
-    environment: the_end
-    name: '<aqua>草甸'
-    icon: tall_grass
-# 蘑菇岛
-  mushroom_fields:
-    biome: mushroom_fields
-    environment: normal
-    name: '<aqua>蘑菇岛'
-    icon: mycelium
-  mushroom_fieldsd:
-    biome: mushroom_fields
-    environment: nether
-    name: '<aqua>蘑菇岛'
-    icon: mycelium
-  mushroom_fieldsm:
-    biome: mushroom_fields
-    environment: the_end
-    name: '<aqua>蘑菇岛'
-    icon: mycelium
-# 下界荒地
-  nether_wastes:
-    biome: nether_wastes
-    environment: normal
-    name: '<aqua>下界荒地'
-    icon: netherrack
-  nether_wastesd:
-    biome: nether_wastes
-    environment: nether
-    name: '<aqua>下界荒地'
-    icon: netherrack
-  nether_wastesm:
-    biome: nether_wastes
-    environment: the_end
-    name: '<aqua>下界荒地'
-    icon: netherrack
-# 海洋
-  ocean:
-    biome: ocean
-    environment: normal
-    name: '<aqua>海洋'
-    icon: grass_block
-  oceand:
-    biome: ocean
-    environment: nether
-    name: '<aqua>海洋'
-    icon: grass_block
-  oceanm:
-    biome: ocean
-    environment: the_end
-    name: '<aqua>海洋'
-    icon: grass_block
-# 原始桦木森林
-  old_growth_birch_forest:
-    biome: old_growth_birch_forest
-    environment: normal
-    name: '<aqua>原始桦木森林'
-    icon: grass_block
-  old_growth_birch_forestd:
-    biome: old_growth_birch_forest
-    environment: nether
-    name: '<aqua>原始桦木森林'
-    icon: grass_block
-  old_growth_birch_forestm:
-    biome: old_growth_birch_forest
-    environment: the_end
-    name: '<aqua>原始桦木森林'
-    icon: grass_block
-# 原始松木针叶林
-  old_growth_pine_taiga:
-    biome: old_growth_pine_taiga
-    environment: normal
-    name: '<aqua>原始松木针叶林'
-    icon: grass_block
-  old_growth_pine_taigad:
-    biome: old_growth_pine_taiga
-    environment: nether
-    name: '<aqua>原始松木针叶林'
-    icon: grass_block
-  old_growth_pine_taigam:
-    biome: old_growth_pine_taiga
-    environment: the_end
-    name: '<aqua>原始松木针叶林'
-    icon: grass_block
-# 原始云杉针叶林
-  old_growth_spruce_taiga:
-    biome: old_growth_spruce_taiga
-    environment: normal
-    name: '<aqua>原始云杉针叶林'
-    icon: grass_block
-  old_growth_spruce_taigad:
-    biome: old_growth_spruce_taiga
-    environment: nether
-    name: '<aqua>原始云杉针叶林'
-    icon: grass_block
-  old_growth_spruce_taigam:
-    biome: old_growth_spruce_taiga
-    environment: the_end
-    name: '<aqua>原始云杉针叶林'
-    icon: grass_block
-# 平原
-  plains:
-    biome: plains
-    environment: normal
-    name: '<aqua>平原'
-    icon: grass_block
-  plainsd:
-    biome: plains
-    environment: nether
-    name: '<aqua>平原'
-    icon: grass_block
-  plainsm:
-    biome: plains
-    environment: the_end
-    name: '<aqua>平原'
-    icon: grass_block 
-# 河流
-  river:
-    biome: river
-    environment: normal
-    name: '<aqua>河流'
-    icon: clay
-  riverd:
-    biome: river
-    environment: nether
-    name: '<aqua>河流'
-    icon: clay
-  riverm:
-    biome: river
-    environment: the_end
-    name: '<aqua>河流'
-    icon: clay
-# 热带草原
-  savanna:
-    biome: savanna
-    environment: normal
-    name: '<aqua>热带草原'
-    icon: acacia_log
-  savannad:
-    biome: savanna
-    environment: nether
-    name: '<aqua>热带草原'
-    icon: acacia_log
-  savannam:
-    biome: savanna
-    environment: the_end
-    name: '<aqua>热带草原'
-    icon: acacia_log
-# 热带高原
-  savanna_plateau:
-    biome: savanna_plateau
-    environment: normal
-    name: '<aqua>热带高原'
-    icon: grass_block
-  savanna_plateaud:
-    biome: savanna_plateau
-    environment: nether
-    name: '<aqua>热带高原'
-    icon: grass_block
-  savanna_plateaum:
-    biome: savanna_plateau
-    environment: the_end
-    name: '<aqua>热带高原'
-    icon: grass_block
-# 末地小型岛屿
-  small_end_islands:
-    biome: small_end_islands
-    environment: normal
-    name: '<aqua>末地小型岛屿'
-    icon: grass_block
-  small_end_islandsd:
-    biome: small_end_islands
-    environment: nether
-    name: '<aqua>末地小型岛屿'
-    icon: grass_block
-  small_end_islandsm:
-    biome: small_end_islands
-    environment: the_end
-    name: '<aqua>末地小型岛屿'
-    icon: grass_block
-# 积雪沙滩
-  snowy_beach:
-    biome: snowy_beach
-    environment: normal
-    name: '<aqua>积雪沙滩'
-    icon: grass_block
-  snowy_beachd:
-    biome: snowy_beach
-    environment: nether
-    name: '<aqua>积雪沙滩'
-    icon: grass_block
-  snowy_beachm:
-    biome: snowy_beach
-    environment: the_end
-    name: '<aqua>积雪沙滩'
-    icon: grass_block
-# 雪原
-  snowy_plains:
-    biome: snowy_plains
-    environment: normal
-    name: '<aqua>雪原'
-    icon: snow_block
-  snowy_plainsd:
-    biome: snowy_plains
-    environment: nether
-    name: '<aqua>雪原'
-    icon: snow_block
-  snowy_plainsm:
-    biome: snowy_plains
-    environment: the_end
-    name: '<aqua>雪原'
-    icon: snow_block
-# 积雪山坡
-  snowy_slopes:
-    biome: snowy_slopes
-    environment: normal
-    name: '<aqua>积雪山坡'
-    icon: grass_block
-  snowy_slopesd:
-    biome: snowy_slopes
-    environment: nether
-    name: '<aqua>积雪山坡'
-    icon: grass_block
-  snowy_slopesm:
-    biome: snowy_slopes
-    environment: the_end
-    name: '<aqua>积雪山坡'
-    icon: grass_block
-# 积雪针叶林
-  snowy_taiga:
-    biome: snowy_taiga
-    environment: normal
-    name: '<aqua>积雪针叶林'
-    icon: grass_block
-  snowy_taigad:
-    biome: snowy_taiga
-    environment: nether
-    name: '<aqua>积雪针叶林'
-    icon: grass_block
-  snowy_taigam:
-    biome: snowy_taiga
-    environment: the_end
-    name: '<aqua>积雪针叶林'
-    icon: grass_block
-# 灵魂沙峡谷
-  soul_sand_valley:
-    biome: soul_sand_valley
-    environment: normal
-    name: '<aqua>灵魂沙峡谷'
-    icon: soul_sand
-  soul_sand_valleyd:
-    biome: soul_sand_valley
-    environment: nether
-    name: '<aqua>灵魂沙峡谷'
-    icon: soul_sand
-  soul_sand_valleym:
-    biome: soul_sand_valley
-    environment: the_end
-    name: '<aqua>灵魂沙峡谷'
-    icon: soul_sand
-# 稀疏丛林
-  sparse_jungle:
-    biome: sparse_jungle
-    environment: normal
-    name: '<aqua>稀疏丛林'
-    icon: grass_block
-  sparse_jungled:
-    biome: sparse_jungle
-    environment: nether
-    name: '<aqua>稀疏丛林'
-    icon: grass_block
-  sparse_junglem:
-    biome: sparse_jungle
-    environment: the_end
-    name: '<aqua>稀疏丛林'
-    icon: grass_block
-# 裸岩山峰
-  stony_peaks:
-    biome: stony_peaks
-    environment: normal
-    name: '<aqua>裸岩山峰'
-    icon: grass_block
-  stony_peaksd:
-    biome: stony_peaks
-    environment: nether
-    name: '<aqua>裸岩山峰'
-    icon: grass_block
-  stony_peaksm:
-    biome: stony_peaks
-    environment: the_end
-    name: '<aqua>裸岩山峰'
-    icon: grass_block
-# 石岸
-  stony_shore:
-    biome: stony_shore
-    environment: normal
-    name: '<aqua>石岸'
-    icon: grass_block
-  stony_shored:
-    biome: stony_shore
-    environment: nether
-    name: '<aqua>石岸'
-    icon: grass_block
-  stony_shorem:
-    biome: stony_shore
-    environment: the_end
-    name: '<aqua>石岸'
-    icon: grass_block
-# 向日葵平原
-  sunflower_plains:
-    biome: sunflower_plains
-    environment: normal
-    name: '<aqua>向日葵平原'
-    icon: grass_block
-  sunflower_plainsd:
-    biome: sunflower_plains
-    environment: nether
-    name: '<aqua>向日葵平原'
-    icon: grass_block
-  sunflower_plainsm:
-    biome: sunflower_plains
-    environment: the_end
-    name: '<aqua>向日葵平原'
-    icon: grass_block
-# 沼泽
-  swamp:
-    biome: swamp
-    environment: normal
-    name: '<aqua>沼泽'
-    icon: lily_pad
-  swampd:
-    biome: swamp
-    environment: nether
-    name: '<aqua>沼泽'
-    icon: lily_pad
-  swampm:
-    biome: swamp
-    environment: the_end
-    name: '<aqua>沼泽'
-    icon: lily_pad
-# 针叶林
+  # ==================== STARTER TIER (Level 0) ====================
+  # Sheep, Pig, Chicken, Cow, Donkey, Horse
+  fields:
+    biome: PLAINS
+    environment: NORMAL
+    name: '<white><bold> 平原'
+    description: |-
+      <gray> 宁静的草原上，绵羊、猪、
+      <gray> 牛、鸡、马和驴自由漫步。
+      <gray> 开辟第一座农场的理想之地。
+    icon: GRASS_BLOCK
+    change:
+      mode: STATIC
+      cost: 100
+  # Red Fox, Rabbit (brown/gold)
   taiga:
-    biome: taiga
-    environment: normal
-    name: '<aqua>针叶林'
-    icon: grass_block
-  taigad:
-    biome: taiga
-    environment: nether
-    name: '<aqua>针叶林'
-    icon: grass_block
-  taigam:
-    biome: taiga
-    environment: the_end
-    name: '<aqua>针叶林'
-    icon: grass_block
-# 末地
-  the_end:
-    biome: the_end
-    environment: normal
-    name: '<aqua>末地'
-    icon: end_stone
-  the_endd:
-    biome: the_end
-    environment: nether
-    name: '<aqua>末地'
-    icon: end_stone
-  the_endm:
-    biome: the_end
-    environment: the_end
-    name: '<aqua>末地'
-    icon: end_stone
-# 虚空
-  the_void:
-    biome: the_void
-    environment: normal
-    name: '<aqua>虚空'
-    icon: bedrock
-  the_voidd:
-    biome: the_void
-    environment: nether
-    name: '<aqua>虚空'
-    icon: bedrock
-  the_voidm:
-    biome: the_void
-    environment: the_end
-    name: '<aqua>虚空'
-    icon: bedrock
-# 暖水海洋
+    biome: TAIGA
+    environment: NORMAL
+    name: '<white><bold> 针叶林'
+    description: |-
+      <gray> 寒冷的森林里到处是
+      <gray> 狐狸和兔子。适合狩猎，
+      <gray> 也适合搭建温馨的小木屋。
+    icon: FERN
+    change:
+      mode: STATIC
+      cost: 100
+  # Dolphins, Cod, Squid
+  simple_ocean:
+    biome: DEEP_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 深海'
+    description: |-
+      <gray> 深邃的海水中盛产
+      <gray> 鳕鱼和鱿鱼。养鱼与
+      <gray> 探索海洋的必备之地。
+    icon: COD
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - COD_BUCKET:1
+  # ==================== EARLY TIER (Level 5-20) ====================
+  # Frogs, Mud
+  mangrove_swamp:
+    biome: MANGROVE_SWAMP
+    environment: NORMAL
+    name: '<white><bold> 红树林沼泽'
+    description: |-
+      <gray> 红树根浸泡在水中，
+      <gray> 青蛙呱呱唱着晚歌。
+      <gray> 泥泞，却充满魔力。
+    icon: MANGROVE_PROPAGULE
+    unlock:
+      level: 5
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - MUD:32
+  # Rabbits (white), Igloos
+  snowy_plains:
+    biome: SNOWY_PLAINS
+    environment: NORMAL
+    name: '<white><bold> 雪原'
+    description: |-
+      <gray> 经典的雪原风光，
+      <gray> 白色的兔子在雪下打洞。
+      <gray> 建造雪堡的绝佳之地。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 8
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - SNOW_BLOCK:32
+  # Sunflowers, Bees
+  sunflower_plains:
+    biome: SUNFLOWER_PLAINS
+    environment: NORMAL
+    name: '<white><bold> 向日葵平原'
+    description: |-
+      <gray> 一望无际的向日葵花海，
+      <gray> 蜜蜂嗡嗡飞舞。
+      <gray> 风景如画，最适合产蜜。
+    icon: SUNFLOWER
+    unlock:
+      level: 8
+      items:
+        - SUNFLOWER:16
+    change:
+      mode: STATIC
+      cost: 200
+  # Tropical Fish, Puffer fish
   warm_ocean:
-    biome: warm_ocean
-    environment: normal
-    name: '<aqua>暖水海洋'
-    icon: brain_coral_fan
-  warm_oceand:
-    biome: warm_ocean
-    environment: nether
-    name: '<aqua>暖水海洋'
-    icon: brain_coral_fan
-  warm_oceanm:
-    biome: warm_ocean
-    environment: the_end
-    name: '<aqua>暖水海洋'
-    icon: brain_coral_fan
-# 诡异森林
-  warped_forest:
-    biome: warped_forest
-    environment: normal
-    name: '<aqua>诡异森林'
-    icon: warped_nylium
-  warped_forestd:
-    biome: warped_forest
-    environment: nether
-    name: '<aqua>诡异森林'
-    icon: warped_nylium
-  warped_forestm:
-    biome: warped_forest
-    environment: the_end
-    name: '<aqua>诡异森林'
-    icon: warped_nylium
-# 风袭森林
-  windswept_forest:
-    biome: windswept_forest
-    environment: normal
-    name: '<aqua>风袭森林'
-    icon: grass_block
-  windswept_forestd:
-    biome: windswept_forest
-    environment: nether
-    name: '<aqua>风袭森林'
-    icon: grass_block
-  windswept_forestm:
-    biome: windswept_forest
-    environment: the_end
-    name: '<aqua>风袭森林'
-    icon: grass_block
-# 风袭沙砾丘陵
-  windswept_gravelly_hills:
-    biome: windswept_gravelly_hills
-    environment: normal
-    name: '<aqua>风袭沙砾丘陵'
-    icon: grass_block
-  windswept_gravelly_hills-d:
-    biome: windswept_gravelly_hills
-    environment: nether
-    name: '<aqua>风袭沙砾丘陵'
-    icon: grass_block
-  windswept_gravelly_hills-m:
-    biome: windswept_gravelly_hills
-    environment: the_end
-    name: '<aqua>风袭沙砾丘陵'
-    icon: grass_block
-# 风袭丘陵
-  windswept_hills:
-    biome: windswept_hills
-    environment: normal
-    name: '<aqua>风袭丘陵'
-    icon: grass_block
-  windswept_hillsd:
-    biome: windswept_hills
-    environment: nether
-    name: '<aqua>风袭丘陵'
-    icon: grass_block
-  windswept_hillsm:
-    biome: windswept_hills
-    environment: the_end
-    name: '<aqua>风袭丘陵'
-    icon: grass_block
-# 风袭热带草原
+    biome: WARM_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 暖水海洋'
+    description: |-
+      <gray> 热带海域里，五彩的鱼儿
+      <gray> 和河豚自在畅游。
+      <gray> 收集稀有鱼类的必去之处。
+    icon: TROPICAL_FISH
+    unlock:
+      level: 10
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - TROPICAL_FISH_BUCKET:1
+  # Turtle
+  beach:
+    biome: BEACH
+    environment: NORMAL
+    name: '<white><bold> 沙滩'
+    description: |-
+      <gray> 金色的沙滩上海龟筑巢。
+      <gray> 养殖海龟、打造热带风格
+      <gray> 建筑的必备之地。
+    icon: TURTLE_EGG
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 250
+  # Salmon, Polar Bears
+  frozen_water:
+    biome: FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 冻洋'
+    description: |-
+      <gray> 冰封的海域，鲑鱼游弋，
+      <gray> 北极熊四处游荡。
+      <gray> 严酷、美丽、资源丰富。
+    icon: ICE
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - ICE:20
+  # Rocky coastline
+  stony_shore:
+    biome: STONY_SHORE
+    environment: NORMAL
+    name: '<white><bold> 石岸'
+    description: |-
+      <gray> 岩石与大海交汇的海岸线。
+      <gray> 打造壮观海岸建筑的
+      <gray> 绝佳选择。
+    icon: ANDESITE
+    unlock:
+      level: 18
+    change:
+      mode: STATIC
+      cost: 250
+  # Cherry trees, Bees
+  cherry_grove:
+    biome: CHERRY_GROVE
+    environment: NORMAL
+    name: '<white><bold> 樱花树林'
+    description: |-
+      <gray> 遍开樱花的静谧之地，
+      <gray> 蜜蜂嗡鸣，
+      <gray> 春天永不落幕。
+    icon: CHERRY_LOG
+    unlock:
+      level: 20
+      items:
+        - CHERRY_LOG:15
+    change:
+      mode: STATIC
+      cost: 350
+  # No Rain, Husks
+  desert:
+    biome: DESERT
+    environment: NORMAL
+    name: '<white><bold> 沙漠'
+    description: |-
+      <gray> 从不下雨的炎热荒漠。
+      <gray> 在这里建造，
+      <gray> 无需担心天气打扰。
+    icon: SAND
+    unlock:
+      level: 20
+      items:
+        - SAND:32
+    change:
+      mode: STATIC
+      cost: 400
+  # ==================== MID TIER (Level 25-50) ====================
+  # Wind effects
   windswept_savanna:
-    biome: windswept_savanna
-    environment: normal
-    name: '<aqua>风袭热带草原'
-    icon: grass_block
-  windswept_savannad:
-    biome: windswept_savanna
-    environment: nether
-    name: '<aqua>风袭热带草原'
-    icon: grass_block
-  windswept_savannam:
-    biome: windswept_savanna
-    environment: the_end
-    name: '<aqua>风袭热带草原'
-    icon: grass_block
-# 疏林恶地
-  wooded_badlands:
-    biome: wooded_badlands
-    environment: normal
-    name: '<aqua>疏林恶地'
-    icon: grass_block
-  wooded_badlandsd:
-    biome: wooded_badlands
-    environment: nether
-    name: '<aqua>疏林恶地'
-    icon: grass_block
-  wooded_badlandsm:
-    biome: wooded_badlands
-    environment: the_end
-    name: '<aqua>疏林恶地'
-    icon: grass_block
+    biome: WINDSWEPT_SAVANNA
+    environment: NORMAL
+    name: '<white><bold> 风袭热带草原'
+    description: |-
+      <gray> 狂风吹拂的草原，
+      <gray> 地形奇特壮观。
+      <gray> 开阔美丽，适合大型建筑。
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 25
+    change:
+      mode: STATIC
+      cost: 300
+  # Sparse jungle features
+  sparse_jungle:
+    biome: SPARSE_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> 稀疏丛林'
+    description: |-
+      <gray> 开阔的丛林空地，
+      <gray> 竹子与稀疏的树木
+      <gray> 构成独特的景观。
+      <gray> 宁静的丛林变种。
+    icon: BAMBOO
+    unlock:
+      level: 30
+      items:
+        - JUNGLE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 400
+  # Wolves, Old growth trees
+  old_growth_pine_taiga:
+    biome: OLD_GROWTH_PINE_TAIGA
+    environment: NORMAL
+    name: '<white><bold> 原始松木针叶林'
+    description: |-
+      <gray> 高耸松树组成的古老森林，
+      <gray> 狼群在此嚎叫，
+      <gray> 灰化土覆盖大地。
+    icon: SPRUCE_SAPLING
+    unlock:
+      level: 35
+    change:
+      mode: STATIC
+      cost: 500
+      items:
+        - SPRUCE_SAPLING:10
+  # Dark Oak, dense canopy, atmosphere
+  dark_forest:
+    biome: DARK_FOREST
+    environment: NORMAL
+    name: '<white><bold> 黑森林'
+    description: |-
+      <gray> 茂密幽暗的森林，
+      <gray> 终年笼罩在黑暗之中。
+      <gray> 阴森诡异，却盛产深色
+      <gray> 橡木，值得探索。
+    icon: DARK_OAK_LOG
+    unlock:
+      level: 35
+      items:
+        - DARK_OAK_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - DARK_OAK_LOG:24
+  # Poplar trees with orange, red and yellow leaves (added in 26.3)
+  dappled_forest:
+    biome: DAPPLED_FOREST
+    environment: NORMAL
+    name: '<white><bold> 斑驳森林'
+    description: |-
+      <gray> 明亮的杨树林，树叶
+      <gray> 点缀着橙、红、黄三色。
+      <gray> 一年四季都是秋色。
+    icon: ORANGE_POPLAR_LEAVES
+    unlock:
+      level: 38
+      items:
+        - POPLAR_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - POPLAR_LOG:24
+  # Goats, Wildflowers
+  meadow:
+    biome: MEADOW
+    environment: NORMAL
+    name: '<white><bold> 草甸'
+    description: |-
+      <gray> 起伏的草甸上，山羊、
+      <gray> 野花与自然之美相伴。
+      <gray> 田园建筑与放牧的理想之地。
+    icon: ALLIUM
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 600
+      items:
+        - GRASS_BLOCK:32
+  # Llama
+  savanna:
+    biome: SAVANNA_PLATEAU
+    environment: NORMAL
+    name: '<white><bold> 热带高原'
+    description: |-
+      <gray> 干燥的草原上，
+      <gray> 羊驼自由漫步。
+      <gray> 放牧和种植金合欢的好地方。
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 400
+      items:
+        - ACACIA_SAPLING:12
+  # Wolf, White Rabbit, White Fox
+  cold_fields:
+    biome: SNOWY_TAIGA
+    environment: NORMAL
+    name: '<white><bold> 积雪针叶林'
+    description: |-
+      <gray> 严寒的冻原上，白色的
+      <gray> 兔子和狐狸繁衍生息。
+      <gray> 为极地建筑师准备的冷峻之美。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 45
+    change:
+      mode: STATIC
+      cost: 500
+  # Wind-battered trees
+  windswept_forest:
+    biome: WINDSWEPT_FOREST
+    environment: NORMAL
+    name: '<white><bold> 风袭森林'
+    description: |-
+      <gray> 被无情狂风塑造的古老森林。
+      <gray> 打造风蚀主题建筑的
+      <gray> 完美之选。
+    icon: OAK_LEAVES
+    unlock:
+      level: 45
+      items:
+        - OAK_LOG:16
+    change:
+      mode: STATIC
+      cost: 600
+  # Frozen river
+  frozen_river:
+    biome: FROZEN_RIVER
+    environment: NORMAL
+    name: '<white><bold> 冻河'
+    description: |-
+      <gray> 时间仿佛凝固的冰河。
+      <gray> 冰钓与冰雪景观
+      <gray> 构成冬日仙境。
+    icon: ICE
+    unlock:
+      level: 48
+      items:
+        - ICE:16
+    change:
+      mode: STATIC
+      cost: 500
+  # ==================== ADVANCED TIER (Level 50-75) ====================
+  # Parrots, Ocelot, Panda
+  jungle:
+    biome: JUNGLE
+    environment: NORMAL
+    name: '<white><bold> 丛林'
+    description: |-
+      <gray> 茂密的雨林中满是鹦鹉、
+      <gray> 豹猫和熊猫。
+      <gray> 物种最丰富的生物群系之一。
+    icon: JUNGLE_SAPLING
+    unlock:
+      level: 50
+    change:
+      mode: STATIC
+      cost: 500
+  # Eroded cliffs, terracotta
+  eroded_badlands:
+    biome: ERODED_BADLANDS
+    environment: NORMAL
+    name: '<white><bold> 风蚀恶地'
+    description: |-
+      <gray> 壮观的条纹悬崖，
+      <gray> 橙红陶瓦层层叠叠。
+      <gray> 宏大地形改造项目的首选。
+    icon: ORANGE_TERRACOTTA
+    unlock:
+      level: 50
+      items:
+        - TERRACOTTA:20
+    change:
+      mode: STATIC
+      cost: 700
+  # Axolotl, Glow squid
+  pretty_caves:
+    biome: LUSH_CAVES
+    environment: NORMAL
+    name: '<white><bold> 繁茂洞穴'
+    description: |-
+      <gray> 地下的绿意天地，
+      <gray> 美西螈在水中畅游，
+      <gray> 发光鱿鱼照亮黑暗。
+    icon: FLOWERING_AZALEA
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 700
+      items:
+        - MOSS_BLOCK:64
+  # Pandas, Bamboo farms
+  bamboo_jungle:
+    biome: BAMBOO_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> 竹林'
+    description: |-
+      <gray> 高耸的竹林里，
+      <gray> 熊猫吃个不停。种植竹子
+      <gray> 和繁殖熊猫的理想之地。
+    icon: BAMBOO
+    unlock:
+      level: 55
+    change:
+      mode: PER_USAGE
+      cost: 700
+      increment: 50
+      items:
+        - BAMBOO:20
+  # Polar bears, icebergs
+  deep_frozen_ocean:
+    biome: DEEP_FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> 冰冻深海'
+    description: |-
+      <gray> 寒冷深邃的海洋，
+      <gray> 冰山漂浮，
+      <gray> 北极熊在冰面上游荡。
+    icon: BLUE_ICE
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - BLUE_ICE:32
+  # Flowers, Bees
+  forest:
+    biome: FLOWER_FOREST
+    environment: NORMAL
+    name: '<white><bold> 繁花森林'
+    description: |-
+      <gray> 每只蜜蜂都向往的天堂。
+      <gray> 你想要的每一种花
+      <gray> 都在这里绽放。
+    icon: ORANGE_TULIP
+    unlock:
+      level: 60
+    change:
+      mode: STATIC
+      cost: 700
+  # Dripstone formations
+  dripstone_caves:
+    biome: DRIPSTONE_CAVES
+    environment: NORMAL
+    name: '<white><bold> 溶洞'
+    description: |-
+      <gray> 悬挂着滴水石锥的
+      <gray> 地下洞窟。独特的洞穴
+      <gray> 群系，氛围超凡脱俗。
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - POINTED_DRIPSTONE:32
+  # Sulfur, Sulfur Spikes, Cinnabar (added in 26.3)
+  sulfur_caves:
+    biome: SULFUR_CAVES
+    environment: NORMAL
+    name: '<white><bold> 硫黄洞穴'
+    description: |-
+      <gray> 气味刺鼻的洞窟，
+      <gray> 覆满黄色硫黄与锋利的
+      <gray> 硫黄尖锥。奇异的
+      <gray> 火山地下世界。
+    icon: SULFUR
+    unlock:
+      level: 68
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - SULFUR:32
+  # Slime, Blue Orchid, Witch Huts
+  swamp:
+    biome: SWAMP
+    environment: NORMAL
+    name: '<white><bold> 沼泽'
+    description: |-
+      <gray> 阴郁的湿地，史莱姆跳跃，
+      <gray> 兰花盛开。
+      <gray> 史莱姆农场的必备之地。
+    icon: BLUE_ORCHID
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 800
+  # Goats, Snowy slopes
+  snowy_slopes:
+    biome: SNOWY_SLOPES
+    environment: NORMAL
+    name: '<white><bold> 积雪山坡'
+    description: |-
+      <gray> 陡峭的积雪山坡，
+      <gray> 山羊在悬崖间跳跃，
+      <gray> 雪崩隆隆作响。
+    icon: SNOW_BLOCK
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - SNOW_BLOCK:64
+  # Jagged mountain peaks
+  jagged_peaks:
+    biome: JAGGED_PEAKS
+    environment: NORMAL
+    name: '<white><bold> 尖峭山峰'
+    description: |-
+      <gray> 险峻的山脉，陡峭的悬崖
+      <gray> 令人望而却步。
+      <gray> 壮丽的风景只属于勇者。
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - STONE:64
+  # Powder snow, spruce trees
+  grove:
+    biome: GROVE
+    environment: NORMAL
+    name: '<white><bold> 雪林'
+    description: |-
+      <gray> 积雪的针叶林中，
+      <gray> 细雪轻轻飘落。
+      <gray> 宁静的冬日仙境。
+    icon: POWDER_SNOW_BUCKET
+    unlock:
+      level: 40
+      items:
+        - SPRUCE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 600
+  # ==================== HIGH TIER (Level 75-100) ====================
+  # Water features
+  river:
+    biome: RIVER
+    environment: NORMAL
+    name: '<white><bold> 河流'
+    description: |-
+      <gray> 自然与流水交汇的河流。
+      <gray> 为你的岛屿打造
+      <gray> 风景水道的绝佳选择。
+    icon: WATER_BUCKET
+    unlock:
+      level: 85
+    change:
+      mode: STATIC
+      cost: 400
+  # Ice towers
+  ice_spikes:
+    biome: ICE_SPIKES
+    environment: NORMAL
+    name: '<white><bold> 冰刺之地'
+    description: |-
+      <gray> 浮冰巨塔从冰封大地
+      <gray> 拔地而起。
+      <gray> 壮观而罕见的冰雪奇景。
+    icon: ICE
+    unlock:
+      level: 90
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - ICE:64
+  # Ice-capped peaks
+  frozen_peaks:
+    biome: FROZEN_PEAKS
+    environment: NORMAL
+    name: '<white><bold> 冰封山峰'
+    description: |-
+      <gray> 冰雪覆盖的山峰，
+      <gray> 寒意比任何地方都刺骨。
+      <gray> 顶级山地生物群系。
+    icon: PACKED_ICE
+    unlock:
+      level: 95
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SNOW_BLOCK:64
+  # ==================== ELITE TIER (Level 150-200) ====================
+  # Mushroom Cow, no hostile mobs
+  mushroom_fields:
+    biome: MUSHROOM_FIELDS
+    environment: NORMAL
+    name: '<white><bold> 蘑菇岛'
+    description: |-
+      <gray> 奇异的乐园：蘑菇高耸，
+      <gray> 牛是红色的哞菇，
+      <gray> 敌对生物不敢在此生成。
+    icon: MYCELIUM
+    unlock:
+      level: 160
+      items:
+        - BROWN_MUSHROOM:21
+    change:
+      mode: PER_USAGE
+      cost: 3000
+      increment: 300
+      items:
+        - RED_MUSHROOM:64
+  # The Creaking, Pale Oak
+  pale_garden:
+    biome: PALE_GARDEN
+    environment: NORMAL
+    name: '<white><bold> 苍白之园'
+    description: |-
+      <gray> 神秘的苍白森林，
+      <gray> 树皮洁白，气氛诡异。
+      <gray> 嘎枝的栖身之所，
+      <gray> 独一无二的生物。
+    icon: PALE_OAK_LOG
+    unlock:
+      level: 180
+      items:
+        - PALE_OAK_LOG:16
+    change:
+      mode: PER_USAGE
+      cost: 2000
+      increment: 200
+      items:
+        - PALE_OAK_LOG:20
+  # Warden, Sculk
+  deep_dark:
+    biome: DEEP_DARK
+    environment: NORMAL
+    name: '<white><bold> 深暗之域'
+    description: |-
+      <gray> 深埋地底，黑暗仿佛
+      <gray> 有了生命，监守者
+      <gray> 在此潜行。唯有最勇敢的
+      <gray> 人才敢踏足。
+    icon: SCULK
+    unlock:
+      level: 180
+    change:
+      mode: STATIC
+      cost: 2500
+      items:
+        - SCULK:32
+  # End dimension
+  the_end:
+    biome: THE_END
+    environment: THE_END
+    name: '<white><bold> 末地'
+    description: |-
+      <gray> 末影龙曾统治的末地。
+      <gray> 虚空与石头组成的荒凉
+      <gray> 王国，终极建筑师的舞台。
+    icon: END_STONE
+    unlock:
+      level: 200
+    change:
+      mode: STATIC
+      cost: 1500
+      items:
+        - END_STONE:64
+        - PURPUR_BLOCK:20
+  # ==================== NETHER TIER (Level 220+) ====================
+  # Default Nether Biome
+  hell:
+    biome: NETHER_WASTES
+    environment: NETHER
+    name: '<white><bold> 下界荒地'
+    description: |-
+      <gray> 经典的下界荒地，
+      <gray> 遍布火焰与熔岩。
+      <gray> 通往其他下界群系的门户。
+    icon: NETHERRACK
+    unlock:
+      level: 220
+    change:
+      mode: STATIC
+      cost: 1200
+  # Piglins and Hoglins
+  red_forest:
+    biome: CRIMSON_FOREST
+    environment: NETHER
+    name: '<white><bold> 绯红森林'
+    description: |-
+      <gray> 绯红的森林里，猪灵交易，
+      <gray> 疣猪兽横冲直撞。
+      <gray> 即便在地狱，生命依旧顽强。
+    icon: CRIMSON_FUNGUS
+    unlock:
+      level: 225
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - CRIMSON_FUNGUS:3
+  # Magma Cube
+  basalt:
+    biome: BASALT_DELTAS
+    environment: NETHER
+    name: '<white><bold> 玄武岩三角洲'
+    description: |-
+      <gray> 火山玄武岩地貌，
+      <gray> 岩浆怪在暗色石柱间
+      <gray> 蹦跳不停。
+    icon: BASALT
+    unlock:
+      level: 230
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - BASALT:64
+  # Technically, no hostile mobs spawn here
+  cyan_forest:
+    biome: WARPED_FOREST
+    environment: NETHER
+    name: '<white><bold> 诡异森林'
+    description: |-
+      <gray> 下界唯一的安全之地。
+      <gray> 宁静的诡异森林中
+      <gray> 不会生成敌对生物。
+    icon: WARPED_FUNGUS
+    unlock:
+      level: 235
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - WARPED_FUNGUS:3
+  # Skeletons and Ghasts
+  lost_souls:
+    biome: SOUL_SAND_VALLEY
+    environment: NETHER
+    name: '<white><bold> 灵魂沙峡谷'
+    description: |-
+      <gray> 闹鬼的山谷，恶魂哀嚎，
+      <gray> 骷髅游荡。
+      <gray> 逗留太久的人
+      <gray> 也许再也无法离开。
+    icon: SOUL_SAND
+    unlock:
+      level: 240
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SOUL_SAND:64
+# ==================== BUNDLES ====================
+bundles:
+  starter_bundle:
+    name: '<white><bold> 新手合集'
+    description: |-
+      <gray> 开启岛屿冒险所需的一切。
+      <gray> 为新玩家准备的
+      <gray> 五个必备生物群系。
+    icon: GRASS_BLOCK
+    biomes:
+      - fields
+      - taiga
+      - simple_ocean
+      - mangrove_swamp
+      - snowy_plains
+  explorer_bundle:
+    name: '<white><bold> 探险家合集'
+    description: |-
+      <gray> 领略丰富多彩的生物群系，
+      <gray> 开阔你的视野。
+      <gray> 献给准备探索一切的玩家。
+    icon: COMPASS
+    biomes:
+      - desert
+      - beach
+      - savanna
+      - jungle
+      - dark_forest
+      - meadow
+      - cherry_grove
+  nether_end_bundle:
+    name: '<white><bold> 下界与末地合集'
+    description: |-
+      <gray> 解锁主世界之外的维度。
+      <gray> 献给追求终极力量的
+      <gray> 冒险者。
+    icon: NETHERRACK
+    biomes:
+      - hell
+      - basalt
+      - lost_souls
+      - red_forest
+      - cyan_forest
+      - the_end

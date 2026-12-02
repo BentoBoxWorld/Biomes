@@ -212,7 +212,7 @@ biomes:
         description: |-
           <gray> Nama tampilan untuk bioma.
           <gray> Mendukung kode warna.
-        value: "<gray> Nilai Saat Ini: <reset> [name]"
+        value: "<gray> Nilai Saat Ini: <reset>[name]"
       deployed:
         name: "<white><bold> Diterapkan"
         description: |-
@@ -518,7 +518,7 @@ biomes:
         name: "<white><bold> Ubah Nama"
         description: |-
           <gray> Ubah nama tampilan paket.
-        value: "<yellow> Nilai Saat Ini: <reset> [bundle]"
+        value: "<yellow> Nilai Saat Ini: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Ubah Ikon"
         description: |-
@@ -752,21 +752,21 @@ biomes:
     island-data-removed: "[player] <green> data pulau dihapus."
     confirm-biome-data-deletion: "<yellow> Harap konfirmasi bahwa Anda ingin menghapus semua bioma dari [gamemode]."
     biome-data-removed: "Semua bioma dihapus dari [gamemode]."
-    click-text-to-purchase: "<yellow> Anda telah membuka <reset> [biome]<reset><yellow>! Klik di sini untuk membelinya."
-    click-text-to-set: "<yellow> Anda telah membuka <reset> [biome]<reset><yellow>! Klik di sini untuk menggunakannya."
-    click-text-to-purchase-other-world: "<yellow> Anda telah membuka <reset> [biome]<reset><yellow> di <reset> [gamemode]<reset><yellow>! Kunjungi dunia itu untuk membelinya."
-    click-text-to-set-other-world: "<yellow> Anda telah membuka <reset> [biome]<reset><yellow> di <reset> [gamemode]<reset><yellow>! Kunjungi dunia itu untuk menggunakannya."
+    click-text-to-purchase: "<yellow> Anda telah membuka <reset>[biome]<reset><yellow>! Klik di sini untuk membelinya."
+    click-text-to-set: "<yellow> Anda telah membuka <reset>[biome]<reset><yellow>! Klik di sini untuk menggunakannya."
+    click-text-to-purchase-other-world: "<yellow> Anda telah membuka <reset>[biome]<reset><yellow> di <reset>[gamemode]<reset><yellow>! Kunjungi dunia itu untuk membelinya."
+    click-text-to-set-other-world: "<yellow> Anda telah membuka <reset>[biome]<reset><yellow> di <reset>[gamemode]<reset><yellow>! Kunjungi dunia itu untuk menggunakannya."
   messages:
     biome-not-unlocked: "[biome] <reset><red> tidak terbuka. Anda tidak dapat menggunakannya."
-    biome-not-purchased: "<red> Anda tidak dapat menggunakan <reset> [biome] <reset><red>. Anda perlu membelinya."
-    biome-cannot-be-unlocked: "<red> Anda tidak dapat membuka <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Anda sudah membeli <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Anda tidak dapat menggunakan <reset>[biome]<reset><red>. Anda perlu membelinya."
+    biome-cannot-be-unlocked: "<red> Anda tidak dapat membuka <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Anda sudah membeli <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> memerlukan untuk memiliki setidaknya level pulau: [number]."
     missing-permission: "[biome] <reset><red> memerlukan untuk memiliki izin: [permission]."
-    no-credits-buy: "<red> Anda tidak memiliki cukup kredit untuk membeli <reset> [biome] <reset><red>. Ini biaya [number]."
-    no-credits-buy-bank: "<red> Anda tidak memiliki cukup kredit di rekening bank Anda untuk membeli <reset> [biome] <reset><red>. Ini biaya [number]."
-    no-items-buy: "<red> Anda tidak memiliki cukup item untuk membeli <reset> [biome] <reset><red>. Diperlukan [items]."
-    biome-purchased: "<yellow> Anda telah membeli <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> Anda tidak memiliki cukup kredit untuk membeli <reset>[biome]<reset><red>. Ini biaya [number]."
+    no-credits-buy-bank: "<red> Anda tidak memiliki cukup kredit di rekening bank Anda untuk membeli <reset>[biome]<reset><red>. Ini biaya [number]."
+    no-items-buy: "<red> Anda tidak memiliki cukup item untuk membeli <reset>[biome]<reset><red>. Diperlukan [items]."
+    biome-purchased: "<yellow> Anda telah membeli <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Diimpor [biomes] bioma dan [bundles] paket."
     start-downloading: "<yellow> Mulai mengunduh perpustakaan."
     update-start: "<green> Mulai mengubah bioma menjadi [biome] <reset><green> di [number] chunk. <yellow> Waktu Perkiraan: [time] detik."
@@ -774,13 +774,13 @@ biomes:
     waiting: "<green> Penambahan perubahan bioma di antrian. <yellow> Perkiraan waktu tunggu: [time] detik."
     biome-already-unlocked: "[biome] <reset><yellow> sudah terbuka."
     everything-already-bought: "<green> Anda sudah membeli semua bioma untuk mode permainan ini."
-    skipping: "<green> Melewatkan pemuatan <reset> [biome]<reset><green>."
-    overwriting: "<green> Menimpa <reset> [biome] <reset><green> di cache."
-    imported: "<green> Diimpor <reset> [biome] <reset><green> di cache."
+    skipping: "<green> Melewatkan pemuatan <reset>[biome]<reset><green>."
+    overwriting: "<green> Menimpa <reset>[biome] <reset><green> di cache."
+    imported: "<green> Diimpor <reset>[biome] <reset><green> di cache."
     migrate-start: "<green> Mulai migrasi ke format data baru."
     migrate-finish: "<green> Migrasi ke format data baru selesai."
     migrate-valid: "<green> Semua data valid. Migrasi tidak perlu."
-    bundle-loaded: "<green> Paket <reset> [bundle] <green> dimuat."
+    bundle-loaded: "<green> Paket <reset>[bundle] <green> dimuat."
     clear-queue: "<green> Antrian tugas pembaruan bioma untuk [gamemode] dihapus."
   errors:
     no-island-data: "<red> Pulau tidak memiliki data yang tersimpan."

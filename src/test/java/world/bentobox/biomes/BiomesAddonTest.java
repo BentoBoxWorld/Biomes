@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import java.util.jar.JarEntry;
@@ -29,6 +31,7 @@ import world.bentobox.bentobox.database.AbstractDatabaseHandler;
 import world.bentobox.bentobox.database.DatabaseSetup;
 import world.bentobox.bentobox.managers.AddonsManager;
 import world.bentobox.bentobox.managers.CommandsManager;
+import world.bentobox.biomes.utils.Constants;
 
 /**
  * Tests for {@link BiomesAddon}.
@@ -79,6 +82,9 @@ class BiomesAddonTest extends CommonTestSetup {
             addJarEntry(jos, "panels/advanced_panel.yml", "# advanced panel\n");
             addJarEntry(jos, "panels/buy_panel.yml", "# buy panel\n");
             addJarEntry(jos, "biomesTemplate.yml", "# biomes template\n");
+            for (String suffix : Constants.TEMPLATE_LANGUAGES.keySet()) {
+                addJarEntry(jos, "biomesTemplate_" + suffix + ".yml", "# biomes template " + suffix + "\n");
+            }
         }
         File dataFolder = new File("addons/Biomes");
         addon.setDataFolder(dataFolder);
@@ -113,6 +119,27 @@ class BiomesAddonTest extends CommonTestSetup {
         // saveDefaultConfig copies config.yml from the jar to the data folder
         // (file exists if the resource was found in the jar)
         assertNotNull(addon);
+    }
+
+    @Test
+    void testOnLoadSavesTranslatedTemplates() {
+        addon.onLoad();
+        File dataFolder = new File("addons/Biomes");
+        assertTrue(new File(dataFolder, "biomesTemplate.yml").exists());
+        for (String suffix : Constants.TEMPLATE_LANGUAGES.keySet()) {
+            assertTrue(new File(dataFolder, "biomesTemplate_" + suffix + ".yml").exists(),
+                "missing template for " + suffix);
+        }
+    }
+
+    @Test
+    void testOnLoadKeepsEditedTemplates() throws Exception {
+        File dataFolder = new File("addons/Biomes");
+        dataFolder.mkdirs();
+        File edited = new File(dataFolder, "biomesTemplate_de.yml");
+        Files.writeString(edited.toPath(), "# edited by admin\n");
+        addon.onLoad();
+        assertEquals("# edited by admin\n", Files.readString(edited.toPath()));
     }
 
     @Test

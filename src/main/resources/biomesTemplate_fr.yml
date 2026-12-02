@@ -1,0 +1,943 @@
+##########################################################################################
+# Biomes template — Français (fr)
+# Same biomes, tiers, costs and bundles as the English biomesTemplate.yml; only names and
+# descriptions are translated. Biome names are the official in-game names.
+# Use: copy to the Biomes addon folder, then /<admin> biomes import biomesTemplate_fr
+# or rename it to biomesTemplate.yml before the first start to make it the default.
+##########################################################################################
+# Example biomesTemplate.yml file. This format is not compatible with ASkyBlock format.
+# Use the biomes import command to import the biomes to your world.
+# For example: /bsbadmin biomes import <file_name>
+# Once biomes are imported, you can edit them directly via admin menu.
+##########################################################################################
+# File format.
+# biomes:                                     # Internal Data Structure. DO NOT CHANGE!
+#  <unique_name>:                             # Unique name for the biome. Required!
+#    biome: <BIOME>                           # Spigot BIOME TYPE. Valid values can be found in link below. Required!
+#    environment: <ENVIRONMENT>               # Spigot WORLD ENVIRONMENT TYPE. World environment value. Default Normal.
+#    name: <String>                           # String. Custom name for biome. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    order: <Integer>                         # Integer. Order of current biome. Default -1.
+#    unlock:                                  # Section that configures biomes unlock/buy options. Not required.
+#      level: <Long>                          # Minimal island level for biome to be unlockable. Requires Level addon. Default 0.
+#      permission: [<String>]                 # Set of permissions for biome to be unlockable. Default empty.
+#      cost: <Double>                         # Purchase cost (once) for biome. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for purchasing biome (once). Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#    change:                                  # Section that configures cost for each biome usage. Not required.
+#      mode: <Mode>                           # Mode how cost is applied. Supported values: STATIC - price never changes, PER_BLOCK - cost is applied for each block in area, PER_USAGE - cost increases by [increment] after each usage. Default STATIC.
+#      cost: <Double>                         # Biome change cost. Requires Vault and Economy plugins. Default 0.
+#      items: [<Item>]                        # Set of items for changing biome. Write format for each item can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default empty.
+#      increment: <Double>                    # Increment for all costs (money and items) if usage is set to PER_USAGE. Default 0. (works as static)
+#
+# bundles:                                    # Internal Data Structure.
+#  <unique_name>:                             # Unique name for the bundle. Required!
+#    name: <String>                           # String. Custom name for bundle. Default <unique_name>.
+#    description: <String>                    # String. Some extra description in icon lore. Default empty.
+#    icon: <Item>                             # BentoBox ItemParser type. Write format can be found in: https://docs.bentobox.world/en/latest/BentoBox/ItemParser/. Default Paper.
+#    biomes: [<String>]                       # Set of <unique_names> that you used in biomes section. Default empty.
+##########################################################################################
+# There exists a lot of biomes in Minecraft. The list of the latest supported biome types
+# can be found here:
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html#enum.constant.summary
+# All these biomes are valid for adding in BiomesList. By default only meaningful for
+# skyblock will be added.
+##########################################################################################
+# Icon supports any viewable item from inventory. However, it does not support enchantments
+# and amount.
+# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+##########################################################################################
+# Environment supports 3 default Minecraft environments:
+#   - `normal` - for overworld
+#   - `nether` - for the nether
+#   - `the_end` - for the end
+# If value is not specified or is not one of these three, normal will be used.
+##########################################################################################
+# Change Mode supports 3 values:
+#   - `STATIC` - cost never changes. Always requires the same amount of money and items.
+#   - `PER_BLOCK` - cost is calculated by number of blocks in selected area. Be aware, players can only hold as many items as there are space in inventory.
+#   - `PER_USAGE` - cost is increased after each time that biome is used. Increment value can be specified.
+# If value is not specified or is not one of these three, static will be used.
+##########################################################################################
+#
+# Biomes are organized by unlock level for easy progression reference.
+# Comments above each biome show what unique mobs/features that biome provides.
+biomes:
+  # ==================== STARTER TIER (Level 0) ====================
+  # Sheep, Pig, Chicken, Cow, Donkey, Horse
+  fields:
+    biome: PLAINS
+    environment: NORMAL
+    name: '<white><bold> Plaines'
+    description: |-
+      <gray> De paisibles prairies où
+      <gray> moutons, cochons, vaches,
+      <gray> poules, chevaux et ânes
+      <gray> vagabondent librement. Idéal
+      <gray> pour votre première ferme.
+    icon: GRASS_BLOCK
+    change:
+      mode: STATIC
+      cost: 100
+  # Red Fox, Rabbit (brown/gold)
+  taiga:
+    biome: TAIGA
+    environment: NORMAL
+    name: '<white><bold> Taïga'
+    description: |-
+      <gray> Une forêt froide peuplée de
+      <gray> renards et de lapins. Idéale
+      <gray> pour chasser et bâtir de
+      <gray> chaleureuses cabanes.
+    icon: FERN
+    change:
+      mode: STATIC
+      cost: 100
+  # Dolphins, Cod, Squid
+  simple_ocean:
+    biome: DEEP_OCEAN
+    environment: NORMAL
+    name: '<white><bold> Océan profond'
+    description: |-
+      <gray> Des eaux profondes riches en
+      <gray> morues et en poulpes.
+      <gray> Indispensable pour la pêche
+      <gray> et l'exploration des océans.
+    icon: COD
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - COD_BUCKET:1
+  # ==================== EARLY TIER (Level 5-20) ====================
+  # Frogs, Mud
+  mangrove_swamp:
+    biome: MANGROVE_SWAMP
+    environment: NORMAL
+    name: '<white><bold> Marais à mangroves'
+    description: |-
+      <gray> Des racines de palétuvier
+      <gray> gorgées d'eau, où les
+      <gray> grenouilles chantent le soir.
+      <gray> Boueux, mais magique.
+    icon: MANGROVE_PROPAGULE
+    unlock:
+      level: 5
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - MUD:32
+  # Rabbits (white), Igloos
+  snowy_plains:
+    biome: SNOWY_PLAINS
+    environment: NORMAL
+    name: '<white><bold> Plaines enneigées'
+    description: |-
+      <gray> Un paysage enneigé classique
+      <gray> où les lapins blancs se
+      <gray> terrent sous la neige. Parfait
+      <gray> pour des forteresses de neige.
+    icon: SNOW_BLOCK
+    unlock:
+      level: 8
+    change:
+      mode: STATIC
+      cost: 200
+      items:
+        - SNOW_BLOCK:32
+  # Sunflowers, Bees
+  sunflower_plains:
+    biome: SUNFLOWER_PLAINS
+    environment: NORMAL
+    name: '<white><bold> Plaines de tournesols'
+    description: |-
+      <gray> D'immenses champs de
+      <gray> tournesols où bourdonnent
+      <gray> les abeilles. Pittoresque
+      <gray> et idéal pour le miel.
+    icon: SUNFLOWER
+    unlock:
+      level: 8
+      items:
+        - SUNFLOWER:16
+    change:
+      mode: STATIC
+      cost: 200
+  # Tropical Fish, Puffer fish
+  warm_ocean:
+    biome: WARM_OCEAN
+    environment: NORMAL
+    name: '<white><bold> Océan chaud'
+    description: |-
+      <gray> Des eaux tropicales où nagent
+      <gray> poissons colorés et
+      <gray> poissons-globes. Le lieu
+      <gray> rêvé des collectionneurs.
+    icon: TROPICAL_FISH
+    unlock:
+      level: 10
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - TROPICAL_FISH_BUCKET:1
+  # Turtle
+  beach:
+    biome: BEACH
+    environment: NORMAL
+    name: '<white><bold> Plage'
+    description: |-
+      <gray> Des rivages dorés où les
+      <gray> tortues pondent leurs œufs.
+      <gray> Indispensable pour l'élevage
+      <gray> de tortues et le style tropical.
+    icon: TURTLE_EGG
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 250
+  # Salmon, Polar Bears
+  frozen_water:
+    biome: FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> Océan gelé'
+    description: |-
+      <gray> Des eaux glacées où nagent
+      <gray> les saumons et rôdent les
+      <gray> ours blancs. Rude, superbe
+      <gray> et riche en ressources.
+    icon: ICE
+    unlock:
+      level: 15
+    change:
+      mode: STATIC
+      cost: 300
+      items:
+        - ICE:20
+  # Rocky coastline
+  stony_shore:
+    biome: STONY_SHORE
+    environment: NORMAL
+    name: '<white><bold> Côte rocheuse'
+    description: |-
+      <gray> Une côte rocheuse où la pierre
+      <gray> rencontre la mer. Parfaite
+      <gray> pour des constructions
+      <gray> côtières spectaculaires.
+    icon: ANDESITE
+    unlock:
+      level: 18
+    change:
+      mode: STATIC
+      cost: 250
+  # Cherry trees, Bees
+  cherry_grove:
+    biome: CHERRY_GROVE
+    environment: NORMAL
+    name: '<white><bold> Bosquet de cerisiers'
+    description: |-
+      <gray> Un lieu paisible couvert de
+      <gray> fleurs de cerisier, où les
+      <gray> abeilles bourdonnent et où
+      <gray> le printemps est éternel.
+    icon: CHERRY_LOG
+    unlock:
+      level: 20
+      items:
+        - CHERRY_LOG:15
+    change:
+      mode: STATIC
+      cost: 350
+  # No Rain, Husks
+  desert:
+    biome: DESERT
+    environment: NORMAL
+    name: '<white><bold> Désert'
+    description: |-
+      <gray> Une étendue brûlante où il
+      <gray> ne pleut jamais. Parfait pour
+      <gray> construire sans craindre
+      <gray> la météo.
+    icon: SAND
+    unlock:
+      level: 20
+      items:
+        - SAND:32
+    change:
+      mode: STATIC
+      cost: 400
+  # ==================== MID TIER (Level 25-50) ====================
+  # Wind effects
+  windswept_savanna:
+    biome: WINDSWEPT_SAVANNA
+    environment: NORMAL
+    name: '<white><bold> Savane venteuse'
+    description: |-
+      <gray> Des plaines battues par les
+      <gray> vents au relief spectaculaire.
+      <gray> Belles et dégagées, idéales
+      <gray> pour les grands projets.
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 25
+    change:
+      mode: STATIC
+      cost: 300
+  # Sparse jungle features
+  sparse_jungle:
+    biome: SPARSE_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> Jungle clairsemée'
+    description: |-
+      <gray> Des clairières de jungle où
+      <gray> bambous et arbres épars
+      <gray> créent des paysages uniques.
+      <gray> Une jungle paisible.
+    icon: BAMBOO
+    unlock:
+      level: 30
+      items:
+        - JUNGLE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 400
+  # Wolves, Old growth trees
+  old_growth_pine_taiga:
+    biome: OLD_GROWTH_PINE_TAIGA
+    environment: NORMAL
+    name: '<white><bold> Taïga ancienne de pins'
+    description: |-
+      <gray> Une forêt ancienne de pins
+      <gray> immenses, où hurlent les
+      <gray> loups et où le podzol
+      <gray> recouvre le sol.
+    icon: SPRUCE_SAPLING
+    unlock:
+      level: 35
+    change:
+      mode: STATIC
+      cost: 500
+      items:
+        - SPRUCE_SAPLING:10
+  # Dark Oak, dense canopy, atmosphere
+  dark_forest:
+    biome: DARK_FOREST
+    environment: NORMAL
+    name: '<white><bold> Forêt sombre'
+    description: |-
+      <gray> Une forêt dense et sombre,
+      <gray> plongée dans une obscurité
+      <gray> perpétuelle. Inquiétante, mais
+      <gray> riche en chêne noir et en
+      <gray> découvertes.
+    icon: DARK_OAK_LOG
+    unlock:
+      level: 35
+      items:
+        - DARK_OAK_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - DARK_OAK_LOG:24
+  # Poplar trees with orange, red and yellow leaves (added in 26.3)
+  dappled_forest:
+    biome: DAPPLED_FOREST
+    environment: NORMAL
+    name: '<white><bold> Forêt ambrée'
+    description: |-
+      <gray> Un bois lumineux de
+      <gray> peupliers aux feuilles
+      <gray> mouchetées d'orange, de rouge
+      <gray> et de jaune. L'automne
+      <gray> toute l'année.
+    icon: ORANGE_POPLAR_LEAVES
+    unlock:
+      level: 38
+      items:
+        - POPLAR_LOG:12
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - POPLAR_LOG:24
+  # Goats, Wildflowers
+  meadow:
+    biome: MEADOW
+    environment: NORMAL
+    name: '<white><bold> Prairie'
+    description: |-
+      <gray> Des prairies vallonnées,
+      <gray> avec chèvres, fleurs sauvages
+      <gray> et beauté naturelle. Parfait
+      <gray> pour l'élevage et les
+      <gray> constructions champêtres.
+    icon: ALLIUM
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 600
+      items:
+        - GRASS_BLOCK:32
+  # Llama
+  savanna:
+    biome: SAVANNA_PLATEAU
+    environment: NORMAL
+    name: '<white><bold> Plateau de savane'
+    description: |-
+      <gray> Des plaines sèches où les
+      <gray> lamas vont en liberté. Idéal
+      <gray> pour l'élevage et la culture
+      <gray> de l'acacia.
+    icon: ACACIA_SAPLING
+    unlock:
+      level: 40
+    change:
+      mode: STATIC
+      cost: 400
+      items:
+        - ACACIA_SAPLING:12
+  # Wolf, White Rabbit, White Fox
+  cold_fields:
+    biome: SNOWY_TAIGA
+    environment: NORMAL
+    name: '<white><bold> Taïga enneigée'
+    description: |-
+      <gray> Une toundra glaciale où
+      <gray> prospèrent lapins blancs et
+      <gray> renards des neiges. Une beauté
+      <gray> rude pour bâtisseurs polaires.
+    icon: SNOW_BLOCK
+    unlock:
+      level: 45
+    change:
+      mode: STATIC
+      cost: 500
+  # Wind-battered trees
+  windswept_forest:
+    biome: WINDSWEPT_FOREST
+    environment: NORMAL
+    name: '<white><bold> Forêt venteuse'
+    description: |-
+      <gray> Des forêts anciennes façonnées
+      <gray> par des vents implacables.
+      <gray> Parfait pour des constructions
+      <gray> battues par les vents.
+    icon: OAK_LEAVES
+    unlock:
+      level: 45
+      items:
+        - OAK_LOG:16
+    change:
+      mode: STATIC
+      cost: 600
+  # Frozen river
+  frozen_river:
+    biome: FROZEN_RIVER
+    environment: NORMAL
+    name: '<white><bold> Rivière gelée'
+    description: |-
+      <gray> Une rivière figée dans le
+      <gray> temps, où pêche sur glace et
+      <gray> paysages givrés forment un
+      <gray> pays des merveilles hivernal.
+    icon: ICE
+    unlock:
+      level: 48
+      items:
+        - ICE:16
+    change:
+      mode: STATIC
+      cost: 500
+  # ==================== ADVANCED TIER (Level 50-75) ====================
+  # Parrots, Ocelot, Panda
+  jungle:
+    biome: JUNGLE
+    environment: NORMAL
+    name: '<white><bold> Jungle'
+    description: |-
+      <gray> Une forêt tropicale dense,
+      <gray> peuplée de perroquets,
+      <gray> d'ocelots et de pandas. L'un
+      <gray> des biomes les plus variés.
+    icon: JUNGLE_SAPLING
+    unlock:
+      level: 50
+    change:
+      mode: STATIC
+      cost: 500
+  # Eroded cliffs, terracotta
+  eroded_badlands:
+    biome: ERODED_BADLANDS
+    environment: NORMAL
+    name: '<white><bold> Badlands érodées'
+    description: |-
+      <gray> De superbes falaises striées
+      <gray> de couches de terre cuite
+      <gray> orange et rouge. Spectaculaire
+      <gray> pour remodeler le terrain.
+    icon: ORANGE_TERRACOTTA
+    unlock:
+      level: 50
+      items:
+        - TERRACOTTA:20
+    change:
+      mode: STATIC
+      cost: 700
+  # Axolotl, Glow squid
+  pretty_caves:
+    biome: LUSH_CAVES
+    environment: NORMAL
+    name: '<white><bold> Cavernes luxuriantes'
+    description: |-
+      <gray> Une verdure souterraine où
+      <gray> nagent les axolotls et où
+      <gray> les poulpes luisants
+      <gray> illuminent l'obscurité.
+    icon: FLOWERING_AZALEA
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 700
+      items:
+        - MOSS_BLOCK:64
+  # Pandas, Bamboo farms
+  bamboo_jungle:
+    biome: BAMBOO_JUNGLE
+    environment: NORMAL
+    name: '<white><bold> Jungle de bambous'
+    description: |-
+      <gray> D'immenses forêts de bambous
+      <gray> où les pandas se régalent
+      <gray> sans fin. Idéal pour cultiver
+      <gray> le bambou et élever des pandas.
+    icon: BAMBOO
+    unlock:
+      level: 55
+    change:
+      mode: PER_USAGE
+      cost: 700
+      increment: 50
+      items:
+        - BAMBOO:20
+  # Polar bears, icebergs
+  deep_frozen_ocean:
+    biome: DEEP_FROZEN_OCEAN
+    environment: NORMAL
+    name: '<white><bold> Océan gelé profond'
+    description: |-
+      <gray> Un océan froid et profond où
+      <gray> dérivent les icebergs et où
+      <gray> les ours blancs arpentent
+      <gray> la banquise.
+    icon: BLUE_ICE
+    unlock:
+      level: 55
+    change:
+      mode: STATIC
+      cost: 800
+      items:
+        - BLUE_ICE:32
+  # Flowers, Bees
+  forest:
+    biome: FLOWER_FOREST
+    environment: NORMAL
+    name: '<white><bold> Forêt fleurie'
+    description: |-
+      <gray> Un paradis où toute abeille
+      <gray> rêverait de vivre. Toutes les
+      <gray> fleurs que vous pourriez
+      <gray> désirer s'y épanouissent.
+    icon: ORANGE_TULIP
+    unlock:
+      level: 60
+    change:
+      mode: STATIC
+      cost: 700
+  # Dripstone formations
+  dripstone_caves:
+    biome: DRIPSTONE_CAVES
+    environment: NORMAL
+    name: '<white><bold> Cavernes de spéléothèmes'
+    description: |-
+      <gray> Des cavernes souterraines
+      <gray> hérissées de spéléothèmes.
+      <gray> Un biome de grotte unique
+      <gray> à l'atmosphère irréelle.
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - POINTED_DRIPSTONE:32
+  # Sulfur, Sulfur Spikes, Cinnabar (added in 26.3)
+  sulfur_caves:
+    biome: SULFUR_CAVES
+    environment: NORMAL
+    name: '<white><bold> Cavernes de soufre'
+    description: |-
+      <gray> Des cavernes âcres, couvertes
+      <gray> de soufre jaune et de pics
+      <gray> de soufre acérés. Un monde
+      <gray> souterrain étrange et
+      <gray> volcanique.
+    icon: SULFUR
+    unlock:
+      level: 68
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - SULFUR:32
+  # Slime, Blue Orchid, Witch Huts
+  swamp:
+    biome: SWAMP
+    environment: NORMAL
+    name: '<white><bold> Marais'
+    description: |-
+      <gray> Un marécage trouble où
+      <gray> rebondissent les slimes et
+      <gray> fleurissent les orchidées.
+      <gray> Indispensable pour une
+      <gray> ferme à slimes.
+    icon: BLUE_ORCHID
+    unlock:
+      level: 65
+    change:
+      mode: STATIC
+      cost: 800
+  # Goats, Snowy slopes
+  snowy_slopes:
+    biome: SNOWY_SLOPES
+    environment: NORMAL
+    name: '<white><bold> Pentes enneigées'
+    description: |-
+      <gray> Des pentes enneigées et
+      <gray> abruptes où les chèvres
+      <gray> sautent de falaise en falaise
+      <gray> et où grondent les avalanches.
+    icon: SNOW_BLOCK
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - SNOW_BLOCK:64
+  # Jagged mountain peaks
+  jagged_peaks:
+    biome: JAGGED_PEAKS
+    environment: NORMAL
+    name: '<white><bold> Pics dentelés'
+    description: |-
+      <gray> Des montagnes dangereuses aux
+      <gray> falaises acérées que peu osent
+      <gray> gravir. Une vue épique attend
+      <gray> les plus braves.
+    icon: POINTED_DRIPSTONE
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 900
+      items:
+        - STONE:64
+  # Powder snow, spruce trees
+  grove:
+    biome: GROVE
+    environment: NORMAL
+    name: '<white><bold> Bosquet'
+    description: |-
+      <gray> Des forêts de conifères
+      <gray> enneigées où tombe doucement
+      <gray> la neige poudreuse. Un pays
+      <gray> des merveilles hivernal.
+    icon: POWDER_SNOW_BUCKET
+    unlock:
+      level: 40
+      items:
+        - SPRUCE_SAPLING:8
+    change:
+      mode: STATIC
+      cost: 600
+  # ==================== HIGH TIER (Level 75-100) ====================
+  # Water features
+  river:
+    biome: RIVER
+    environment: NORMAL
+    name: '<white><bold> Rivière'
+    description: |-
+      <gray> Des rivières où se mêlent
+      <gray> la nature et l'eau. Parfait
+      <gray> pour créer de beaux cours
+      <gray> d'eau sur votre île.
+    icon: WATER_BUCKET
+    unlock:
+      level: 85
+    change:
+      mode: STATIC
+      cost: 400
+  # Ice towers
+  ice_spikes:
+    biome: ICE_SPIKES
+    environment: NORMAL
+    name: '<white><bold> Stalagmites de glace'
+    description: |-
+      <gray> Des tours de glace compacte
+      <gray> dressées sur la terre gelée.
+      <gray> Un paysage glacé rare et
+      <gray> spectaculaire.
+    icon: ICE
+    unlock:
+      level: 90
+    change:
+      mode: STATIC
+      cost: 1000
+      items:
+        - ICE:64
+  # Ice-capped peaks
+  frozen_peaks:
+    biome: FROZEN_PEAKS
+    environment: NORMAL
+    name: '<white><bold> Pics gelés'
+    description: |-
+      <gray> Des sommets coiffés de glace,
+      <gray> où le froid mord plus fort
+      <gray> que nulle part ailleurs. Le
+      <gray> biome de montagne ultime.
+    icon: PACKED_ICE
+    unlock:
+      level: 95
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SNOW_BLOCK:64
+  # ==================== ELITE TIER (Level 150-200) ====================
+  # Mushroom Cow, no hostile mobs
+  mushroom_fields:
+    biome: MUSHROOM_FIELDS
+    environment: NORMAL
+    name: '<white><bold> Champs de champignons'
+    description: |-
+      <gray> Un étrange paradis où les
+      <gray> champignons sont géants, les
+      <gray> vaches rouges, et où aucun
+      <gray> monstre n'ose apparaître.
+    icon: MYCELIUM
+    unlock:
+      level: 160
+      items:
+        - BROWN_MUSHROOM:21
+    change:
+      mode: PER_USAGE
+      cost: 3000
+      increment: 300
+      items:
+        - RED_MUSHROOM:64
+  # The Creaking, Pale Oak
+  pale_garden:
+    biome: PALE_GARDEN
+    environment: NORMAL
+    name: '<white><bold> Jardin pâle'
+    description: |-
+      <gray> Une mystérieuse forêt pâle
+      <gray> aux arbres à l'écorce blanche
+      <gray> et à l'ambiance inquiétante.
+      <gray> Le repaire du Grinceur, une
+      <gray> créature sans pareille.
+    icon: PALE_OAK_LOG
+    unlock:
+      level: 180
+      items:
+        - PALE_OAK_LOG:16
+    change:
+      mode: PER_USAGE
+      cost: 2000
+      increment: 200
+      items:
+        - PALE_OAK_LOG:20
+  # Warden, Sculk
+  deep_dark:
+    biome: DEEP_DARK
+    environment: NORMAL
+    name: '<white><bold> Abîmes'
+    description: |-
+      <gray> Loin sous terre, là où les
+      <gray> ténèbres sont vivantes et où
+      <gray> rôde le Warden. Seuls les
+      <gray> plus braves s'y aventurent.
+    icon: SCULK
+    unlock:
+      level: 180
+    change:
+      mode: STATIC
+      cost: 2500
+      items:
+        - SCULK:32
+  # End dimension
+  the_end:
+    biome: THE_END
+    environment: THE_END
+    name: '<white><bold> L''End'
+    description: |-
+      <gray> La dimension de l'End, où
+      <gray> régnait jadis le dragon. Un
+      <gray> royaume désolé de vide et de
+      <gray> pierre pour bâtisseurs ultimes.
+    icon: END_STONE
+    unlock:
+      level: 200
+    change:
+      mode: STATIC
+      cost: 1500
+      items:
+        - END_STONE:64
+        - PURPUR_BLOCK:20
+  # ==================== NETHER TIER (Level 220+) ====================
+  # Default Nether Biome
+  hell:
+    biome: NETHER_WASTES
+    environment: NETHER
+    name: '<white><bold> Terres désolées du Nether'
+    description: |-
+      <gray> Les terres désolées du Nether,
+      <gray> faites de feu et de lave.
+      <gray> La porte d'entrée vers tous
+      <gray> les autres biomes du Nether.
+    icon: NETHERRACK
+    unlock:
+      level: 220
+    change:
+      mode: STATIC
+      cost: 1200
+  # Piglins and Hoglins
+  red_forest:
+    biome: CRIMSON_FOREST
+    environment: NETHER
+    name: '<white><bold> Forêt carmin'
+    description: |-
+      <gray> Une forêt carmin où les
+      <gray> piglins marchandent et où les
+      <gray> hoglins chargent. La vie
+      <gray> survit même en enfer.
+    icon: CRIMSON_FUNGUS
+    unlock:
+      level: 225
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - CRIMSON_FUNGUS:3
+  # Magma Cube
+  basalt:
+    biome: BASALT_DELTAS
+    environment: NETHER
+    name: '<white><bold> Deltas de basalte'
+    description: |-
+      <gray> Des formations de basalte
+      <gray> volcanique où les cubes de
+      <gray> magma rebondissent entre des
+      <gray> piliers de pierre sombre.
+    icon: BASALT
+    unlock:
+      level: 230
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - BASALT:64
+  # Technically, no hostile mobs spawn here
+  cyan_forest:
+    biome: WARPED_FOREST
+    environment: NETHER
+    name: '<white><bold> Forêt biscornue'
+    description: |-
+      <gray> Le seul endroit sûr du
+      <gray> Nether. Aucun monstre
+      <gray> n'apparaît dans cette paisible
+      <gray> forêt biscornue.
+    icon: WARPED_FUNGUS
+    unlock:
+      level: 235
+      items:
+        - NETHERRACK:64
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - WARPED_FUNGUS:3
+  # Skeletons and Ghasts
+  lost_souls:
+    biome: SOUL_SAND_VALLEY
+    environment: NETHER
+    name: '<white><bold> Vallée des âmes'
+    description: |-
+      <gray> Une vallée hantée où les
+      <gray> ghasts gémissent et les
+      <gray> squelettes errent. Ceux qui
+      <gray> s'attardent risquent de ne
+      <gray> jamais repartir.
+    icon: SOUL_SAND
+    unlock:
+      level: 240
+    change:
+      mode: STATIC
+      cost: 1200
+      items:
+        - SOUL_SAND:64
+# ==================== BUNDLES ====================
+bundles:
+  starter_bundle:
+    name: '<white><bold> Pack de départ'
+    description: |-
+      <gray> Tout le nécessaire pour
+      <gray> commencer votre aventure
+      <gray> sur l'île. Cinq biomes
+      <gray> essentiels pour débuter.
+    icon: GRASS_BLOCK
+    biomes:
+      - fields
+      - taiga
+      - simple_ocean
+      - mangrove_swamp
+      - snowy_plains
+  explorer_bundle:
+    name: '<white><bold> Pack de l''explorateur'
+    description: |-
+      <gray> Élargissez vos horizons avec
+      <gray> des biomes variés et
+      <gray> passionnants. Pour les joueurs
+      <gray> prêts à tout explorer.
+    icon: COMPASS
+    biomes:
+      - desert
+      - beach
+      - savanna
+      - jungle
+      - dark_forest
+      - meadow
+      - cherry_grove
+  nether_end_bundle:
+    name: '<white><bold> Pack Nether & End'
+    description: |-
+      <gray> Débloquez les dimensions
+      <gray> au-delà de la Surface. Pour
+      <gray> les aventuriers en quête
+      <gray> du pouvoir ultime.
+    icon: NETHERRACK
+    biomes:
+      - hell
+      - basalt
+      - lost_souls
+      - red_forest
+      - cyan_forest
+      - the_end

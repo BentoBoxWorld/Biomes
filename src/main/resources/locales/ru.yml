@@ -212,7 +212,7 @@ biomes:
         description: |-
           <gray> Отображаемое имя для биома.
           <gray> Поддерживает коды цветов.
-        value: "<gray> Текущее Значение: <reset> [name]"
+        value: "<gray> Текущее Значение: <reset>[name]"
       deployed:
         name: "<white><bold> Развернуто"
         description: |-
@@ -518,7 +518,7 @@ biomes:
         description: |-
           <gray> Изменить отображаемое
           <gray> имя набора.
-        value: "<yellow> Текущее Значение: <reset> [bundle]"
+        value: "<yellow> Текущее Значение: <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Изменить Иконку"
         description: |-
@@ -752,35 +752,35 @@ biomes:
     island-data-removed: "[player] <green> данные острова удалены."
     confirm-biome-data-deletion: "<yellow> Пожалуйста подтвердите, что вы хотите удалить все биомы из [gamemode]."
     biome-data-removed: "Все биомы удалены из [gamemode]."
-    click-text-to-purchase: "<yellow> Вы разблокировали <reset> [biome]<reset><yellow>! Нажмите здесь для покупки."
-    click-text-to-set: "<yellow> Вы разблокировали <reset> [biome]<reset><yellow>! Нажмите здесь для использования."
-    click-text-to-purchase-other-world: "<yellow> Вы разблокировали <reset> [biome]<reset><yellow> в <reset> [gamemode]<reset><yellow>! Посетите тот мир для покупки."
-    click-text-to-set-other-world: "<yellow> Вы разблокировали <reset> [biome]<reset><yellow> в <reset> [gamemode]<reset><yellow>! Посетите тот мир для использования."
+    click-text-to-purchase: "<yellow> Вы разблокировали <reset>[biome]<reset><yellow>! Нажмите здесь для покупки."
+    click-text-to-set: "<yellow> Вы разблокировали <reset>[biome]<reset><yellow>! Нажмите здесь для использования."
+    click-text-to-purchase-other-world: "<yellow> Вы разблокировали <reset>[biome]<reset><yellow> в <reset>[gamemode]<reset><yellow>! Посетите тот мир для покупки."
+    click-text-to-set-other-world: "<yellow> Вы разблокировали <reset>[biome]<reset><yellow> в <reset>[gamemode]<reset><yellow>! Посетите тот мир для использования."
   messages:
     biome-not-unlocked: "[biome] <reset><red> не разблокирован. Вы не можете его использовать."
-    biome-not-purchased: "<red> Вы не можете использовать <reset> [biome] <reset><red>. Вы должны его купить."
-    biome-cannot-be-unlocked: "<red> Вы не можете разблокировать <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Вы уже купили <reset> [biome] <reset><red>."
+    biome-not-purchased: "<red> Вы не можете использовать <reset>[biome]<reset><red>. Вы должны его купить."
+    biome-cannot-be-unlocked: "<red> Вы не можете разблокировать <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Вы уже купили <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <reset><red> требует минимум уровня острова: [number]."
     missing-permission: "[biome] <reset><red> требует разрешение: [permission]."
-    no-credits-buy: "<red> У вас недостаточно кредитов для покупки <reset> [biome] <reset><red>. Это стоит [number]."
-    no-credits-buy-bank: "<red> На вашем банковском счете недостаточно кредитов для покупки <reset> [biome] <reset><red>. Это стоит [number]."
-    no-items-buy: "<red> У вас недостаточно предметов для покупки <reset> [biome] <reset><red>. Требуется [items]."
-    biome-purchased: "<yellow> Вы купили <reset> [biome]<reset><yellow>."
+    no-credits-buy: "<red> У вас недостаточно кредитов для покупки <reset>[biome]<reset><red>. Это стоит [number]."
+    no-credits-buy-bank: "<red> На вашем банковском счете недостаточно кредитов для покупки <reset>[biome]<reset><red>. Это стоит [number]."
+    no-items-buy: "<red> У вас недостаточно предметов для покупки <reset>[biome]<reset><red>. Требуется [items]."
+    biome-purchased: "<yellow> Вы купили <reset>[biome]<reset><yellow>."
     import-count: "<yellow> Импортировано [biomes] биомов и [bundles] наборов."
     start-downloading: "<yellow> Начинается загрузка библиотеки."
-    update-start: "<green> Начинается изменение биома на <reset> [biome] <reset><green> в [number] чанках. <yellow> Приблизительное время: [time] сек."
-    update-done: "<green> Завершено изменение биома на <reset> [biome]<reset><green>."
+    update-start: "<green> Начинается изменение биома на <reset>[biome] <reset><green> в [number] чанках. <yellow> Приблизительное время: [time] сек."
+    update-done: "<green> Завершено изменение биома на <reset>[biome]<reset><green>."
     waiting: "<green> Изменение биома добавлено в очередь. <yellow> Приблизительное время ожидания: [time] сек."
     biome-already-unlocked: "[biome] <reset><yellow> уже разблокирован."
     everything-already-bought: "<green> Вы уже купили все биомы для этого режима игры."
-    skipping: "<green> Пропуск загрузки <reset> [biome]<reset><green>."
-    overwriting: "<green> Перезаписывается <reset> [biome] <reset><green> в кэше."
-    imported: "<green> Импортирован <reset> [biome] <reset><green> в кэш."
+    skipping: "<green> Пропуск загрузки <reset>[biome]<reset><green>."
+    overwriting: "<green> Перезаписывается <reset>[biome] <reset><green> в кэше."
+    imported: "<green> Импортирован <reset>[biome] <reset><green> в кэш."
     migrate-start: "<green> Начинается миграция на новый формат данных."
     migrate-finish: "<green> Миграция на новый формат данных завершена."
     migrate-valid: "<green> Все данные действительны. Миграция не требуется."
-    bundle-loaded: "<green> Набор <reset> [bundle] <green> загружен."
+    bundle-loaded: "<green> Набор <reset>[bundle] <green> загружен."
     clear-queue: "<green> Очередь задач изменения биома для [gamemode] очищена."
   errors:
     no-island-data: "<red> На острове нет сохраненных данных."

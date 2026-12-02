@@ -198,7 +198,7 @@ biomes:
         description: |-
           <gray> Nom d'affichage du biome.
           <gray> Prend en charge les codes de couleur.
-        value: "<gray> Valeur actuelle : <reset> [name]"
+        value: "<gray> Valeur actuelle : <reset>[name]"
       deployed:
         name: "<white><bold> déployé"
         description: |-
@@ -496,7 +496,7 @@ biomes:
         description: |-
           <gray> Modifier l'affichage du lot
           <gray> nom.
-        value: "<yellow> Valeur actuelle : <reset> [ensemble]"
+        value: "<yellow> Valeur actuelle : <reset>[ensemble]"
       bundle_icon:
         name: "<white><bold> Modifier l'icône"
         description: "<gray> Modifier l'icône du groupe."
@@ -731,25 +731,25 @@ biomes:
     confirm-biome-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer
       tous les biomes de [gamemode]."
     biome-data-removed: Tous les biomes sont supprimés de [gamemode].
-    click-text-to-purchase: "<yellow> Vous avez débloqué <reset> [biome]<reset><yellow> ! Cliquez ici, pour
+    click-text-to-purchase: "<yellow> Vous avez débloqué <reset>[biome]<reset><yellow> ! Cliquez ici, pour
       l'acheter."
-    click-text-to-set: "<yellow> Vous avez débloqué <reset> [biome]<reset><yellow> ! Cliquez ici pour l'utiliser."
+    click-text-to-set: "<yellow> Vous avez débloqué <reset>[biome]<reset><yellow> ! Cliquez ici pour l'utiliser."
   messages:
     biome-not-unlocked: "[biome] <reset><red> n'est pas déverrouillé. Vous ne pouvez pas l'utiliser."
-    biome-not-purchased: "<red> Vous ne pouvez pas utiliser <reset> [biome] <reset><red>. Vous devez
+    biome-not-purchased: "<red> Vous ne pouvez pas utiliser <reset>[biome]<reset><red>. Vous devez
       l'acheter."
-    biome-cannot-be-unlocked: "<red> Vous ne pouvez pas déverrouiller <reset> [biome] <reset><red>."
-    biome-already-purchased: "<red> Vous avez déjà acheté <reset> [biome] <reset><red>."
+    biome-cannot-be-unlocked: "<red> Vous ne pouvez pas déverrouiller <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Vous avez déjà acheté <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <red> nécessite d'avoir au moins le niveau de
       l'île : [number]."
     missing-permission: "[biome] <red> nécessite d'avoir la permission : [permission]."
-    no-credits-buy: "<red> Vous n'avez pas assez de crédits pour acheter <reset> [biome] <reset><red>.
+    no-credits-buy: "<red> Vous n'avez pas assez de crédits pour acheter <reset>[biome]<reset><red>.
       Cela coûte [number]."
     no-credits-buy-bank: "<red> Vous n'avez pas assez de crédits sur votre compte bancaire
-      pour acheter <reset> [biome] <reset><red>. Cela coûte [number]."
-    no-items-buy: "<red> Vous n'avez pas assez d'articles pour acheter <reset> [biome] <reset><red>.
+      pour acheter <reset>[biome]<reset><red>. Cela coûte [number]."
+    no-items-buy: "<red> Vous n'avez pas assez d'articles pour acheter <reset>[biome]<reset><red>.
       Il nécessite [items]."
-    biome-purchased: "<yellow> Vous avez acheté <reset> [biome]."
+    biome-purchased: "<yellow> Vous avez acheté <reset>[biome]."
     import-count: "<yellow> Importation de [biomes] biomes et de [bundles] bundles."
     start-downloading: "<yellow> Lancer le téléchargement de la bibliothèque."
     update-start: "<yellow>Mise à Jour du Biome commencée"
@@ -765,7 +765,7 @@ biomes:
     migrate-start: "<green> Démarrage de la migration vers le nouveau format de données."
     migrate-finish: "<green> Migration vers le nouveau format de données terminée."
     migrate-valid: "<green> Toutes les données sont valides. La migration n'est pas nécessaire."
-    bundle-loaded: "<green> Bundle <reset> [bundle] <green> est chargé."
+    bundle-loaded: "<green> Bundle <reset>[bundle] <green> est chargé."
     clear-queue: "&Une file d'attente de tâches de changement de biome pour [mode
       de jeu] est effacée."
   errors:
