@@ -179,7 +179,7 @@ public class ChangeBiomeRequestHandler extends AddonRequestHandler
     /**
      * The constant REASON.
      */
-    private static final String REASON = "status";
+    private static final String REASON = "reason";
 
     /**
      * The constant WORLD_NAME.
