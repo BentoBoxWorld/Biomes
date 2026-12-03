@@ -1025,24 +1025,41 @@ public class BiomesAddonManager
         // Items are taken and biome is purchased only after money is withdrawn.
         moneyWithdrawn.thenAccept(success ->
         {
-            if (!success ||
-                !requiredItems.isEmpty() && !this.withdrawItems(user, requiredItems, NO_META_DATA_SET))
+            if (!success)
             {
                 return;
             }
 
-            // Call event about successful purchase
-            Bukkit.getPluginManager().callEvent(new BiomePurchasedEvent(biomesObject,
-                user,
-                island));
+            Runnable completePurchase = () ->
+            {
+                if (!requiredItems.isEmpty() && !this.withdrawItems(user, requiredItems, NO_META_DATA_SET))
+                {
+                    return;
+                }
 
-            Utils.sendMessage(user,
-                user.getTranslation(Constants.MESSAGES + "biome-purchased",
-                    Constants.PARAMETER_BIOME, biomesObject.getFriendlyName()));
-            islandData.purchaseBiome(biomesObject.getUniqueId());
+                // Call event about successful purchase
+                Bukkit.getPluginManager().callEvent(new BiomePurchasedEvent(biomesObject,
+                    user,
+                    island));
 
-            // Save object.
-            this.saveIslandData(islandData);
+                Utils.sendMessage(user,
+                    user.getTranslation(Constants.MESSAGES + "biome-purchased",
+                        Constants.PARAMETER_BIOME, biomesObject.getFriendlyName()));
+                islandData.purchaseBiome(biomesObject.getUniqueId());
+
+                // Save object.
+                this.saveIslandData(islandData);
+            };
+
+            // Bank completes withdrawals on a database thread. Inventory and events must use main thread.
+            if (Bukkit.isPrimaryThread())
+            {
+                completePurchase.run();
+            }
+            else
+            {
+                Bukkit.getScheduler().runTask(this.addon.getPlugin(), completePurchase);
+            }
         });
     }
 

@@ -133,6 +133,8 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         mockedBukkit.when(org.bukkit.Bukkit::getItemFactory).thenReturn(server.getItemFactory());
         // Unknown UUIDs are offline players, not deep-stubbed mocks.
         mockedBukkit.when(() -> org.bukkit.Bukkit.getPlayer(any(UUID.class))).thenReturn(null);
+        // Tests run on the "main" thread unless a test says otherwise.
+        mockedBukkit.when(org.bukkit.Bukkit::isPrimaryThread).thenReturn(true);
 
         user = User.getInstance(mockPlayer);
         manager = new BiomesAddonManager(addon);
@@ -1223,6 +1225,50 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         assertTrue(data.isPurchased(b));
         assertEquals(2, count(player, Material.EMERALD));
         assertEquals(1, firedEvents(BiomePurchasedEvent.class).size());
+    }
+
+    @Test
+    void testPurchaseBankCompletedOffMainThreadRunsOnSchedulerTask() {
+        BiomesObject b = purchasable();
+        b.setUnlockItems(List.of(new ItemStack(Material.EMERALD, 5)));
+        CompletableFuture<BankResponse> pending = pendingBank(b);
+        when(addon.getPlugin()).thenReturn(plugin);
+        PlayerMock player = playerWith(new ItemStack(Material.EMERALD, 7));
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(User.getInstance(player), island, data, b);
+
+        // Bank answers on its database thread.
+        mockedBukkit.when(org.bukkit.Bukkit::isPrimaryThread).thenReturn(false);
+        pending.complete(BankResponse.SUCCESS);
+
+        ArgumentCaptor<Runnable> task = ArgumentCaptor.forClass(Runnable.class);
+        verify(sch).runTask(eq(plugin), task.capture());
+        // Nothing has happened until the main thread task runs.
+        assertFalse(data.isPurchased(b));
+        assertEquals(7, count(player, Material.EMERALD));
+        assertTrue(firedEvents(BiomePurchasedEvent.class).isEmpty());
+
+        mockedBukkit.when(org.bukkit.Bukkit::isPrimaryThread).thenReturn(true);
+        task.getValue().run();
+
+        assertTrue(data.isPurchased(b));
+        assertEquals(2, count(player, Material.EMERALD));
+        assertEquals(1, firedEvents(BiomePurchasedEvent.class).size());
+    }
+
+    @Test
+    void testPurchaseVaultOnMainThreadDoesNotUseScheduler() {
+        BiomesObject b = purchasable();
+        b.setUnlockCost(100.0);
+        economy();
+        when(vaultHook.withdraw(user, 100.0)).thenReturn(response(true));
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(user, island, data, b);
+
+        assertTrue(data.isPurchased(b));
+        verify(sch, never()).runTask(any(org.bukkit.plugin.Plugin.class), any(Runnable.class));
     }
 
     @Test
