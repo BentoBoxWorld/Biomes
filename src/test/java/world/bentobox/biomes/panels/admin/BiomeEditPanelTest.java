@@ -742,4 +742,74 @@ class BiomeEditPanelTest extends AbstractAdminPanelTest {
         verify(manager, never()).saveBiome(any());
         conversation.verifyNoInteractions();
     }
+
+    // ---------------------------------------------------------------------
+    // Fixed bugs
+    // ---------------------------------------------------------------------
+
+    @Test
+    void testOrderIconStackShowsOrder() {
+        open();
+        assertEquals(3, item(ORDER).getItem().getAmount());
+    }
+
+    @Test
+    void testOrderIconStackClamped() {
+        biome.setOrder(500);
+        open();
+        assertEquals(64, item(ORDER).getItem().getAmount());
+        biome.setOrder(-1);
+        open();
+        assertEquals(1, item(ORDER).getItem().getAmount());
+    }
+
+    @Test
+    void testUnlockLevelIconStackShowsLevel() {
+        when(addon.isLevelProvided()).thenReturn(true);
+        biome.setUnlockLevel(5L);
+        open();
+        click(TAB_UNLOCK);
+        assertEquals(5, item(UNLOCK_LEVEL).getItem().getAmount());
+        biome.setUnlockLevel(1000L);
+        click(TAB_UNLOCK);
+        assertEquals(64, item(UNLOCK_LEVEL).getItem().getAmount());
+    }
+
+    @Test
+    void testOpenWithoutVanillaBiome() {
+        biome.setBiome(null);
+        translation(Constants.DESCRIPTIONS + "unknown", "UNKNOWN");
+        translation(button("biome.value"), "ID: [id]");
+        translation(button("biome.name"), "Biome [biome]");
+        open();
+        assertEquals("Biome UNKNOWN", item(BIOME).getName());
+        assertTrue(description(BIOME).contains("ID: UNKNOWN"));
+    }
+
+    @Test
+    void testDeployInvalidBiomeFromPropertiesTab() {
+        biome.setBiome(null);
+        biome.setDeployed(true);
+        open();
+        click(DEPLOYED);
+        assertFalse(biome.isDeployed());
+        verify(manager).saveBiome(biome);
+        verify(mockPlayer).sendMessage(any(net.kyori.adventure.text.Component.class));
+        assertFalse(item(DEPLOYED).isGlow());
+    }
+
+    @Test
+    void testBiomeSelectorWithoutVanillaBiome() {
+        biome.setBiome(null);
+        try (MockedStatic<BiomeSelector> selector = mockStatic(BiomeSelector.class)) {
+            open();
+            click(BIOME);
+            @SuppressWarnings("unchecked")
+            ArgumentCaptor<BiConsumer<Boolean, Biome>> captor = ArgumentCaptor.forClass(BiConsumer.class);
+            selector.verify(() -> BiomeSelector.open(eq(user), eq(Collections.emptySet()), captor.capture()));
+            captor.getValue().accept(true, Biome.DESERT);
+            assertEquals(Biome.DESERT, biome.getBiome());
+            verify(manager).saveBiome(biome);
+        }
+    }
 }
