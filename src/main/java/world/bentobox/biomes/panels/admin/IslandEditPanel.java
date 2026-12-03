@@ -154,7 +154,7 @@ public class IslandEditPanel extends CommonPagedPanel<BiomesObject>
         {
             description.add(this.user.getTranslation(Constants.TIPS + "right-click-to-unlock"));
         }
-        else if (!this.islandData.isPurchased(biomesObject))
+        else if (!this.manager.isPurchased(this.islandData, biomesObject))
         {
             description.add(this.user.getTranslation(Constants.TIPS + "right-click-to-buy"));
         }

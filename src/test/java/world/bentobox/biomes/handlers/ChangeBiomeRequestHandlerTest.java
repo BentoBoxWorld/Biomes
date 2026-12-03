@@ -70,6 +70,19 @@ class ChangeBiomeRequestHandlerTest extends CommonTestSetup {
         assertNotNull(resultMap.get("status"));
     }
 
+    /**
+     * A refused request answers with a boolean status and the reason as a separate key, as the handler's
+     * documentation says. The reason used to be stored under "status", replacing the boolean.
+     */
+    @Test
+    void testRefusalHasBooleanStatusAndReason() {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> resultMap = (Map<String, Object>) handler.handle(new HashMap<>());
+
+        assertEquals(Boolean.FALSE, resultMap.get("status"));
+        assertTrue(resultMap.get("reason") instanceof String reason && !reason.isBlank());
+    }
+
     @Test
     void testHandleWithEmptyMetaData() {
         Map<String, Object> metaData = new HashMap<>();

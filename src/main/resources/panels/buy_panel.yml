@@ -25,7 +25,7 @@ buy_panel:
         data:
           type: PREVIOUS
           indexing: true
-        action:
+        actions:
           left:
             tooltip: biomes.gui.tips.click-to-previous
       2: biomes_button
@@ -42,7 +42,7 @@ buy_panel:
         data:
           type: NEXT
           indexing: true
-        action:
+        actions:
           left:
             tooltip: biomes.gui.tips.click-to-next
     4:
