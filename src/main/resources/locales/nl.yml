@@ -625,8 +625,8 @@ biomes:
     cancel-string: stop
     exit-string: stop, annuleer
     cancelled: "<red> Conversatie gestopt!"
-    input-number: "<yellow> Schrijf asjeblieft een getal in de chat."
-    input-seconds: "<yellow> Schrijf asjeblieft seconde in de chat."
+    input-number: "<yellow> Voer een getal in."
+    input-seconds: "<yellow> Voer het aantal seconden in."
     numeric-only: "<red> [value] is geen geldig getal!"
     not-valid-value: "<red> De waarde [value] is niet geldig. De waarde moet groter zijn
       dan [min] en kleiner dan [max]!"
@@ -640,28 +640,24 @@ biomes:
     all-data-removed: "<green> Alle Addon data voor [gamemode] is verwijderd van de database."
     confirm-all-data-deletion: "<yellow> Bevestig dat je de Addon-data wil verwijderen voor
       [gamemode]."
-    write-name: "<yellow> Schrijf asjeblieft de naam in de chat."
+    write-name: "<yellow> Voer een naam in."
     new-object-created: "<green> Er is een nieuw object voor [gamemode] is gemaakt."
     object-already-exists: "<red> Object <gray> [id] <red> Bestaat al. Kies een andere naam."
     name-changed: "<green> Geslaagd, de naam is geüpdatet."
-    write-description: "<yellow> Schrijf de nieuwe omschrijving, een per regel in de chat,
-      en 'stop' op een aparte lijn om het af te ronden."
+    write-description: "<yellow> Voer de nieuwe omschrijving in. Elke regel wordt een regel van de omschrijving."
     description-changed: "<green> Geslaagd, de omschrijving is geüpdatet."
-    write-permissions: "<yellow> Schrijf de benodigde permissies, een per regel in de chat,
-      en 'stop' op een aparte lijn om het af te ronden."
+    write-permissions: "<yellow> Voer de benodigde permissies in, één per regel."
     permissions-changed: "<green> Geslaagd, permissies zijn bijgewerkt."
     start-downloading: "<green> Begonnen met downloaden en importeren van Biomes Bibliotheek."
     written-text: "<green> Input Tekst:"
     confirm-data-replacement: "<yellow> Bevestig dat je de bestaande data wil vervangen
       met nieuwe data."
     new-data-imported: "<green> Geslaagd, nieuwe data voor [gamemode] is geïmporteerd."
-    exported-file-name: "<yellow> Schrijf een bestandsnaam voor het geëxporteerde database
-      bestand. (schrijf 'stop' om te stoppen)"
+    exported-file-name: "<yellow> Voer een bestandsnaam in voor het geëxporteerde databasebestand."
     database-export-completed: "<green> Geslaagd, de database export voor [world] is klaar.
       Bestand [file] is opgeslagen."
     file-name-exist: "<red> Bestand met naam '[id]' bestaat al. Kan niet overschrijven."
-    write-search: "<yellow> Schrijf asjeblieft een zoek-opdracht. (schrijf 'stop' om te
-      stoppen)"
+    write-search: "<yellow> Voer een zoekwaarde in."
     search-updated: "<green> Zoekopdracht geüpdatet"
     invalid-biome: "<red> Er is data in `[biome]`<reset><red> wat niet geldig is."
     confirm-biome-deletion: "<yellow> Bevestig dat je klimaat [biome]<reset><yellow> wil verwijderen

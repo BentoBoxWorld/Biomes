@@ -150,7 +150,7 @@ public class BundleManagePanel extends CommonPagedPanel<BiomesBundleObject>
                         this.user,
                         this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
                         this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
-                            Constants.PARAMETER_WORLD, world.getName()),
+                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
                         Constants.ERRORS + "object-already-exists");
 
                     return true;
