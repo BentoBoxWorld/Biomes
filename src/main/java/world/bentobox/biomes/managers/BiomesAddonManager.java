@@ -1206,14 +1206,6 @@ public class BiomesAddonManager
 
 
     /**
-     * Withdraw items for unlocking biome.
-     *
-     * @param user the user
-     * @param requiredItemList the required item list
-     * @param ignoreMetaData the ignore meta data
-     * @return {@code true} if all items are removed, {@code false} otherwise.
-     */
-    /**
      * Removes up to the required amount of the required item from the user's inventory.
      *
      * @param user the user
@@ -1229,27 +1221,30 @@ public class BiomesAddonManager
 
         for (ItemStack itemStack : user.getInventory().getContents())
         {
-            if (amountToBeRemoved <= 0)
-            {
-                break;
-            }
+            boolean matches = itemStack != null &&
+                (ignoreMeta ? itemStack.getType().equals(wanted.getType()) : itemStack.isSimilar(wanted));
 
-            if (itemStack == null ||
-                !(ignoreMeta ? itemStack.getType().equals(wanted.getType()) : itemStack.isSimilar(wanted)))
+            if (amountToBeRemoved > 0 && matches)
             {
-                continue;
+                // Remove either the full stack or the remaining amount.
+                int removed = Math.min(itemStack.getAmount(), amountToBeRemoved);
+                itemStack.setAmount(itemStack.getAmount() - removed);
+                amountToBeRemoved -= removed;
             }
-
-            // Remove either the full stack or the remaining amount.
-            int removed = Math.min(itemStack.getAmount(), amountToBeRemoved);
-            itemStack.setAmount(itemStack.getAmount() - removed);
-            amountToBeRemoved -= removed;
         }
 
         return amountToBeRemoved;
     }
 
 
+    /**
+     * Withdraw items for unlocking biome.
+     *
+     * @param user the user
+     * @param requiredItemList the required item list
+     * @param ignoreMetaData the ignore meta data
+     * @return {@code true} if all items are removed, {@code false} otherwise.
+     */
     private boolean withdrawItems(User user,
         List<Pair<ItemStack, Integer>> requiredItemList,
         Set<Material> ignoreMetaData)

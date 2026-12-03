@@ -24,6 +24,7 @@ import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BlockVector;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import net.milkbowl.vault.economy.EconomyResponse;
 import world.bentobox.bank.BankManager;
@@ -317,9 +318,9 @@ public class BiomeUpdateHelper
      * Finds the island and the area to update when {@link #canChangeBiome()} was not called first, as when an
      * island changes owner or a request asks to skip the requirement checks.
      *
-     * @return {@code true} if the island and the area are known.
+     * @return the island, or {@code null} if the island or the area cannot be found.
      */
-    private boolean prepareWithoutChecks()
+    private @Nullable Island prepareWithoutChecks()
     {
         this.island = this.addon.getIslands().getIsland(this.world, this.targetUser);
 
@@ -327,7 +328,7 @@ public class BiomeUpdateHelper
         {
             this.addon.logWarning("Biome change for " + this.targetUser.getName() +
                 " is not possible as they have no island!");
-            return false;
+            return null;
         }
 
         if (this.targetUser.isOnline())
@@ -345,11 +346,11 @@ public class BiomeUpdateHelper
         {
             this.addon.logWarning("Target Player is not online. Cannot find biome change location!");
             this.island = null;
-            return false;
+            return null;
         }
 
         this.calculateArea();
-        return true;
+        return this.island;
     }
 
 
@@ -473,21 +474,17 @@ public class BiomeUpdateHelper
      */
     public void updateIslandBiome()
     {
-        if (this.island == null && !this.prepareWithoutChecks())
+        Island targetIsland = this.island != null ? this.island : this.prepareWithoutChecks();
+
+        if (targetIsland == null)
         {
             return;
         }
 
-        // Calculate minimal and maximal coordinate based on update mode.
-
         BiomeUpdateTask task = new BiomeUpdateTask(this.addon,
             this.callerUser,
             this.biome);
-
-        if (this.island != null)
-        {
-            task.setIslandId(this.island.getUniqueId());
-        }
+        task.setIslandId(targetIsland.getUniqueId());
 
         // Select world depending on environment.
 
@@ -509,7 +506,7 @@ public class BiomeUpdateHelper
 
         BiomePreChangeEvent preChangeEvent = new BiomePreChangeEvent(this.biome,
             this.targetUser,
-            this.island,
+            targetIsland,
             this.minCoordinate,
             this.maxCoordinate);
         Bukkit.getPluginManager().callEvent(preChangeEvent);
