@@ -8,7 +8,7 @@ Biomes is a BentoBox addon for Minecraft Spigot servers that allows players to c
 
 - **Main class:** `world.bentobox.biomes.BiomesAddon`
 - **Java version:** 21
-- **Current version:** 2.3.0-SNAPSHOT
+- **Current version:** 2.4.2-SNAPSHOT
 
 ## Build Commands
 
