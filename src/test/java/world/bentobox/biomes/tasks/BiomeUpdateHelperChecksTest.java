@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -108,6 +109,8 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
 
         // Real item factory so that ItemStack#isSimilar works.
         mockedBukkit.when(Bukkit::getItemFactory).thenReturn(server.getItemFactory());
+        // Tests run on the main thread unless a test says otherwise.
+        mockedBukkit.when(Bukkit::isPrimaryThread).thenReturn(true);
 
         when(addon.getPlugin()).thenReturn(plugin);
         when(addon.getSettings()).thenReturn(biomesSettings);
@@ -368,7 +371,9 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
         void testIslandModeWithoutWorldProtection() {
             disableWorldProtection();
             assertFalse(helper(UpdateMode.ISLAND, 1, true).canChangeBiome());
-            assertEquals(BiomesAddon.BIOMES_WORLD_PROTECTION.getHintReference(), callerUser.getLastMessageKey());
+            // Sent with the same prefix as every other message.
+            assertLastMessage(callerUser, BiomesAddon.BIOMES_WORLD_PROTECTION.getHintReference());
+            assertTrue(callerUser.getLastMessageKey().startsWith("biomes.conversations.prefix"));
         }
 
         @Test
@@ -618,9 +623,9 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
             when(biome.getCostMode()).thenReturn(BiomesObject.CostMode.PER_BLOCK);
             when(biome.getCost()).thenReturn(0.5);
             when(vaultHook.has(any(User.class), anyDouble())).thenReturn(false);
-            // RANGE 10 at 200,64,200 -> 192..204, 56..68, 192..204 -> 12*12*12 = 1728 blocks
+            // RANGE 10 at 200,64,200 -> 192..204, 56..68, 192..204 inclusive -> 13*13*13 = 2197 blocks
             assertFalse(helper(UpdateMode.RANGE, 10, true).canChangeBiome());
-            verify(vaultHook).has(callerUser, 864.0);
+            verify(vaultHook).has(callerUser, 1098.5);
             assertLastMessage(callerUser, ERRORS + "not-enough-money");
         }
 
@@ -629,12 +634,12 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
         void testPerBlockBank() {
             when(biome.getCostMode()).thenReturn(BiomesObject.CostMode.PER_BLOCK);
             when(biome.getCost()).thenReturn(0.5);
-            useBank(863.0);
+            useBank(1098.0);
             assertFalse(helper(UpdateMode.RANGE, 10, true).canChangeBiome());
             assertLastMessage(callerUser, ERRORS + "not-enough-money-bank");
 
             callerUser.clearLastMessageKey();
-            useBank(864.0);
+            useBank(1098.5);
             assertTrue(helper(UpdateMode.RANGE, 10, true).canChangeBiome());
         }
 
@@ -644,8 +649,8 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
             when(biome.getCostMode()).thenReturn(BiomesObject.CostMode.PER_BLOCK);
             when(addon.isEconomyProvided()).thenReturn(false);
             when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 1)));
-            // RANGE 2 at 200,64,200 -> 196..200, 60..64, 196..200 -> 4*4*4 = 64 blocks
-            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 63));
+            // RANGE 2 at 200,64,200 -> 196..200, 60..64, 196..200 inclusive -> 5*5*5 = 125 blocks
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 64), new ItemStack(Material.DIAMOND, 60));
             assertFalse(helper(UpdateMode.RANGE, 2, true).canChangeBiome());
             assertLastMessage(callerUser, ERRORS + "not-enough-items");
 
@@ -894,13 +899,14 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
             when(biome.getCostMode()).thenReturn(BiomesObject.CostMode.PER_BLOCK);
             when(biome.getCost()).thenReturn(0.25);
             when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 1)));
-            // RANGE 2 -> 64 blocks
-            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 64), new ItemStack(Material.DIAMOND, 6));
+            // RANGE 2 -> 125 blocks
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 64), new ItemStack(Material.DIAMOND, 64),
+                new ItemStack(Material.DIAMOND, 3));
             BiomeUpdateHelper helper = checkedHelper(UpdateMode.RANGE, 2);
 
             helper.updateIslandBiome();
 
-            verify(vaultHook).withdraw(callerUser, 16.0);
+            verify(vaultHook).withdraw(callerUser, 31.25);
             assertEquals(6, countDiamonds());
             verify(updateQueue).addUpdateTask(any());
         }
@@ -910,7 +916,7 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
         void testPerBlockVaultFailure() {
             when(biome.getCostMode()).thenReturn(BiomesObject.CostMode.PER_BLOCK);
             when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 1)));
-            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 64));
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 64), new ItemStack(Material.DIAMOND, 64));
             BiomeUpdateHelper helper = checkedHelper(UpdateMode.RANGE, 2);
             when(vaultHook.withdraw(any(User.class), anyDouble()))
                 .thenReturn(new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, "no"));
@@ -918,7 +924,253 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
             helper.updateIslandBiome();
 
             verify(updateQueue, never()).addUpdateTask(any());
-            assertEquals(64, countDiamonds());
+            assertEquals(128, countDiamonds());
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Fixed bugs
+    // ---------------------------------------------------------------------
+
+    @Nested
+    @DisplayName("Fixed bugs")
+    class FixedBugs {
+
+        private CompletableFuture<BankResponse> pendingBank() {
+            useBank(500.0);
+            CompletableFuture<BankResponse> pending = new CompletableFuture<>();
+            when(bankManager.withdraw(any(User.class), any(Island.class), any(Money.class), any(TxType.class)))
+                .thenReturn(pending);
+            return pending;
+        }
+
+        @Test
+        @DisplayName("Bank: change waits for the withdrawal and goes ahead on success")
+        void testBankWaitsForSuccess() {
+            CompletableFuture<BankResponse> pending = pendingBank();
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, true);
+            assertTrue(helper.canChangeBiome());
+
+            helper.updateIslandBiome();
+            verify(updateQueue, never()).addUpdateTask(any());
+
+            pending.complete(BankResponse.SUCCESS);
+            verify(updateQueue).addUpdateTask(any());
+        }
+
+        @Test
+        @DisplayName("Bank: late failure queues nothing and gives the items back")
+        void testBankLateFailure() {
+            CompletableFuture<BankResponse> pending = pendingBank();
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 10));
+            when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 5)));
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, true);
+            assertTrue(helper.canChangeBiome());
+
+            helper.updateIslandBiome();
+            pending.complete(BankResponse.FAILURE_LOW_BALANCE);
+
+            verify(updateQueue, never()).addUpdateTask(any());
+            assertLastMessage(callerUser, ERRORS + "could-not-remove-money");
+            assertEquals(10, countDiamonds());
+        }
+
+        @Test
+        @DisplayName("Bank: result from another thread is handled on the main thread")
+        void testBankResultOffMainThread() {
+            CompletableFuture<BankResponse> pending = pendingBank();
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 10));
+            when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 5)));
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, true);
+            assertTrue(helper.canChangeBiome());
+            helper.updateIslandBiome();
+
+            // Bank completes on the database thread
+            mockedBukkit.when(Bukkit::isPrimaryThread).thenReturn(false);
+            pending.complete(BankResponse.SUCCESS);
+
+            // Nothing is taken or queued until the main thread task runs
+            ArgumentCaptor<Runnable> task = ArgumentCaptor.forClass(Runnable.class);
+            verify(sch).runTask(eq(plugin), task.capture());
+            assertEquals(10, countDiamonds());
+            verify(updateQueue, never()).addUpdateTask(any());
+            verify(islandData, never()).increaseBiomeChangeCounter(any(BiomesObject.class));
+            assertNull(callerUser.getLastMessageKey());
+
+            mockedBukkit.when(Bukkit::isPrimaryThread).thenReturn(true);
+            task.getValue().run();
+            assertEquals(5, countDiamonds());
+            verify(updateQueue).addUpdateTask(any());
+            verify(islandData).increaseBiomeChangeCounter(biome);
+            assertLastMessage(callerUser, "biomes.messages.update-done");
+        }
+
+        @Test
+        @DisplayName("Bank: items gone while waiting for the Bank give the money back")
+        void testBankRefundWhenItemsGone() {
+            CompletableFuture<BankResponse> pending = pendingBank();
+            when(bankManager.deposit(any(User.class), any(Island.class), any(Money.class), any(TxType.class)))
+                .thenReturn(CompletableFuture.completedFuture(BankResponse.SUCCESS));
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 5));
+            when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 5)));
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, true);
+            assertTrue(helper.canChangeBiome());
+            helper.updateIslandBiome();
+
+            player.getInventory().clear();
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 3));
+            pending.complete(BankResponse.SUCCESS);
+
+            ArgumentCaptor<Money> refund = ArgumentCaptor.forClass(Money.class);
+            verify(bankManager).deposit(eq(callerUser), eq(island), refund.capture(), eq(TxType.DEPOSIT));
+            assertEquals(100.0, refund.getValue().getValue(), 0.0001);
+            assertEquals(3, countDiamonds());
+            assertLastMessage(callerUser, ERRORS + "could-not-remove-items");
+            verify(updateQueue, never()).addUpdateTask(any());
+        }
+
+        @Test
+        @DisplayName("Vault: items gone during the withdrawal give the money back")
+        void testVaultRefundWhenItemsGone() {
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 5));
+            when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 5)));
+            when(vaultHook.withdraw(any(User.class), anyDouble())).thenAnswer(inv -> {
+                player.getInventory().clear();
+                return new EconomyResponse(100, 0, EconomyResponse.ResponseType.SUCCESS, null);
+            });
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, true);
+            assertTrue(helper.canChangeBiome());
+
+            helper.updateIslandBiome();
+
+            verify(vaultHook).deposit(callerUser, 100.0);
+            verify(updateQueue, never()).addUpdateTask(any());
+        }
+
+        @Test
+        @DisplayName("Items missing at withdrawal: no money is taken and remaining items are kept")
+        void testNoMoneyTakenWhenItemsMissing() {
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 5));
+            when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 5)));
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, true);
+            assertTrue(helper.canChangeBiome());
+            player.getInventory().clear();
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 3));
+
+            helper.updateIslandBiome();
+
+            verify(vaultHook, never()).withdraw(any(User.class), anyDouble());
+            assertEquals(3, countDiamonds());
+            assertLastMessage(callerUser, ERRORS + "could-not-remove-items");
+            verify(updateQueue, never()).addUpdateTask(any());
+        }
+
+        @Test
+        @DisplayName("PER_BLOCK: RANGE 1 costs one block")
+        void testPerBlockRangeOneNotFree() {
+            when(biome.getCostMode()).thenReturn(BiomesObject.CostMode.PER_BLOCK);
+            BiomeUpdateHelper helper = helper(UpdateMode.RANGE, 1, true);
+            assertTrue(helper.canChangeBiome());
+
+            helper.updateIslandBiome();
+
+            verify(vaultHook).withdraw(callerUser, 100.0);
+        }
+
+        @Test
+        @DisplayName("CHUNK mode reaches the island's last block at the max edge")
+        void testChunkMaxEdge() {
+            player.teleport(new Location(serverWorld, 390, 64, 390));
+            BiomeUpdateHelper helper = helper(UpdateMode.CHUNK, 2, false);
+            assertTrue(helper.canChangeBiome());
+            helper.updateIslandBiome();
+
+            BiomePreChangeEvent event = preChangeEvent();
+            assertEquals(399, event.getMaxX());
+            assertEquals(399, event.getMaxZ());
+        }
+
+        @Test
+        @DisplayName("Forced CHUNK change by an admin uses the admin's location")
+        void testForcedAdminArea() {
+            PlayerMock targetPlayer = server.addPlayer();
+            targetPlayer.teleport(new Location(serverWorld, 40, 64, 40));
+            User target = User.getInstance(targetPlayer);
+            when(im.getIsland(world, target)).thenReturn(island);
+            BiomeUpdateHelper helper = new BiomeUpdateHelper(addon, callerUser, target, biome, islandData, world,
+                UpdateMode.CHUNK, 1, false);
+            assertTrue(helper.canChangeBiome());
+            helper.updateIslandBiome();
+
+            // Admin stands at 200, 64, 200 -> chunk 12
+            assertArea(new BlockVector(192, -64, 192), new BlockVector(207, 320, 207));
+        }
+
+        private User offlineTarget() {
+            User target = mock(User.class);
+            when(target.isOnline()).thenReturn(false);
+            when(target.getName()).thenReturn("offline");
+            when(im.getIsland(world, target)).thenReturn(island);
+            return target;
+        }
+
+        @Test
+        @DisplayName("Forced CHUNK change for an offline target uses the caller's location")
+        void testForcedOfflineTargetUsesCaller() {
+            disableWorldProtection();
+            BiomeUpdateHelper helper = new BiomeUpdateHelper(addon, callerUser, offlineTarget(), biome, islandData,
+                world, UpdateMode.CHUNK, 1, false);
+            assertTrue(helper.canChangeBiome());
+            helper.updateIslandBiome();
+
+            assertArea(new BlockVector(192, -64, 192), new BlockVector(207, 320, 207));
+        }
+
+        @Test
+        @DisplayName("Forced CHUNK change from console for an offline target is refused")
+        void testForcedOfflineTargetConsole() {
+            disableWorldProtection();
+            User console = mock(User.class);
+            when(console.isPlayer()).thenReturn(false);
+            BiomeUpdateHelper helper = new BiomeUpdateHelper(addon, console, offlineTarget(), biome, islandData,
+                world, UpdateMode.CHUNK, 1, false);
+            assertFalse(helper.canChangeBiome());
+            verify(addon).logWarning("Target Player is not online. Cannot find biome change location!");
+        }
+
+        @Test
+        @DisplayName("Cancelled pre-change event takes nothing and queues nothing")
+        void testCancelledPreChangeEvent() {
+            doAnswer(inv -> {
+                if (inv.getArgument(0) instanceof BiomePreChangeEvent event) {
+                    event.setCancelled(true);
+                }
+                return null;
+            }).when(pim).callEvent(any());
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 10));
+            when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 5)));
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, true);
+            assertTrue(helper.canChangeBiome());
+
+            helper.updateIslandBiome();
+
+            assertTrue(preChangeEvent().isCancelled());
+            verify(vaultHook, never()).withdraw(any(User.class), anyDouble());
+            verify(updateQueue, never()).addUpdateTask(any());
+            verify(islandData, never()).increaseBiomeChangeCounter(any(BiomesObject.class));
+            assertEquals(10, countDiamonds());
+        }
+
+        @Test
+        @DisplayName("Forced ISLAND change for an offline target finishes and is logged")
+        void testForcedIslandOfflineTarget() {
+            BiomeUpdateHelper helper = new BiomeUpdateHelper(addon, callerUser, offlineTarget(), biome, islandData,
+                world, UpdateMode.ISLAND, 1, false);
+            assertTrue(helper.canChangeBiome());
+            helper.updateIslandBiome();
+
+            assertLastMessage(callerUser, "biomes.messages.update-done");
+            verify(addon).log(anyString());
         }
     }
 
