@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
@@ -99,9 +100,19 @@ class ChangeOwnerListenerTest extends CommonTestSetup {
         when(gameModeConfig.getString("world.default-biome", "PLAINS")).thenReturn("PLAINS");
         when(addon.getAddonManager()).thenReturn(addonManager);
         when(addonManager.getIslandData(any())).thenReturn(new BiomesIslandDataObject());
-        // Valid biome → code reaches getIslandData()
-        // (BiomeUpdateHelper is constructed inline so we can only verify this far)
+        when(addon.getIslands()).thenReturn(im);
+        when(im.getIsland(any(), any(world.bentobox.bentobox.api.user.User.class))).thenReturn(island);
+        world.bentobox.biomes.tasks.UpdateQueue queue = mock(world.bentobox.biomes.tasks.UpdateQueue.class);
+        when(queue.addUpdateTask(any())).thenReturn(new java.util.concurrent.CompletableFuture<>());
+        when(addon.getUpdateQueue()).thenReturn(queue);
+
         listener.onTeamSetOwnerEvent(event);
+
         verify(addonManager).getIslandData(island);
+        // The reset is queued for the island, although the checks were never run.
+        org.mockito.ArgumentCaptor<world.bentobox.biomes.tasks.BiomeUpdateTask> task =
+            org.mockito.ArgumentCaptor.forClass(world.bentobox.biomes.tasks.BiomeUpdateTask.class);
+        verify(queue).addUpdateTask(task.capture());
+        org.junit.jupiter.api.Assertions.assertEquals(island.getUniqueId(), task.getValue().getIslandId());
     }
 }

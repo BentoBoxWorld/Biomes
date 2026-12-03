@@ -395,4 +395,38 @@ class BundleEditPanelTest extends AbstractAdminPanelTest {
         click(18);
         assertEquals("B00", item(FIRST_ELEMENT).getName());
     }
+
+    // ---------------------------------------------------------------------
+    // Fixed bugs
+    // ---------------------------------------------------------------------
+
+    @Test
+    void testAddingBiomesSavesBundle() {
+        open();
+        click(TAB_BIOMES);
+        click(ADD);
+        click(FIRST_ELEMENT); // forest
+        click(ADD);
+        verify(manager).saveBundle(bundle);
+        assertTrue(bundle.getBiomeObjects().contains("bskyblock_forest"));
+    }
+
+    @Test
+    void testLeavingAddModeWithoutSelectionDoesNotSave() {
+        open();
+        click(TAB_BIOMES);
+        click(ADD);
+        click(ADD);
+        verify(manager, never()).saveBundle(any());
+    }
+
+    @Test
+    void testRemovingBiomesSavesBundle() {
+        open();
+        click(TAB_BIOMES);
+        click(FIRST_ELEMENT); // plains
+        click(REMOVE);
+        verify(manager).saveBundle(bundle);
+        assertFalse(bundle.getBiomeObjects().contains("bskyblock_plains"));
+    }
 }

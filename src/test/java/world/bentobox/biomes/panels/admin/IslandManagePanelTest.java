@@ -112,6 +112,12 @@ class IslandManagePanelTest extends AbstractAdminPanelTest {
         IslandManagePanel.open(parent);
     }
 
+    /** Opens the panel and switches to the "all islands" tab. */
+    private void openAll() {
+        open();
+        click(TAB_ALL);
+    }
+
     private void addManyIslands() {
         for (int i = 0; i < 20; i++) {
             UUID owner = player(String.format("zed%02d", i));
@@ -141,7 +147,11 @@ class IslandManagePanelTest extends AbstractAdminPanelTest {
         assertFalse(item(CLEAR).isGlow());
         assertEquals(Material.CRAFTING_TABLE, item(MANAGE).getItem().getType());
         assertEquals(Material.LAVA_BUCKET, item(CLEAR).getItem().getType());
-        // Unowned island is skipped; islands sorted by owner name
+        // Online tab: only the island of the online test user
+        assertEquals("My Island", item(FIRST).getName());
+        assertFalse(items().containsKey(SECOND));
+        // All tab: unowned island is skipped; islands sorted by owner name
+        click(TAB_ALL);
         assertEquals("alice's island", item(FIRST).getName());
         assertEquals("bob's island", item(SECOND).getName());
         assertEquals("My Island", item(THIRD).getName());
@@ -155,7 +165,7 @@ class IslandManagePanelTest extends AbstractAdminPanelTest {
         translation(button("island_name.owner"), "Owner: [player]");
         translation(button("island_name.element"), "Member: [player]");
         translation(button("island_name.description"), "[owner]|[members]|[id]");
-        open();
+        openAll();
         String desc = description(SECOND); // bob's island, alice is a member
         assertTrue(desc.contains("Owner: bob"), desc);
         assertTrue(desc.contains("Member: alice"), desc);
@@ -166,11 +176,40 @@ class IslandManagePanelTest extends AbstractAdminPanelTest {
     @Test
     void testManageClickOpensIslandEditPanel() {
         try (MockedStatic<IslandEditPanel> edit = mockStatic(IslandEditPanel.class)) {
-            open();
+            openAll();
             click(THIRD);
             edit.verify(() -> IslandEditPanel.open(any(IslandManagePanel.class), eq(myIsland)));
         }
         conversation.verifyNoInteractions();
+    }
+
+    @Test
+    void testOnlineTabFiltersOnOpenAndOnTabSwitch() {
+        translation(button("island_name.name"), "[name]");
+        translation(button("island_name.island-owner"), "[player]'s island");
+        open();
+        // Only tastybento is online, so only "My Island" is listed
+        assertEquals("My Island", item(FIRST).getName());
+        assertFalse(items().containsKey(SECOND));
+        click(TAB_ALL);
+        assertEquals("alice's island", item(FIRST).getName());
+        assertEquals("My Island", item(THIRD).getName());
+        click(TAB_ONLINE);
+        assertEquals("My Island", item(FIRST).getName());
+        assertFalse(items().containsKey(SECOND));
+    }
+
+    @Test
+    void testOnlineTabIncludesIslandsWithOnlineMember() {
+        // alice is an online member of bob's island and owns her own
+        Player alicePlayer = User.getInstance(alice).getPlayer();
+        mockedBukkit.when(Bukkit::getOnlinePlayers).thenAnswer(inv -> List.of(alicePlayer));
+        translation(button("island_name.name"), "[name]");
+        translation(button("island_name.island-owner"), "[player]'s island");
+        open();
+        assertEquals("alice's island", item(FIRST).getName());
+        assertEquals("bob's island", item(SECOND).getName());
+        assertFalse(items().containsKey(THIRD));
     }
 
     @Test
@@ -196,7 +235,7 @@ class IslandManagePanelTest extends AbstractAdminPanelTest {
 
     @SuppressWarnings("unchecked")
     private Consumer<Boolean> clearIsland(int slot, ArgumentCaptor<String> question) {
-        open();
+        openAll();
         click(CLEAR);
         click(slot);
         ArgumentCaptor<Consumer<Boolean>> captor = ArgumentCaptor.forClass(Consumer.class);
@@ -233,8 +272,10 @@ class IslandManagePanelTest extends AbstractAdminPanelTest {
         addManyIslands();
         translation(button("island_name.name"), "[name]");
         open();
-        assertEquals(Material.ANVIL, item(SEARCH).getItem().getType());
+        // Online tab has a single island, so no search button there
+        assertEquals(Material.MAGENTA_STAINED_GLASS_PANE, item(SEARCH).getItem().getType());
         click(TAB_ALL);
+        assertEquals(Material.ANVIL, item(SEARCH).getItem().getType());
         search().accept("filler 7");
         assertEquals("Filler 7", item(FIRST).getName());
         assertFalse(items().containsKey(SECOND));
@@ -258,10 +299,13 @@ class IslandManagePanelTest extends AbstractAdminPanelTest {
     void testSearchOnOnlineTabKeepsOnlyIslandsWithOnlineMembers() {
         addManyIslands();
         translation(button("island_name.name"), "[name]");
-        open();
+        translation(button("island_name.island-owner"), "[player]'s island");
+        openAll();
         // "b" matches bob's island (member bob) and My Island (member tastybento).
-        // Online tab is active and only tastybento is online.
         search().accept("b");
+        assertEquals("bob's island", item(FIRST).getName());
+        // Switching to the online tab keeps the search; only tastybento is online.
+        click(TAB_ONLINE);
         assertEquals("My Island", item(FIRST).getName());
         assertFalse(items().containsKey(SECOND));
     }
@@ -308,7 +352,7 @@ class IslandManagePanelTest extends AbstractAdminPanelTest {
     void testPaging() {
         addManyIslands();
         translation(button("island_name.name"), "[name]");
-        open();
+        openAll();
         click(26);
         // 23 islands: page 2 starts with the 22nd (sorted by owner name)
         assertEquals("Filler 18", item(FIRST).getName());

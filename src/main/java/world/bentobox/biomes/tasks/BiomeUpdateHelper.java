@@ -12,7 +12,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
@@ -25,6 +24,7 @@ import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BlockVector;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import net.milkbowl.vault.economy.EconomyResponse;
 import world.bentobox.bank.BankManager;
@@ -127,8 +127,6 @@ public class BiomeUpdateHelper
             return false;
         }
 
-        this.calculateArea();
-
         if (this.notForced)
         {
             if (!this.biome.getEnvironment().equals(this.callerUser.getWorld().getEnvironment()))
@@ -205,13 +203,15 @@ public class BiomeUpdateHelper
             }
             else if (this.updateMode.equals(UpdateMode.ISLAND))
             {
-                // User has no island.
-                this.callerUser.sendMessage(BiomesAddon.BIOMES_WORLD_PROTECTION.getHintReference());
+                // Island option is not possible for worlds without world protection.
+                Utils.sendMessage(this.callerUser,
+                    this.callerUser.getTranslation(BiomesAddon.BIOMES_WORLD_PROTECTION.getHintReference()));
                 return false;
             }
 
             // Init starting location.
             this.standingLocation = this.targetUser.getLocation();
+            this.calculateArea();
 
             // Process biome mode cost
             return switch (this.biome.getCostMode())
@@ -261,6 +261,7 @@ public class BiomeUpdateHelper
             else if (this.updateMode.equals(UpdateMode.ISLAND))
             {
                 this.standingLocation = this.targetUser.getLocation();
+                this.calculateArea();
 
                 // Return false if targeted user has no island.
                 return this.addon.getIslands().getIsland(this.world, this.targetUser) != null;
@@ -307,7 +308,49 @@ public class BiomeUpdateHelper
             }
         }
 
+        // Area can be calculated only when the location from which update starts is known.
+        this.calculateArea();
         return true;
+    }
+
+
+    /**
+     * Finds the island and the area to update when {@link #canChangeBiome()} was not called first, as when an
+     * island changes owner or a request asks to skip the requirement checks.
+     *
+     * @return the island, or {@code null} if the island or the area cannot be found.
+     */
+    private @Nullable Island prepareWithoutChecks()
+    {
+        this.island = this.addon.getIslands().getIsland(this.world, this.targetUser);
+
+        if (this.island == null)
+        {
+            this.addon.logWarning("Biome change for " + this.targetUser.getName() +
+                " is not possible as they have no island!");
+            return null;
+        }
+
+        if (this.targetUser.isOnline())
+        {
+            this.standingLocation = this.targetUser.getLocation();
+        }
+        else if (this.callerUser.isPlayer())
+        {
+            this.standingLocation = this.callerUser.getLocation();
+        }
+
+        // Only island mode in a protected world can work out the area without a location.
+        if (this.standingLocation == null &&
+            !(this.worldProtectionFlag && this.updateMode.equals(UpdateMode.ISLAND)))
+        {
+            this.addon.logWarning("Target Player is not online. Cannot find biome change location!");
+            this.island = null;
+            return null;
+        }
+
+        this.calculateArea();
+        return this.island;
     }
 
 
@@ -387,9 +430,9 @@ public class BiomeUpdateHelper
 
                 // Limit by the chunk.
                 minX = Math.max(minX, (chunk.getX() - (this.range - 1)) << 4);
-                maxX = Math.min(maxX, (chunk.getX() + this.range) << 4) - 1;
+                maxX = Math.min(maxX, ((chunk.getX() + this.range) << 4) - 1);
                 minZ = Math.max(minZ, (chunk.getZ() - (this.range - 1)) << 4);
-                maxZ = Math.min(maxZ, (chunk.getZ() + this.range) << 4) - 1;
+                maxZ = Math.min(maxZ, ((chunk.getZ() + this.range) << 4) - 1);
 
                 // Select whole island height.
                 minY = this.world.getMinHeight();
@@ -431,16 +474,17 @@ public class BiomeUpdateHelper
      */
     public void updateIslandBiome()
     {
-        // Calculate minimal and maximal coordinate based on update mode.
+        Island targetIsland = this.island != null ? this.island : this.prepareWithoutChecks();
+
+        if (targetIsland == null)
+        {
+            return;
+        }
 
         BiomeUpdateTask task = new BiomeUpdateTask(this.addon,
             this.callerUser,
             this.biome);
-
-        if (this.island != null)
-        {
-            task.setIslandId(this.island.getUniqueId());
-        }
+        task.setIslandId(targetIsland.getUniqueId());
 
         // Select world depending on environment.
 
@@ -460,20 +504,32 @@ public class BiomeUpdateHelper
         task.setMinCoordinate(this.minCoordinate);
         task.setMaxCoordinate(this.maxCoordinate);
 
-        Bukkit.getPluginManager().callEvent(new BiomePreChangeEvent(this.biome,
+        BiomePreChangeEvent preChangeEvent = new BiomePreChangeEvent(this.biome,
             this.targetUser,
-            this.island,
+            targetIsland,
             this.minCoordinate,
-            this.maxCoordinate));
+            this.maxCoordinate);
+        Bukkit.getPluginManager().callEvent(preChangeEvent);
+
+        if (preChangeEvent.isCancelled())
+        {
+            // Other plugin stopped the change. Nothing is taken and nothing is queued.
+            return;
+        }
 
         // Take required cost.
 
         CompletableFuture<Boolean> changeBiomeStage = new CompletableFuture<>();
-        changeBiomeStage.thenAccept((runTask) -> {
-            if (runTask)
+        changeBiomeStage.thenAccept(runTask -> {
+            if (Boolean.TRUE.equals(runTask))
             {
                 this.runBiomeChangeTask(task);
             }
+        }).exceptionally(error ->
+        {
+            // Without this, an error while starting the update would be lost.
+            this.addon.logError("Could not start the biome change: " + error);
+            return null;
         });
 
         if (this.notForced)
@@ -501,7 +557,8 @@ public class BiomeUpdateHelper
     {
         task.updateChunkQueue();
 
-        if (this.islandData != null)
+        // The biome set when an island changes owner is not a stored biome and has no ID, so it is not counted.
+        if (this.islandData != null && this.biome.getUniqueId() != null)
         {
             // Increase counter.
             this.islandData.increaseBiomeChangeCounter(this.biome);
@@ -522,7 +579,7 @@ public class BiomeUpdateHelper
                         " min=" + this.minCoordinate +
                         " max=" + this.maxCoordinate +
                         " while standing on" +
-                        " location=" + this.standingLocation.toVector());
+                        " location=" + this.getStandingVector());
                 }
                 case TIMEOUT -> {
                     Utils.sendMessage(this.callerUser,
@@ -533,7 +590,7 @@ public class BiomeUpdateHelper
                         " min=" + this.minCoordinate +
                         " max=" + this.maxCoordinate +
                         " while standing on" +
-                        " location=" + this.standingLocation.toVector());
+                        " location=" + this.getStandingVector());
                 }
                 default -> {
                     Utils.sendMessage(this.callerUser, this.callerUser.getTranslation(Constants.ERRORS + "failed"));
@@ -543,7 +600,7 @@ public class BiomeUpdateHelper
                         " min=" + this.minCoordinate +
                         " max=" + this.maxCoordinate +
                         " while standing on" +
-                        " location=" + this.standingLocation.toVector());
+                        " location=" + this.getStandingVector());
                 }
             }
 
@@ -558,33 +615,71 @@ public class BiomeUpdateHelper
 
 
     /**
-     * Method that withdraws the money for changing biome.
+     * Method that takes the cost of changing biome. Items are checked before anything is taken. Then money is
+     * taken, and only after the money withdrawal is finished, items are taken on the main thread. If items cannot be
+     * taken at that point, the money is given back, so a failed change costs nothing.
      *
      * @param changeBiomeStage the change biome stage
      * @param money the money
+     * @param requiredItemList the required item list
      */
-    private void withdrawMoney(CompletableFuture<Boolean> changeBiomeStage, double money)
+    private void withdrawCosts(CompletableFuture<Boolean> changeBiomeStage,
+        double money,
+        List<Pair<ItemStack, Integer>> requiredItemList)
     {
-        if (!this.addon.isEconomyProvided())
+        if (!this.hasItems(requiredItemList))
         {
-            Utils.sendMessage(this.callerUser,
-                this.callerUser.getTranslation(Constants.ERRORS + "could-not-remove-money"));
-            this.addon.logError("Economy Addon not provided.");
             changeBiomeStage.complete(false);
             return;
         }
 
+        if (!this.addon.isEconomyProvided())
+        {
+            changeBiomeStage.complete(this.withdrawItems(requiredItemList));
+            return;
+        }
+
+        // Bank completes its future on the database thread. Everything after it must run on the main thread.
+        this.withdrawMoney(money).thenAccept(success -> this.runOnMainThread(() ->
+        {
+            if (!Boolean.TRUE.equals(success))
+            {
+                Utils.sendMessage(this.callerUser,
+                    this.callerUser.getTranslation(Constants.ERRORS + "could-not-remove-money"));
+                changeBiomeStage.complete(false);
+            }
+            else if (!this.withdrawItems(requiredItemList))
+            {
+                // Items are gone while money was taken. Give money back.
+                this.depositMoney(money);
+                changeBiomeStage.complete(false);
+            }
+            else
+            {
+                changeBiomeStage.complete(true);
+            }
+        }));
+    }
+
+
+    /**
+     * Method that withdraws the money for changing biome.
+     *
+     * @param money the money
+     * @return future that is completed with {@code true} if money was taken, {@code false} otherwise.
+     */
+    private CompletableFuture<Boolean> withdrawMoney(double money)
+    {
         if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())
         {
             BankManager bankManager = this.addon.getBankAddon().getBankManager();
-            bankManager.withdraw(this.callerUser, this.island, new Money(money), TxType.WITHDRAW).
-                thenAccept(response -> {
-                    if (response != BankResponse.SUCCESS)
-                    {
-                        Utils.sendMessage(this.callerUser,
-                            this.callerUser.getTranslation(Constants.ERRORS + "could-not-remove-money"));
-                        changeBiomeStage.complete(false);
-                    }
+            return bankManager.withdraw(this.callerUser, this.island, new Money(money), TxType.WITHDRAW).
+                thenApply(response -> response == BankResponse.SUCCESS).
+                exceptionally(error ->
+                {
+                    // Treat a failed bank call like a refused withdrawal, so the player is told.
+                    this.addon.logError("Bank withdrawal failed: " + error.getMessage());
+                    return false;
                 });
         }
         else
@@ -594,31 +689,81 @@ public class BiomeUpdateHelper
             if (!withdraw.transactionSuccess())
             {
                 // Something went wrong on withdraw.
-
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "could-not-remove-money"));
                 this.addon.logError(withdraw.errorMessage);
-                changeBiomeStage.complete(false);
             }
+
+            return CompletableFuture.completedFuture(withdraw.transactionSuccess());
         }
     }
 
 
     /**
-     * Method that withdraws items for changing biome.
+     * Method that gives back the money taken for changing biome.
      *
-     * @param changeBiomeStage the change biome stage
-     * @param requiredItemList the required item list
-     * @param ignoreMetaData items that can ignore metadata.
+     * @param money the money
      */
-    private void withdrawItems(CompletableFuture<Boolean> changeBiomeStage,
-        List<Pair<ItemStack, Integer>> requiredItemList,
-        Set<Material> ignoreMetaData)
+    private void depositMoney(double money)
     {
-        if (this.callerUser.getPlayer().getGameMode() == GameMode.CREATIVE)
+        if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())
+        {
+            this.addon.getBankAddon().getBankManager().
+                deposit(this.callerUser, this.island, new Money(money), TxType.DEPOSIT);
+        }
+        else
+        {
+            this.addon.getVaultHook().deposit(this.callerUser, money);
+        }
+    }
+
+
+    /**
+     * Method that checks if caller has all required items. Sends a message if items are missing.
+     *
+     * @param requiredItemList the required item list
+     * @return {@code true} if all items are in the inventory, {@code false} otherwise.
+     */
+    private boolean hasItems(List<Pair<ItemStack, Integer>> requiredItemList)
+    {
+        if (requiredItemList.isEmpty() || this.callerUser.getPlayer().getGameMode() == GameMode.CREATIVE)
         {
             // No point to check items from creative inventory.
-            return;
+            return true;
+        }
+
+        for (Pair<ItemStack, Integer> required : requiredItemList)
+        {
+            if (!Utils.hasRequiredItem(this.callerUser, required, BiomesAddonManager.NO_META_DATA_SET))
+            {
+                Utils.sendMessage(this.callerUser,
+                    this.callerUser.getTranslation(Constants.ERRORS + "could-not-remove-items"));
+
+                this.addon.logError("Could not remove " + required.getValue() + " of " + required.getKey().getType() +
+                    " from player's inventory!");
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Method that withdraws items for changing biome. Items are taken only if all of them are in the inventory.
+     * Checking uses the same matching as removing, so removing cannot fall short.
+     *
+     * @param requiredItemList the required item list
+     * @return {@code true} if items were taken, {@code false} otherwise.
+     */
+    private boolean withdrawItems(List<Pair<ItemStack, Integer>> requiredItemList)
+    {
+        if (requiredItemList.isEmpty() || this.callerUser.getPlayer().getGameMode() == GameMode.CREATIVE)
+        {
+            return true;
+        }
+
+        if (!this.hasItems(requiredItemList))
+        {
+            return false;
         }
 
         for (Pair<ItemStack, Integer> required : requiredItemList)
@@ -626,7 +771,7 @@ public class BiomeUpdateHelper
             int amountToBeRemoved = required.getValue();
             List<ItemStack> itemsInInventory;
 
-            if (ignoreMetaData.contains(required.getKey().getType()))
+            if (BiomesAddonManager.NO_META_DATA_SET.contains(required.getKey().getType()))
             {
                 // Use collecting method that ignores item meta.
                 itemsInInventory = Arrays.stream(this.callerUser.getInventory().getContents()).
@@ -647,40 +792,38 @@ public class BiomeUpdateHelper
             {
                 if (amountToBeRemoved > 0)
                 {
-                    ItemStack dummy = itemStack.clone();
-                    dummy.setAmount(1);
-
                     // Remove either the full amount or the remaining amount
-                    if (itemStack.getAmount() >= amountToBeRemoved)
-                    {
-                        itemStack.setAmount(itemStack.getAmount() - amountToBeRemoved);
-                        amountToBeRemoved = 0;
-                    }
-                    else
-                    {
-                        amountToBeRemoved -= itemStack.getAmount();
-                        itemStack.setAmount(0);
-                    }
+                    int removed = Math.min(itemStack.getAmount(), amountToBeRemoved);
+                    itemStack.setAmount(itemStack.getAmount() - removed);
+                    amountToBeRemoved -= removed;
                 }
             }
+        }
 
-            if (amountToBeRemoved > 0)
-            {
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "could-not-remove-items"));
+        return true;
+    }
 
-                this.addon.logError("Could not remove " + amountToBeRemoved + " of " + required.getKey().getType() +
-                    " from player's inventory!");
 
-                changeBiomeStage.complete(false);
-                return;
-            }
+    /**
+     * Runs given runnable on the main server thread.
+     *
+     * @param runnable the runnable
+     */
+    private void runOnMainThread(Runnable runnable)
+    {
+        if (Bukkit.isPrimaryThread())
+        {
+            runnable.run();
+        }
+        else
+        {
+            Bukkit.getScheduler().runTask(this.addon.getPlugin(), runnable);
         }
     }
 
 
     /**
-     * Withdraw per block boolean.
+     * Withdraw per block cost.
      *
      * @param changeBiomeStage the change biome stage
      */
@@ -688,41 +831,17 @@ public class BiomeUpdateHelper
     {
         int blockCount = this.getBlockCount();
 
-        if (this.addon.isEconomyProvided())
-        {
-            this.withdrawMoney(changeBiomeStage, this.biome.getCost() * blockCount);
-        }
-
-        if (changeBiomeStage.isDone())
-        {
-            // Return if already processed.
-            return;
-        }
-
-        if (!this.biome.getItemCost().isEmpty())
-        {
-            List<Pair<ItemStack, Integer>> itemCost =
-                Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet());
-
-            List<Pair<ItemStack, Integer>> scaledCost = itemCost.stream().
+        List<Pair<ItemStack, Integer>> scaledCost =
+            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()).stream().
                 map(pair -> new Pair<>(pair.getKey(), pair.getValue() * blockCount)).
                 toList();
 
-            this.withdrawItems(changeBiomeStage, scaledCost, BiomesAddonManager.NO_META_DATA_SET);
-        }
-
-        if (changeBiomeStage.isDone())
-        {
-            // Return if already processed.
-            return;
-        }
-
-        changeBiomeStage.complete(true);
+        this.withdrawCosts(changeBiomeStage, this.biome.getCost() * blockCount, scaledCost);
     }
 
 
     /**
-     * Withdraw per usage boolean.
+     * Withdraw per usage cost.
      *
      * @param changeBiomeStage the change biome stage
      */
@@ -730,72 +849,25 @@ public class BiomeUpdateHelper
     {
         double increment = this.getUsageIncrement();
 
-        if (this.addon.isEconomyProvided())
-        {
-            this.withdrawMoney(changeBiomeStage,
-                this.biome.getCost() + increment);
-        }
-
-        if (changeBiomeStage.isDone())
-        {
-            // Return if already processed.
-            return;
-        }
-
-        if (!this.biome.getItemCost().isEmpty())
-        {
-            List<Pair<ItemStack, Integer>> itemCost =
-                Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet());
-
-            List<Pair<ItemStack, Integer>> scaledCost = itemCost.stream().
+        List<Pair<ItemStack, Integer>> scaledCost =
+            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()).stream().
                 map(pair -> new Pair<>(pair.getKey(), pair.getValue() + (int) increment)).
                 toList();
 
-            this.withdrawItems(changeBiomeStage, scaledCost, BiomesAddonManager.NO_META_DATA_SET);
-        }
-
-        if (changeBiomeStage.isDone())
-        {
-            // Return if already processed.
-            return;
-        }
-
-        changeBiomeStage.complete(true);
+        this.withdrawCosts(changeBiomeStage, this.biome.getCost() + increment, scaledCost);
     }
 
 
     /**
-     * Withdraw static boolean.
+     * Withdraw static cost.
      *
      * @param changeBiomeStage the change biome stage
      */
     private void withdrawStatic(CompletableFuture<Boolean> changeBiomeStage)
     {
-        if (this.addon.isEconomyProvided())
-        {
-            this.withdrawMoney(changeBiomeStage, this.biome.getCost());
-        }
-
-        if (changeBiomeStage.isDone())
-        {
-            // Return if already processed.
-            return;
-        }
-
-        if (!this.biome.getItemCost().isEmpty())
-        {
-            this.withdrawItems(changeBiomeStage,
-                Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()),
-                    BiomesAddonManager.NO_META_DATA_SET);
-        }
-
-        if (changeBiomeStage.isDone())
-        {
-            // Return if already processed.
-            return;
-        }
-
-        changeBiomeStage.complete(true);
+        this.withdrawCosts(changeBiomeStage,
+            this.biome.getCost(),
+            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()));
     }
 
 
@@ -1054,9 +1126,21 @@ public class BiomeUpdateHelper
      */
     private int getBlockCount()
     {
-        return (this.maxCoordinate.getBlockX() - this.minCoordinate.getBlockX()) *
-            (this.maxCoordinate.getBlockZ() - this.minCoordinate.getBlockZ()) *
-            (this.maxCoordinate.getBlockY() - this.minCoordinate.getBlockY());
+        // Coordinates are inclusive on both ends.
+        return (this.maxCoordinate.getBlockX() - this.minCoordinate.getBlockX() + 1) *
+            (this.maxCoordinate.getBlockZ() - this.minCoordinate.getBlockZ() + 1) *
+            (this.maxCoordinate.getBlockY() - this.minCoordinate.getBlockY() + 1);
+    }
+
+
+    /**
+     * Gets standing location as a vector for logging.
+     *
+     * @return the standing location vector or {@code null} if location is not known.
+     */
+    private Object getStandingVector()
+    {
+        return this.standingLocation == null ? null : this.standingLocation.toVector();
     }
 
 

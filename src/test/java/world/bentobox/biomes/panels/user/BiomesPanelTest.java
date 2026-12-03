@@ -241,6 +241,25 @@ class BiomesPanelTest extends PanelTestSupport {
         assertFalse(hasItem("Biome 21"));
     }
 
+    /**
+     * The page and purchase buttons show their click tooltips. The templates used the key "action:", which
+     * BentoBox does not read (it reads "actions:"), so the tooltips were missing.
+     */
+    @Test
+    void testPageAndPurchaseButtonsShowTooltips() {
+        for (int i = 0; i < 23; i++) {
+            addBiome("bskyblock_b" + i, "Biome " + i, i != 0);
+        }
+        open();
+
+        assertTrue(joined(item(NEXT)).contains("biomes.gui.tips.click-to-next"), joined(item(NEXT)));
+        assertTrue(joined(item(PURCHASE)).contains("biomes.gui.tips.click-to-view"), joined(item(PURCHASE)));
+
+        click(NEXT, ClickType.LEFT);
+
+        assertTrue(joined(item(PREVIOUS)).contains("biomes.gui.tips.click-to-previous"), joined(item(PREVIOUS)));
+    }
+
     @Test
     void testPurchaseButtonOpensBuyPanel() {
         addBiome("bskyblock_plains", "Plains", true);
