@@ -123,9 +123,9 @@ class CommonPanelTest extends PanelTestSupport {
     @Test
     void testExecuteCommandForConsoleDoesNothing() {
         User console = User.getInstance(mock(org.bukkit.command.ConsoleCommandSender.class));
-        TestCommonPanel panel = new TestCommonPanel(addon, console, world, TOP_LABEL, "bskyblock.");
+        TestCommonPanel consolePanel = new TestCommonPanel(addon, console, world, TOP_LABEL, "bskyblock.");
 
-        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> panel.executeCommand("bsb biomes"));
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> consolePanel.executeCommand("bsb biomes"));
     }
 
     @Test

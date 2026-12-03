@@ -1216,6 +1216,34 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
             assertTrue(task.getNumberOfChunks() > 0);
         }
 
+        /**
+         * The ownership change listener and requests that skip the checks call updateIslandBiome without
+         * canChangeBiome. The island and area must still be found, instead of the update failing on a null island.
+         */
+        @Test
+        @DisplayName("Update without the checks first still finds the island and area")
+        void testUpdateWithoutChecks() {
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, false);
+
+            helper.updateIslandBiome();
+
+            BiomeUpdateTask task = queuedTask();
+            assertEquals("island-id", task.getIslandId());
+            assertTrue(task.getNumberOfChunks() > 0);
+            assertSame(island, preChangeEvent().getIsland());
+        }
+
+        @Test
+        @DisplayName("Update without the checks first does nothing when the target has no island")
+        void testUpdateWithoutChecksNoIsland() {
+            when(im.getIsland(any(World.class), any(User.class))).thenReturn(null);
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, false);
+
+            helper.updateIslandBiome();
+
+            verify(updateQueue, never()).addUpdateTask(any());
+        }
+
         @Test
         @DisplayName("Nether biome is applied in the nether world")
         void testNetherWorld() {

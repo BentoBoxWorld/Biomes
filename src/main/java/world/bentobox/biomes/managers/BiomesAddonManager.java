@@ -7,7 +7,6 @@ package world.bentobox.biomes.managers;
 
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -60,6 +59,11 @@ import world.bentobox.biomes.utils.Utils;
 public class BiomesAddonManager
 {
     public static final Set<Material> NO_META_DATA_SET = Set.of(Material.TROPICAL_FISH_BUCKET);
+
+    /**
+     * Message sent when the purchase money cannot be taken.
+     */
+    private static final String COULD_NOT_REMOVE_MONEY = Constants.ERRORS + "could-not-remove-money";
 
     /**
      * This is default constructor for Addon Manager.
@@ -1026,43 +1030,13 @@ public class BiomesAddonManager
         // Items are taken and biome is purchased only after money is withdrawn.
         moneyWithdrawn.thenAccept(success ->
         {
-            if (!success)
+            if (!Boolean.TRUE.equals(success))
             {
                 return;
             }
 
-            Runnable completePurchase = () ->
-            {
-                // A Bank withdrawal may take a while. If the items are gone by now, give the money back and
-                // take nothing, instead of taking some of the items and keeping the money.
-                if (!requiredItems.isEmpty() && !this.hasItems(user, requiredItems, NO_META_DATA_SET))
-                {
-                    if (takeMoney)
-                    {
-                        this.refundMoney(user, island, biomesObject.getUnlockCost());
-                    }
-
-                    return;
-                }
-
-                if (!requiredItems.isEmpty() && !this.withdrawItems(user, requiredItems, NO_META_DATA_SET))
-                {
-                    return;
-                }
-
-                // Call event about successful purchase
-                Bukkit.getPluginManager().callEvent(new BiomePurchasedEvent(biomesObject,
-                    user,
-                    island));
-
-                Utils.sendMessage(user,
-                    user.getTranslation(Constants.MESSAGES + "biome-purchased",
-                        Constants.PARAMETER_BIOME, biomesObject.getFriendlyName()));
-                islandData.purchaseBiome(biomesObject.getUniqueId());
-
-                // Save object.
-                this.saveIslandData(islandData);
-            };
+            Runnable completePurchase =
+                () -> this.completePurchase(user, island, islandData, biomesObject, requiredItems, takeMoney);
 
             // Bank completes withdrawals on a database thread. Inventory and events must use main thread.
             if (Bukkit.isPrimaryThread())
@@ -1074,6 +1048,59 @@ public class BiomesAddonManager
                 Bukkit.getScheduler().runTask(this.addon.getPlugin(), completePurchase);
             }
         });
+    }
+
+
+    /**
+     * Finishes a purchase once the money is taken: takes the items, marks the biome as purchased and saves.
+     * Runs on the main thread.
+     *
+     * @param user User who buys the biome.
+     * @param island Island which is owned by player.
+     * @param islandData island data object.
+     * @param biomesObject biomes object that is purchased.
+     * @param requiredItems items to take.
+     * @param moneyTaken whether money was taken, so it is given back if the items are gone.
+     */
+    private void completePurchase(User user,
+        Island island,
+        BiomesIslandDataObject islandData,
+        BiomesObject biomesObject,
+        List<Pair<ItemStack, Integer>> requiredItems,
+        boolean moneyTaken)
+    {
+        if (!requiredItems.isEmpty())
+        {
+            // A Bank withdrawal may take a while. If the items are gone by now, give the money back and
+            // take nothing, instead of taking some of the items and keeping the money.
+            if (!this.hasItems(user, requiredItems, NO_META_DATA_SET))
+            {
+                if (moneyTaken)
+                {
+                    this.refundMoney(user, island, biomesObject.getUnlockCost());
+                }
+
+                return;
+            }
+
+            if (!this.withdrawItems(user, requiredItems, NO_META_DATA_SET))
+            {
+                return;
+            }
+        }
+
+        // Call event about successful purchase
+        Bukkit.getPluginManager().callEvent(new BiomePurchasedEvent(biomesObject,
+            user,
+            island));
+
+        Utils.sendMessage(user,
+            user.getTranslation(Constants.MESSAGES + "biome-purchased",
+                Constants.PARAMETER_BIOME, biomesObject.getFriendlyName()));
+        islandData.purchaseBiome(biomesObject.getUniqueId());
+
+        // Save object.
+        this.saveIslandData(islandData);
     }
 
 
@@ -1107,14 +1134,6 @@ public class BiomesAddonManager
 
 
     /**
-     * Withdraw money for unlocking biome.
-     *
-     * @param user the user
-     * @param island the island
-     * @param money the money
-     * @return future that completes with {@code true} if money is withdrawn, {@code false} otherwise.
-     */
-    /**
      * Gives back money taken by {@link #withdrawMoney(User, Island, double)}, to the same account.
      *
      * @param user User who paid.
@@ -1134,6 +1153,14 @@ public class BiomesAddonManager
     }
 
 
+    /**
+     * Withdraw money for unlocking biome.
+     *
+     * @param user the user
+     * @param island the island
+     * @param money the money
+     * @return future that completes with {@code true} if money is withdrawn, {@code false} otherwise.
+     */
     private CompletableFuture<Boolean> withdrawMoney(User user, Island island, double money)
     {
         if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())
@@ -1144,7 +1171,7 @@ public class BiomesAddonManager
                     if (response != BankResponse.SUCCESS)
                     {
                         Utils.sendMessage(user,
-                            user.getTranslation(Constants.ERRORS + "could-not-remove-money"));
+                            user.getTranslation(COULD_NOT_REMOVE_MONEY));
                         return false;
                     }
 
@@ -1155,7 +1182,7 @@ public class BiomesAddonManager
                     // Treat a failed bank call like a refused withdrawal, so the player is told.
                     this.addon.logError("Bank withdrawal failed: " + error.getMessage());
                     Utils.sendMessage(user,
-                        user.getTranslation(Constants.ERRORS + "could-not-remove-money"));
+                        user.getTranslation(COULD_NOT_REMOVE_MONEY));
                     return false;
                 });
         }
@@ -1168,7 +1195,7 @@ public class BiomesAddonManager
                 // Something went wrong on withdraw.
 
                 Utils.sendMessage(user,
-                    user.getTranslation(Constants.ERRORS + "could-not-remove-money"));
+                    user.getTranslation(COULD_NOT_REMOVE_MONEY));
                 this.addon.logError(withdraw.errorMessage);
                 return CompletableFuture.completedFuture(false);
             }
@@ -1186,6 +1213,43 @@ public class BiomesAddonManager
      * @param ignoreMetaData the ignore meta data
      * @return {@code true} if all items are removed, {@code false} otherwise.
      */
+    /**
+     * Removes up to the required amount of the required item from the user's inventory.
+     *
+     * @param user the user
+     * @param required the item and the amount to remove
+     * @param ignoreMetaData materials whose item meta is ignored when matching
+     * @return the amount that could not be removed
+     */
+    private int removeMatching(User user, Pair<ItemStack, Integer> required, Set<Material> ignoreMetaData)
+    {
+        ItemStack wanted = required.getKey();
+        boolean ignoreMeta = ignoreMetaData.contains(wanted.getType());
+        int amountToBeRemoved = required.getValue();
+
+        for (ItemStack itemStack : user.getInventory().getContents())
+        {
+            if (amountToBeRemoved <= 0)
+            {
+                break;
+            }
+
+            if (itemStack == null ||
+                !(ignoreMeta ? itemStack.getType().equals(wanted.getType()) : itemStack.isSimilar(wanted)))
+            {
+                continue;
+            }
+
+            // Remove either the full stack or the remaining amount.
+            int removed = Math.min(itemStack.getAmount(), amountToBeRemoved);
+            itemStack.setAmount(itemStack.getAmount() - removed);
+            amountToBeRemoved -= removed;
+        }
+
+        return amountToBeRemoved;
+    }
+
+
     private boolean withdrawItems(User user,
         List<Pair<ItemStack, Integer>> requiredItemList,
         Set<Material> ignoreMetaData)
@@ -1198,43 +1262,7 @@ public class BiomesAddonManager
 
         for (Pair<ItemStack, Integer> required : requiredItemList)
         {
-            int amountToBeRemoved = required.getValue();
-            List<ItemStack> itemsInInventory;
-
-            if (ignoreMetaData.contains(required.getKey().getType()))
-            {
-                // Use collecting method that ignores item meta.
-                itemsInInventory = Arrays.stream(user.getInventory().getContents()).
-                    filter(Objects::nonNull).
-                    filter(i -> i.getType().equals(required.getKey().getType())).
-                    collect(Collectors.toList());
-            }
-            else
-            {
-                // Use collecting method that compares item meta.
-                itemsInInventory = Arrays.stream(user.getInventory().getContents()).
-                    filter(Objects::nonNull).
-                    filter(i -> i.isSimilar(required.getKey())).
-                    collect(Collectors.toList());
-            }
-
-            for (ItemStack itemStack : itemsInInventory)
-            {
-                if (amountToBeRemoved > 0)
-                {
-                    // Remove either the full amount or the remaining amount
-                    if (itemStack.getAmount() >= amountToBeRemoved)
-                    {
-                        itemStack.setAmount(itemStack.getAmount() - amountToBeRemoved);
-                        amountToBeRemoved = 0;
-                    }
-                    else
-                    {
-                        amountToBeRemoved -= itemStack.getAmount();
-                        itemStack.setAmount(0);
-                    }
-                }
-            }
+            int amountToBeRemoved = this.removeMatching(user, required, ignoreMetaData);
 
             if (amountToBeRemoved > 0)
             {

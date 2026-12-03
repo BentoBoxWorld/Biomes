@@ -314,6 +314,46 @@ public class BiomeUpdateHelper
 
 
     /**
+     * Finds the island and the area to update when {@link #canChangeBiome()} was not called first, as when an
+     * island changes owner or a request asks to skip the requirement checks.
+     *
+     * @return {@code true} if the island and the area are known.
+     */
+    private boolean prepareWithoutChecks()
+    {
+        this.island = this.addon.getIslands().getIsland(this.world, this.targetUser);
+
+        if (this.island == null)
+        {
+            this.addon.logWarning("Biome change for " + this.targetUser.getName() +
+                " is not possible as they have no island!");
+            return false;
+        }
+
+        if (this.targetUser.isOnline())
+        {
+            this.standingLocation = this.targetUser.getLocation();
+        }
+        else if (this.callerUser.isPlayer())
+        {
+            this.standingLocation = this.callerUser.getLocation();
+        }
+
+        // Only island mode in a protected world can work out the area without a location.
+        if (this.standingLocation == null &&
+            !(this.worldProtectionFlag && this.updateMode.equals(UpdateMode.ISLAND)))
+        {
+            this.addon.logWarning("Target Player is not online. Cannot find biome change location!");
+            this.island = null;
+            return false;
+        }
+
+        this.calculateArea();
+        return true;
+    }
+
+
+    /**
      * This method calculates and sets minimal/maximal coordinates.
      */
     private void calculateArea()
@@ -433,6 +473,11 @@ public class BiomeUpdateHelper
      */
     public void updateIslandBiome()
     {
+        if (this.island == null && !this.prepareWithoutChecks())
+        {
+            return;
+        }
+
         // Calculate minimal and maximal coordinate based on update mode.
 
         BiomeUpdateTask task = new BiomeUpdateTask(this.addon,
@@ -478,11 +523,16 @@ public class BiomeUpdateHelper
         // Take required cost.
 
         CompletableFuture<Boolean> changeBiomeStage = new CompletableFuture<>();
-        changeBiomeStage.thenAccept((runTask) -> {
-            if (runTask)
+        changeBiomeStage.thenAccept(runTask -> {
+            if (Boolean.TRUE.equals(runTask))
             {
                 this.runBiomeChangeTask(task);
             }
+        }).exceptionally(error ->
+        {
+            // Without this, an error while starting the update would be lost.
+            this.addon.logError("Could not start the biome change: " + error);
+            return null;
         });
 
         if (this.notForced)
@@ -510,7 +560,8 @@ public class BiomeUpdateHelper
     {
         task.updateChunkQueue();
 
-        if (this.islandData != null)
+        // The biome set when an island changes owner is not a stored biome and has no ID, so it is not counted.
+        if (this.islandData != null && this.biome.getUniqueId() != null)
         {
             // Increase counter.
             this.islandData.increaseBiomeChangeCounter(this.biome);
@@ -594,7 +645,7 @@ public class BiomeUpdateHelper
         // Bank completes its future on the database thread. Everything after it must run on the main thread.
         this.withdrawMoney(money).thenAccept(success -> this.runOnMainThread(() ->
         {
-            if (!success)
+            if (!Boolean.TRUE.equals(success))
             {
                 Utils.sendMessage(this.callerUser,
                     this.callerUser.getTranslation(Constants.ERRORS + "could-not-remove-money"));

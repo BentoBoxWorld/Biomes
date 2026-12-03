@@ -141,7 +141,8 @@ public class BiomeEditPanel extends CommonPanel
                         Utils.prettifyObject(this.biome.getBiome(), this.user));
 
                 description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_ID, this.biome.getBiome() == null ? unknown : this.biome.getBiome().name()));
+                    Constants.PARAMETER_ID, this.biome.getBiome() == null ? unknown :
+                        this.biome.getBiome().getKey().getKey().toUpperCase(java.util.Locale.ROOT)));
                 description.add("");
                 description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
 
@@ -306,7 +307,7 @@ public class BiomeEditPanel extends CommonPanel
                     Constants.PARAMETER_NUMBER, String.valueOf(this.biome.getUnlockLevel())));
 
                 icon = new ItemStack(this.addon.isLevelProvided() ? Material.BEACON : Material.BARRIER);
-                count = (int) Math.min(64, Math.max(1, this.biome.getUnlockLevel()));
+                count = Math.clamp(this.biome.getUnlockLevel(), 1, 64);
                 clickHandler = (panel, user, clickType, i) ->
                 {
                     Consumer<Number> numberConsumer = number ->
@@ -339,7 +340,7 @@ public class BiomeEditPanel extends CommonPanel
                     Constants.PARAMETER_NUMBER, String.valueOf(this.biome.getOrder())));
 
                 icon = new ItemStack(Material.HOPPER);
-                count = Math.min(64, Math.max(1, this.biome.getOrder()));
+                count = Math.clamp(this.biome.getOrder(), 1, 64);
                 clickHandler = (panel, user, clickType, i) ->
                 {
                     Consumer<Number> numberConsumer = number ->
