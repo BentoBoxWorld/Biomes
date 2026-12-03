@@ -754,7 +754,8 @@ public abstract class CommonPanel
      */
     protected void executeCommand(@NonNull String command)
     {
-        if (this.user.getPlayer() == null)
+        // User.getPlayer() throws for a non-player, so check isPlayer() first.
+        if (!this.user.isPlayer())
         {
             return;
         }

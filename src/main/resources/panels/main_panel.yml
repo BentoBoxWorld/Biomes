@@ -16,7 +16,7 @@ main_panel:
         description: biomes.gui.buttons.buy.description
         data:
           type: PURCHASE
-        action:
+        actions:
           left:
             tooltip: biomes.gui.tips.click-to-view
     2:
@@ -39,7 +39,7 @@ main_panel:
         data:
           type: PREVIOUS
           indexing: true
-        action:
+        actions:
           left:
             tooltip: biomes.gui.tips.click-to-previous
       2: biomes_button
@@ -56,7 +56,7 @@ main_panel:
         data:
           type: NEXT
           indexing: true
-        action:
+        actions:
           left:
             tooltip: biomes.gui.tips.click-to-next
     4:
