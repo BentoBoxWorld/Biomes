@@ -151,7 +151,7 @@ public class BundleManagePanel extends CommonPagedPanel<BiomesBundleObject>
                         this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
                         this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
                             Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                        Constants.ERRORS + "object-already-exists");
+                        Constants.CONVERSATIONS + "object-already-exists");
 
                     return true;
                 };
@@ -183,6 +183,8 @@ public class BundleManagePanel extends CommonPagedPanel<BiomesBundleObject>
                                     this.manager.wipeBundle(bundle);
                                     this.elementList.remove(bundle);
                                 });
+
+                                this.selectedElements.clear();
                             }
 
                             this.build();

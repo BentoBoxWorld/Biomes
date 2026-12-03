@@ -427,6 +427,11 @@ public class BundleEditPanel extends CommonPagedPanel<BiomesObject>
                         this.selectedBiomes.forEach(biomes ->
                             this.bundle.getBiomeObjects().add(biomes.getUniqueId()));
 
+                        if (!this.selectedBiomes.isEmpty())
+                        {
+                            this.manager.saveBundle(this.bundle);
+                        }
+
                         // clear selected generator list.
                         this.selectedBiomes.clear();
                     }
@@ -460,6 +465,7 @@ public class BundleEditPanel extends CommonPagedPanel<BiomesObject>
                             // Remove all selected generators to the current bundle
                             this.selectedBiomes.forEach(biomes ->
                                 this.bundle.getBiomeObjects().remove(biomes.getUniqueId()));
+                            this.manager.saveBundle(this.bundle);
 
                             // clear selected generator list.
                             this.selectedBiomes.clear();

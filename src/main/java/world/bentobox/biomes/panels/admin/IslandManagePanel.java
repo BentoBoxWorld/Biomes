@@ -67,8 +67,10 @@ public class IslandManagePanel extends CommonPagedPanel<Island>
             distinct().
             collect(Collectors.toList());
 
-        this.filterElements = this.elementList;
         this.currentAction = Action.MANAGE_DATA;
+
+        // Apply the active tab filter.
+        this.updateFilters();
     }
 
 
@@ -309,6 +311,7 @@ public class IslandManagePanel extends CommonPagedPanel<Island>
         PanelItem.ClickHandler clickHandler = (panel, user, clickType, i) ->
         {
             this.activeTab = button;
+            this.updateFilters();
 
             this.build();
             return true;

@@ -355,4 +355,23 @@ class IslandEditPanelTest extends AbstractAdminPanelTest {
         open();
         assertEquals("Owner: other", description(ISLAND_NAME));
     }
+
+    // ---------------------------------------------------------------------
+    // Fixed bugs
+    // ---------------------------------------------------------------------
+
+    @Test
+    void testFreeUnlockedBiomeTooltipMatchesClick() {
+        // Unlocked biome without a price counts as purchased by the manager
+        islandData.unlockBiome(plains);
+        when(manager.isPurchased(islandData, plains)).thenReturn(true);
+        open();
+        assertTrue(description(FIRST).contains(Constants.TIPS + "right-click-to-change"));
+        assertFalse(description(FIRST).contains(Constants.TIPS + "right-click-to-buy"));
+        click(FIRST, ClickType.RIGHT);
+        // The click opens the change counter input rather than purchasing
+        conversation.verify(() -> ConversationUtils.createNumericInput(any(), any(User.class), anyString(),
+                eq(0), eq(Integer.MAX_VALUE)));
+        assertFalse(islandData.isPurchased(plains));
+    }
 }
