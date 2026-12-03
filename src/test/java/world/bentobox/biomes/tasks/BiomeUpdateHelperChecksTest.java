@@ -976,6 +976,23 @@ class BiomeUpdateHelperChecksTest extends CommonTestSetup {
         }
 
         @Test
+        @DisplayName("Bank: a withdrawal that fails with an exception is reported and changes nothing")
+        void testBankExceptionalFailure() {
+            CompletableFuture<BankResponse> pending = pendingBank();
+            player.getInventory().addItem(new ItemStack(Material.DIAMOND, 10));
+            when(biome.getItemCost()).thenReturn(List.of(new ItemStack(Material.DIAMOND, 5)));
+            BiomeUpdateHelper helper = helper(UpdateMode.ISLAND, 1, true);
+            assertTrue(helper.canChangeBiome());
+
+            helper.updateIslandBiome();
+            pending.completeExceptionally(new IllegalStateException("database down"));
+
+            verify(updateQueue, never()).addUpdateTask(any());
+            assertLastMessage(callerUser, ERRORS + "could-not-remove-money");
+            assertEquals(10, countDiamonds());
+        }
+
+        @Test
         @DisplayName("Bank: result from another thread is handled on the main thread")
         void testBankResultOffMainThread() {
             CompletableFuture<BankResponse> pending = pendingBank();

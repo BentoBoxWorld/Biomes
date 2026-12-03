@@ -626,7 +626,13 @@ public class BiomeUpdateHelper
         {
             BankManager bankManager = this.addon.getBankAddon().getBankManager();
             return bankManager.withdraw(this.callerUser, this.island, new Money(money), TxType.WITHDRAW).
-                thenApply(response -> response == BankResponse.SUCCESS);
+                thenApply(response -> response == BankResponse.SUCCESS).
+                exceptionally(error ->
+                {
+                    // Treat a failed bank call like a refused withdrawal, so the player is told.
+                    this.addon.logError("Bank withdrawal failed: " + error.getMessage());
+                    return false;
+                });
         }
         else
         {

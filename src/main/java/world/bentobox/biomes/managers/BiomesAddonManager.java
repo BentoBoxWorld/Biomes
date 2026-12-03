@@ -1149,6 +1149,14 @@ public class BiomesAddonManager
                     }
 
                     return true;
+                }).
+                exceptionally(error ->
+                {
+                    // Treat a failed bank call like a refused withdrawal, so the player is told.
+                    this.addon.logError("Bank withdrawal failed: " + error.getMessage());
+                    Utils.sendMessage(user,
+                        user.getTranslation(Constants.ERRORS + "could-not-remove-money"));
+                    return false;
                 });
         }
         else

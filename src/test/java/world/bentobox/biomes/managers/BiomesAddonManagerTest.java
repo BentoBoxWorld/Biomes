@@ -1283,6 +1283,26 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         assertTrue(firedEvents(BiomePurchasedEvent.class).isEmpty());
     }
 
+    /**
+     * A bank withdrawal that fails with an exception is reported to the player and buys nothing.
+     */
+    @Test
+    void testPurchaseBankExceptionalFailure() {
+        BiomesObject b = purchasable();
+        b.setUnlockItems(List.of(new ItemStack(Material.EMERALD, 5)));
+        CompletableFuture<BankResponse> pending = pendingBank(b);
+        PlayerMock player = playerWith(new ItemStack(Material.EMERALD, 5));
+        User buyer = User.getInstance(player);
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(buyer, island, data, b);
+        pending.completeExceptionally(new IllegalStateException("database down"));
+
+        assertFalse(data.isPurchased(b));
+        assertEquals(5, count(player, Material.EMERALD));
+        assertMessage(buyer, "could-not-remove-money");
+    }
+
     @Test
     void testPurchaseVaultOnMainThreadDoesNotUseScheduler() {
         BiomesObject b = purchasable();
