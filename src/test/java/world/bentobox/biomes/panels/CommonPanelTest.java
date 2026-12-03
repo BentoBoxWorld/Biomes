@@ -116,6 +116,18 @@ class CommonPanelTest extends PanelTestSupport {
     // Biome description
     // ---------------------------------------------------------------------
 
+    /**
+     * Running a command for a user that is not a player does nothing. User.getPlayer() throws for a non-player,
+     * so the old null check never applied and the method threw instead.
+     */
+    @Test
+    void testExecuteCommandForConsoleDoesNothing() {
+        User console = User.getInstance(mock(org.bukkit.command.ConsoleCommandSender.class));
+        TestCommonPanel consolePanel = new TestCommonPanel(addon, console, world, TOP_LABEL, "bskyblock.");
+
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> consolePanel.executeCommand("bsb biomes"));
+    }
+
     @Test
     void testCustomDescriptionReplacesBiomeDescription() {
         translate("biomes.custom-biome.bskyblock_plains.description", "A custom text");

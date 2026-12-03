@@ -133,6 +133,8 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         mockedBukkit.when(org.bukkit.Bukkit::getItemFactory).thenReturn(server.getItemFactory());
         // Unknown UUIDs are offline players, not deep-stubbed mocks.
         mockedBukkit.when(() -> org.bukkit.Bukkit.getPlayer(any(UUID.class))).thenReturn(null);
+        // Tests run on the "main" thread unless a test says otherwise.
+        mockedBukkit.when(org.bukkit.Bukkit::isPrimaryThread).thenReturn(true);
 
         user = User.getInstance(mockPlayer);
         manager = new BiomesAddonManager(addon);
@@ -410,6 +412,25 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         assertFalse(manager.containsBiome(GM + "_a"));
         assertNotNull(manager.getBiomeByID("acidisland_b"));
         verify(addon).log(contains("All biomes for bskyblock are removed"));
+    }
+
+    @Test
+    void testWipeGameModeBiomesRemovesThatGameModeBundles() {
+        BiomesBundleObject mine = bundle(GM + "_tier1");
+        manager.saveBundle(mine);
+        manager.loadBundle(mine, false, null);
+        BiomesBundleObject theirs = bundle("acidisland_tier1");
+        manager.saveBundle(theirs);
+        manager.loadBundle(theirs, false, null);
+
+        manager.wipeGameModeBiomes(Optional.of(gameModeAddon));
+
+        assertNull(manager.getBundleById(GM + "_tier1"));
+        assertSame(theirs, manager.getBundleById("acidisland_tier1"));
+        // Removed from the database too.
+        BiomesAddonManager other = new BiomesAddonManager(addon);
+        assertNull(other.getBundleById(GM + "_tier1"));
+        assertNotNull(other.getBundleById("acidisland_tier1"));
     }
 
     @Test
@@ -1154,6 +1175,166 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         assertMessage(user, "could-not-remove-money");
     }
 
+    private CompletableFuture<BankResponse> pendingBank(BiomesObject b) {
+        b.setUnlockCost(100.0);
+        economy();
+        settings.setUseBankAccount(true);
+        when(addon.isBankProvided()).thenReturn(true);
+        CompletableFuture<BankResponse> pending = new CompletableFuture<>();
+        when(bankManager.withdraw(any(), any(), any(), any())).thenReturn(pending);
+        return pending;
+    }
+
+    @Test
+    void testPurchaseWaitsForBankAndFailsWithoutTakingItems() {
+        BiomesObject b = purchasable();
+        b.setUnlockItems(List.of(new ItemStack(Material.EMERALD, 5)));
+        CompletableFuture<BankResponse> pending = pendingBank(b);
+        PlayerMock player = playerWith(new ItemStack(Material.EMERALD, 5));
+        User buyer = User.getInstance(player);
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(buyer, island, data, b);
+
+        // Nothing happens until the bank answers.
+        assertFalse(data.isPurchased(b));
+        assertEquals(5, count(player, Material.EMERALD));
+
+        pending.complete(BankResponse.FAILURE_LOW_BALANCE);
+
+        assertFalse(data.isPurchased(b));
+        assertEquals(5, count(player, Material.EMERALD));
+        assertTrue(firedEvents(BiomePurchasedEvent.class).isEmpty());
+        assertMessage(buyer, "could-not-remove-money");
+    }
+
+    @Test
+    void testPurchaseWaitsForBankAndSucceeds() {
+        BiomesObject b = purchasable();
+        b.setUnlockItems(List.of(new ItemStack(Material.EMERALD, 5)));
+        CompletableFuture<BankResponse> pending = pendingBank(b);
+        PlayerMock player = playerWith(new ItemStack(Material.EMERALD, 7));
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(User.getInstance(player), island, data, b);
+        assertFalse(data.isPurchased(b));
+        assertEquals(7, count(player, Material.EMERALD));
+
+        pending.complete(BankResponse.SUCCESS);
+
+        assertTrue(data.isPurchased(b));
+        assertEquals(2, count(player, Material.EMERALD));
+        assertEquals(1, firedEvents(BiomePurchasedEvent.class).size());
+    }
+
+    @Test
+    void testPurchaseBankCompletedOffMainThreadRunsOnSchedulerTask() {
+        BiomesObject b = purchasable();
+        b.setUnlockItems(List.of(new ItemStack(Material.EMERALD, 5)));
+        CompletableFuture<BankResponse> pending = pendingBank(b);
+        when(addon.getPlugin()).thenReturn(plugin);
+        PlayerMock player = playerWith(new ItemStack(Material.EMERALD, 7));
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(User.getInstance(player), island, data, b);
+
+        // Bank answers on its database thread.
+        mockedBukkit.when(org.bukkit.Bukkit::isPrimaryThread).thenReturn(false);
+        pending.complete(BankResponse.SUCCESS);
+
+        ArgumentCaptor<Runnable> task = ArgumentCaptor.forClass(Runnable.class);
+        verify(sch).runTask(eq(plugin), task.capture());
+        // Nothing has happened until the main thread task runs.
+        assertFalse(data.isPurchased(b));
+        assertEquals(7, count(player, Material.EMERALD));
+        assertTrue(firedEvents(BiomePurchasedEvent.class).isEmpty());
+
+        mockedBukkit.when(org.bukkit.Bukkit::isPrimaryThread).thenReturn(true);
+        task.getValue().run();
+
+        assertTrue(data.isPurchased(b));
+        assertEquals(2, count(player, Material.EMERALD));
+        assertEquals(1, firedEvents(BiomePurchasedEvent.class).size());
+    }
+
+    /**
+     * The player drops the items while the bank withdrawal is pending: the money is given back, no items are
+     * taken and the biome is not purchased.
+     */
+    @Test
+    void testPurchaseRefundsBankWhenItemsGoneAfterWithdrawal() {
+        BiomesObject b = purchasable();
+        b.setUnlockItems(List.of(new ItemStack(Material.EMERALD, 5)));
+        CompletableFuture<BankResponse> pending = pendingBank(b);
+        when(bankManager.deposit(any(), any(), any(), any()))
+            .thenReturn(CompletableFuture.completedFuture(BankResponse.SUCCESS));
+        PlayerMock player = playerWith(new ItemStack(Material.EMERALD, 7));
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(User.getInstance(player), island, data, b);
+        // Items leave the inventory before the bank answers.
+        player.getInventory().clear();
+        player.getInventory().addItem(new ItemStack(Material.EMERALD, 3));
+        pending.complete(BankResponse.SUCCESS);
+
+        verify(bankManager).deposit(any(User.class), eq(island), any(Money.class), eq(TxType.DEPOSIT));
+        assertEquals(3, count(player, Material.EMERALD));
+        assertFalse(data.isPurchased(b));
+        assertTrue(firedEvents(BiomePurchasedEvent.class).isEmpty());
+    }
+
+    /**
+     * A bank withdrawal that fails with an exception is reported to the player and buys nothing.
+     */
+    @Test
+    void testPurchaseBankExceptionalFailure() {
+        BiomesObject b = purchasable();
+        b.setUnlockItems(List.of(new ItemStack(Material.EMERALD, 5)));
+        CompletableFuture<BankResponse> pending = pendingBank(b);
+        PlayerMock player = playerWith(new ItemStack(Material.EMERALD, 5));
+        User buyer = User.getInstance(player);
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(buyer, island, data, b);
+        pending.completeExceptionally(new IllegalStateException("database down"));
+
+        assertFalse(data.isPurchased(b));
+        assertEquals(5, count(player, Material.EMERALD));
+        assertMessage(buyer, "could-not-remove-money");
+    }
+
+    @Test
+    void testPurchaseVaultOnMainThreadDoesNotUseScheduler() {
+        BiomesObject b = purchasable();
+        b.setUnlockCost(100.0);
+        economy();
+        when(vaultHook.withdraw(user, 100.0)).thenReturn(response(true));
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(user, island, data, b);
+
+        assertTrue(data.isPurchased(b));
+        verify(sch, never()).runTask(any(org.bukkit.plugin.Plugin.class), any(Runnable.class));
+    }
+
+    @Test
+    void testPurchaseMissingItemsTakesNoMoney() {
+        BiomesObject b = purchasable();
+        b.setUnlockCost(100.0);
+        b.setUnlockItems(List.of(new ItemStack(Material.DIAMOND, 10)));
+        economy();
+        PlayerMock player = playerWith(new ItemStack(Material.DIAMOND, 4));
+        User buyer = User.getInstance(player);
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(buyer, island, data, b);
+
+        verify(vaultHook, never()).withdraw(any(User.class), anyDouble());
+        assertEquals(4, count(player, Material.DIAMOND));
+        assertFalse(data.isPurchased(b));
+        assertMessage(buyer, "could-not-remove-items");
+    }
+
     @Test
     void testPurchaseRemovesItemsAcrossStacks() {
         BiomesObject b = purchasable();
@@ -1183,7 +1364,7 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         manager.purchaseBiome(buyer, island, data, b);
 
         assertFalse(data.isPurchased(b));
-        verify(addon).logError(contains("Could not remove 6 of DIAMOND"));
+        verify(addon).logError(contains("Could not remove 10 of DIAMOND"));
         assertTrue(firedEvents(BiomePurchasedEvent.class).isEmpty());
     }
 
@@ -1348,6 +1529,42 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         BiomesAddonManager other = new BiomesAddonManager(addon);
         List<String> ids = other.getBiomes(world).stream().map(BiomesObject::getUniqueId).toList();
         assertEquals(List.of("bskyblock_upper"), ids);
+    }
+
+    @Test
+    void testMigrateLegacyFieldsAreSavedAndCached() {
+        BiomesObject legacy = biome(GM + "_legacy", Biome.PLAINS, true);
+        legacy.setRequiredLevel(5L);
+        legacy.setRequiredCost(25.0);
+        legacy.setRequiredPermissions(Set.of("legacy.perm"));
+        manager.saveBiome(legacy);
+
+        manager.migrateDatabase(user, world);
+
+        assertMessage(user, "migrate-finish");
+        BiomesObject cached = manager.getBiomeByID(GM + "_legacy");
+        assertEquals(5L, cached.getUnlockLevel());
+        assertEquals(25.0, cached.getCost());
+        assertEquals(Set.of("legacy.perm"), cached.getUnlockPermissions());
+
+        BiomesObject stored = new BiomesAddonManager(addon).getBiomeByID(GM + "_legacy");
+        assertEquals(5L, stored.getUnlockLevel());
+        assertNull(stored.getRequiredLevel());
+        assertEquals(25.0, stored.getCost());
+        assertEquals(BiomesObject.CostMode.STATIC, stored.getCostMode());
+        assertNull(stored.getRequiredCost());
+        assertEquals(Set.of("legacy.perm"), stored.getUnlockPermissions());
+        assertNull(stored.getRequiredPermissions());
+    }
+
+    @Test
+    void testMigrateUppercaseIdReportsFinished() {
+        manager.saveBiome(biome("BSkyBlock_Upper", Biome.PLAINS, true));
+
+        manager.migrateDatabase(user, world);
+
+        assertMessage(user, "migrate-finish");
+        assertEquals("bskyblock_upper", manager.getBiomeByID("bskyblock_upper").getUniqueId());
     }
 
     // ---------------------------------------------------------------------

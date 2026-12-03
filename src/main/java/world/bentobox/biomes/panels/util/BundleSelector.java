@@ -42,7 +42,8 @@ public class BundleSelector extends CommonPagedPanel<BiomesBundleObject>
         this.consumer = consumer;
         this.selectedBundle = bundle == null ? BiomesBundleObject.dummyBundle : bundle;
 
-        this.bundleList = this.addon.getAddonManager().getBundles(this.world);
+        // Copy: getBundles may return an unmodifiable list, and the dummy bundle is added to it below.
+        this.bundleList = new ArrayList<>(this.addon.getAddonManager().getBundles(this.world));
 
         // Add dummy bundle that contains all generators from GameMode.
         this.bundleList.add(0, BiomesBundleObject.dummyBundle);

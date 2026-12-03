@@ -273,4 +273,33 @@ class BundleManagePanelTest extends AbstractAdminPanelTest {
         click(18);
         assertEquals("Starter", item(FIRST).getName());
     }
+
+    // ---------------------------------------------------------------------
+    // Fixed bugs
+    // ---------------------------------------------------------------------
+
+    @Test
+    void testDeleteConfirmedClearsSelection() {
+        open();
+        click(FIRST, ClickType.RIGHT);
+        click(DELETE);
+        captureConfirmation(ArgumentCaptor.forClass(String.class)).accept(true);
+        // Nothing is selected any more
+        assertEquals(Material.BARRIER, item(DELETE).getItem().getType());
+        assertFalse(item(DELETE).isGlow());
+        assertFalse(item(FIRST).isGlow());
+        // Clicking delete again does not ask or wipe again
+        conversation.clearInvocations();
+        click(DELETE);
+        conversation.verifyNoInteractions();
+        verify(manager).wipeBundle(starter);
+    }
+
+    @Test
+    void testCreateBundleUsesConversationKeyForDuplicateName() {
+        open();
+        click(CREATE);
+        conversation.verify(() -> ConversationUtils.createIDStringInput(any(), any(), any(User.class),
+                anyString(), anyString(), eq(Constants.CONVERSATIONS + "object-already-exists")));
+    }
 }

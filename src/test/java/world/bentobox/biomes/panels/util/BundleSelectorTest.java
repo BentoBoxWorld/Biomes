@@ -76,6 +76,19 @@ class BundleSelectorTest extends PanelTestSupport {
         assertFalse(items.get(11).getDescription().contains(SELECTED));
     }
 
+    /**
+     * BiomesAddonManager.getBundles returns an unmodifiable empty list for a world that is not a game mode world.
+     * Opening the selector used to throw UnsupportedOperationException when it added the dummy bundle to it.
+     */
+    @Test
+    void testOpensWhenBundleListIsUnmodifiable() {
+        when(manager.getBundles(world)).thenReturn(java.util.Collections.emptyList());
+
+        Map<Integer, PanelItem> items = open(null);
+
+        assertEquals(Material.STRUCTURE_VOID, items.get(10).getItem().getType());
+    }
+
     @Test
     void testSelectedBundleGlows() {
         Map<Integer, PanelItem> items = open(starter);

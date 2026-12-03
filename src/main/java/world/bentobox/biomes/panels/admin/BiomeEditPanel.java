@@ -133,11 +133,16 @@ public class BiomeEditPanel extends CommonPanel
         switch (button)
         {
             case BIOME -> {
+                // Biome can be missing for invalid objects.
+                final String unknown = this.user.getTranslation(Constants.DESCRIPTIONS + "unknown");
+
                 name = this.user.getTranslation(reference + "name",
-                    Constants.PARAMETER_BIOME, Utils.prettifyObject(this.biome.getBiome(), this.user));
+                    Constants.PARAMETER_BIOME, this.biome.getBiome() == null ? unknown :
+                        Utils.prettifyObject(this.biome.getBiome(), this.user));
 
                 description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_ID, this.biome.getBiome().name()));
+                    Constants.PARAMETER_ID, this.biome.getBiome() == null ? unknown :
+                        this.biome.getBiome().getKey().getKey().toUpperCase(java.util.Locale.ROOT)));
                 description.add("");
                 description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
 
@@ -158,7 +163,9 @@ public class BiomeEditPanel extends CommonPanel
                         this.build();
                     };
 
-                    BiomeSelector.open(this.user, Collections.singleton(this.biome.getBiome()), biomeConsumer);
+                    BiomeSelector.open(this.user,
+                        this.biome.getBiome() == null ? Collections.emptySet() : Collections.singleton(this.biome.getBiome()),
+                        biomeConsumer);
                     return true;
                 };
 
@@ -299,8 +306,8 @@ public class BiomeEditPanel extends CommonPanel
                 description.add(this.user.getTranslation(reference + "value",
                     Constants.PARAMETER_NUMBER, String.valueOf(this.biome.getUnlockLevel())));
 
-                icon = new ItemStack(this.addon.isLevelProvided() ? Material.BEACON : Material.BARRIER,
-                    (int) Math.max(1, this.biome.getUnlockLevel()));
+                icon = new ItemStack(this.addon.isLevelProvided() ? Material.BEACON : Material.BARRIER);
+                count = Math.clamp(this.biome.getUnlockLevel(), 1, 64);
                 clickHandler = (panel, user, clickType, i) ->
                 {
                     Consumer<Number> numberConsumer = number ->
@@ -332,7 +339,8 @@ public class BiomeEditPanel extends CommonPanel
                 description.add(this.user.getTranslation(reference + "value",
                     Constants.PARAMETER_NUMBER, String.valueOf(this.biome.getOrder())));
 
-                icon = new ItemStack(Material.HOPPER, Math.max(1, this.biome.getOrder()));
+                icon = new ItemStack(Material.HOPPER);
+                count = Math.clamp(this.biome.getOrder(), 1, 64);
                 clickHandler = (panel, user, clickType, i) ->
                 {
                     Consumer<Number> numberConsumer = number ->
