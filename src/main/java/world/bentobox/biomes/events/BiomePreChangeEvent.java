@@ -7,6 +7,7 @@ package world.bentobox.biomes.events;
 
 
 import org.bukkit.block.Biome;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.util.BlockVector;
 import org.jetbrains.annotations.NotNull;
@@ -20,10 +21,10 @@ import world.bentobox.biomes.database.objects.BiomesObject;
 
 
 /**
- * This event is fired before player changed biome. It is just informative and is fired when everything is done
- * already.
+ * This event is fired before player changed biome. It is cancellable: if it is cancelled, the biome is not changed
+ * and no cost is taken.
  */
-public class BiomePreChangeEvent extends BentoBoxEvent
+public class BiomePreChangeEvent extends BentoBoxEvent implements Cancellable
 {
     /**
      * Instantiates a new Biome pre change event.
@@ -226,6 +227,35 @@ public class BiomePreChangeEvent extends BentoBoxEvent
 
 
 // ---------------------------------------------------------------------
+// Section: Cancellable methods
+// ---------------------------------------------------------------------
+
+
+    /**
+     * Gets the cancellation state of this event.
+     *
+     * @return true if this event is cancelled
+     */
+    @Override
+    public boolean isCancelled()
+    {
+        return this.cancelled;
+    }
+
+
+    /**
+     * Sets the cancellation state of this event. A cancelled event stops the biome change.
+     *
+     * @param cancel true if you wish to cancel this event
+     */
+    @Override
+    public void setCancelled(boolean cancel)
+    {
+        this.cancelled = cancel;
+    }
+
+
+// ---------------------------------------------------------------------
 // Section: Handler methods
 // ---------------------------------------------------------------------
 
@@ -286,6 +316,11 @@ public class BiomePreChangeEvent extends BentoBoxEvent
      */
     @NotNull
     private final BlockVector maxCoordinate;
+
+    /**
+     * Boolean that indicates if event is cancelled.
+     */
+    private boolean cancelled;
 
     /**
      * Event listener list for current
