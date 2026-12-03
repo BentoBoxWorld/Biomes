@@ -143,6 +143,7 @@ public class BiomeManagePanel extends CommonPagedPanel<BiomesObject>
                             if (newObject != null)
                             {
                                 newObject.setFriendlyName(value);
+                                this.manager.saveBiome(newObject);
                                 BiomeEditPanel.open(this, newObject);
 
                                 // Add new generator to generatorList.

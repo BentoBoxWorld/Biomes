@@ -206,7 +206,8 @@ public class BiomeEditPanel extends CommonPanel
                         ConversationUtils.createStringListInput(consumer,
                             user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-permissions"),
-                            user.getTranslation(Constants.CONVERSATIONS + "permissions-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "permissions-changed"),
+                            this.biome.getUnlockPermissions().stream().sorted().toList());
                     }
 
                     return true;
@@ -430,7 +431,8 @@ public class BiomeEditPanel extends CommonPanel
                         ConversationUtils.createStringListInput(consumer,
                             user,
                             user.getTranslation(Constants.CONVERSATIONS + "write-description"),
-                            user.getTranslation(Constants.CONVERSATIONS + "description-changed"));
+                            user.getTranslation(Constants.CONVERSATIONS + "description-changed"),
+                            this.biome.getDescription());
                     }
 
                     return true;
@@ -492,7 +494,8 @@ public class BiomeEditPanel extends CommonPanel
                     ConversationUtils.createStringInput(consumer,
                         user,
                         user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"));
+                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"),
+                        this.biome.getFriendlyName());
 
                     return true;
                 };
