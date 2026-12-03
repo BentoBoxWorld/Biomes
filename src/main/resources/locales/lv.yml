@@ -685,8 +685,8 @@ biomes:
     cancel-string: atcelt
     exit-string: cancel, exit, quit, atcelt, iziet
     cancelled: "<red> Saruna pārtraukta!"
-    input-number: "<yellow> Lūdzu ieraksti skaitli sarakstē!"
-    input-seconds: "<yellow> Lūdzu ieraksti sekunžu skaitu sarakstē!"
+    input-number: "<yellow> Ievadi skaitli."
+    input-seconds: "<yellow> Ievadi sekunžu skaitu."
     numeric-only: "<red> Šis `[value]` nav skaitlis!"
     not-valid-value: "<red> Ierakstītais skaitlis [value] nav derīgs. Skaitlis nedrīkst
       būt mazāks par [min] un lielāks par [max]!"
@@ -698,27 +698,24 @@ biomes:
     all-data-removed: "<green> Visi dati priekš [gamemode] ir dzēsti."
     confirm-all-data-deletion: "<yellow> Lūdzu apstiprini sarakstē (jā), ka vēlies dzēst
       visus datus par [gamemode]."
-    write-name: "<yellow> Lūdzu ieraksti sarakstē vārdu."
+    write-name: "<yellow> Ievadi nosaukumu."
     new-object-created: "<green> Jauns objekts priekš [gamemode] ir uztaisīts."
     object-already-exists: "<red> Objekts ar <gray> [id] <red> jau eksistē. Izvēlies citu vārdu."
     name-changed: "<green> Nosaukums veiksmīgi mainīts."
-    write-description: "<yellow> Lūdzu raksti jauno aprakstu sarakstē un 'iziet' jaunā rindā,
-      lai beigtu."
+    write-description: "<yellow> Ievadi jauno aprakstu. Katra rinda kļūst par vienu apraksta rindu."
     description-changed: "<green> Apraksts vaiksmīgi mainīts."
-    write-permissions: "<yellow> Lūdzu ieraksti nepieciešamās atļaujas sarakstē, katru savā
-      rindā, and 'iziet' jaunā rindā, lai beigtu."
+    write-permissions: "<yellow> Ievadi nepieciešamās atļaujas, katru savā rindā."
     permissions-changed: "<green> Atļaujas veiksmīgi mainītas."
     start-downloading: "<green> Sāk lejupielādēt Biomu bibliotēku."
     written-text: "<green> Ievadītais teksts:"
     confirm-data-replacement: "<yellow> Lūdzu apstiprini (jā), ka vēlies dzēst esošos biomus
       un aizstāt ar jauniem."
     new-data-imported: "<green> Jaunie dati ir veiksmīgi ielādēti priekš [gamemode]."
-    exported-file-name: "<yellow> Lūdzu ieraksti eksportētā faila nosaukumu. (ieraksti 'atcelt',
-      lai izietu)"
+    exported-file-name: "<yellow> Ievadi eksportētā datubāzes faila nosaukumu."
     database-export-completed: "<green> Veiksmīgi eksportēti biomi no [world]. Fails [file]
       ir izveidots."
     file-name-exist: "<red> Faila nosaukums '[id]' jau eksistē. Nevar pārrakstīt."
-    write-search: "<yellow> Lūdzu ievadi meklēšanas vērtību. (vai 'atcelt', lai izietu)"
+    write-search: "<yellow> Ievadi meklēšanas vērtību."
     search-updated: "<green> Meklēšanas vērtība atjaunota."
     invalid-biome: "<red> Daži dati priekš `[biome]` nav korekti."
     confirm-biome-deletion: "<yellow> Lūdzu apstiprini, ka vēlies dzēst [biome] no [gamemode]."

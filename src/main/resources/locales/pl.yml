@@ -650,8 +650,8 @@ biomes:
     cancel-string: anulować
     exit-string: anuluj, wyjdź, wyjdź
     cancelled: "<red> Rozmowa została anulowana!"
-    input-number: "<yellow> Proszę podać numer na czacie."
-    input-seconds: "<yellow> Wprowadź sekundy na czacie."
+    input-number: "<yellow> Wpisz liczbę."
+    input-seconds: "<yellow> Wpisz liczbę sekund."
     numeric-only: "<red> Podana [value] nie jest liczbą!"
     not-valid-value: "<red> Podana liczba [value] jest nieprawidłowa. Musi być większy
       niż [min] i mniejszy niż [max]!"
@@ -665,26 +665,23 @@ biomes:
       danych."
     confirm-all-data-deletion: "<yellow> Potwierdź, że chcesz wyczyścić dane dodatków dla
       [gamemode]."
-    write-name: "<yellow> Proszę wpisać nazwę na czacie."
+    write-name: "<yellow> Wpisz nazwę."
     new-object-created: "<green> Nowy obiekt dla [gamemode] został utworzony."
     object-already-exists: "<red> Obiekt <gray> [id] <red> już istnieje. Wybierz inną nazwę."
     name-changed: "<green> Sukces, nazwa została zaktualizowana."
-    write-description: "<yellow> Wprowadź nowy opis na czacie. Każda wiadomość to nowa linia
-      opisu. Aby zakończyć napisz 'quit'."
+    write-description: "<yellow> Wpisz nowy opis. Każdy wiersz stanie się jednym wierszem opisu."
     description-changed: "<green> Sukces, opis został zaktualizowany."
-    write-permissions: "<yellow> Wprowadź wymagane uprawnienia, po jednym dla każdej linii
-      na czacie i 'zakończ' w osobnej linii, aby zakończyć."
+    write-permissions: "<yellow> Wpisz wymagane uprawnienia, po jednym w wierszu."
     permissions-changed: "<green> Sukces, uprawnienia zostały zaktualizowane."
     start-downloading: "<green> Rozpoczęcie pobierania i importowania Biblioteki Biomes."
-    written-text: "& Tekst wejściowy:"
+    written-text: "<green> Wpisany tekst:"
     confirm-data-replacement: "<yellow> Potwierdź, że chcesz zastąpić obecne dane nowymi."
     new-data-imported: "<green> Sukces, nowe dane dla [gamemode] zostały zaimportowane."
-    exported-file-name: "<yellow> Proszę podać nazwę pliku dla eksportowanego pliku bazy
-      danych. (napisz „cancel”, aby wyjść)"
+    exported-file-name: "<yellow> Wpisz nazwę pliku dla eksportowanego pliku bazy danych."
     database-export-completed: "<green> Sukces, eksport bazy danych dla [world] został
       zakończony. Wygenerowano plik [file]."
     file-name-exist: "<red> Plik o nazwie „[id]” istnieje. Nie można nadpisać."
-    write-search: "<yellow> Proszę wpisać wartość wyszukiwania. (napisz „cancel”, aby wyjść)"
+    write-search: "<yellow> Wpisz szukaną wartość."
     search-updated: "<green> Zaktualizowano wartość wyszukiwania."
     invalid-biome: "<red> Niektóre dane w przechowywanym `[biome]` są nieprawidłowe."
     confirm-biome-deletion: "<yellow> Potwierdź, że chcesz usunąć [biome] z [gamemode]."

@@ -757,9 +757,9 @@ biomes:
     # Message that is send to user when conversation is cancelled.
     cancelled: "<red> Conversation cancelled!"
     # Message that appears when admin clicks on number editing button.
-    input-number: "<yellow> Please enter a number in chat."
+    input-number: "<yellow> Enter a number."
     # Message that appears when admin clicks on seconds editing button.
-    input-seconds: "<yellow> Please enter a seconds in chat."
+    input-seconds: "<yellow> Enter the number of seconds."
     # Error message that is showed if user input a value that is not a number.
     numeric-only: "<red> The given [value] is not a number!"
     # Error message that is showed if user input a number that is smaller or larger that allowed.
@@ -777,7 +777,7 @@ biomes:
     # Message that asks confirmation for user data removing.
     confirm-all-data-deletion: "<yellow> Please confirm that you want to clear addon data for [gamemode]."
     # Message that asks user to write a name
-    write-name: "<yellow> Please write a name in the chat."
+    write-name: "<yellow> Enter a name."
     # Message that confirms new object creation.
     new-object-created: "<green> New object for [gamemode] is created."
     # Error message that sends that object cannot be created with a given name
@@ -785,11 +785,11 @@ biomes:
     # Message that confirms name changing
     name-changed: "<green> Success, the name was updated."
     # Message that appears after clicking
-    write-description: "<yellow> Please enter a new description in chat and 'quit' on a line by itself to finish."
+    write-description: "<yellow> Enter the new description. Each line becomes one line of the description."
     # Message that appears after successful description change.
     description-changed: "<green> Success, the description was updated."
     # Message that appears when admin clicks on permission editing button.
-    write-permissions: "<yellow> Please enter the required permissions, one per line in chat, and 'quit' on a line by itself to finish."
+    write-permissions: "<yellow> Enter the required permissions, one per line."
     # Message that appears after successful permission updating.
     permissions-changed: "<green> Success, permissions were updated."
     # Message that appears when user clicks on library installation.
@@ -801,13 +801,13 @@ biomes:
     # Message that appears after successful data importing
     new-data-imported: "<green> Success, new data for [gamemode] were imported."
     # Message that appears after admin clicks on database exporting button.
-    exported-file-name: "<yellow> Please enter a file name for the exported database file. (write 'cancel' to exit)"
+    exported-file-name: "<yellow> Enter a file name for the exported database file."
     # Message that appears after successful database exporting to file.
     database-export-completed: "<green> Success, the database export for [world] is completed. File [file] generated."
     # Message that appears if input file name is already taken.
     file-name-exist: "<red> File with name '[id]' exists. Cannot overwrite."
     # Message that asks for search value input.
-    write-search: "<yellow> Please write a search value. (write 'cancel' to exit)"
+    write-search: "<yellow> Enter a search value."
     # Message that appears after updating search value.
     search-updated: "<green> Search value updated."
     # Message that appears when admin tries to deploy invalid biome.

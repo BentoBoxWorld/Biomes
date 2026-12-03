@@ -678,8 +678,8 @@ biomes:
     cancel-string: cancel
     exit-string: cancel, exit, quit
     cancelled: "<red> Розмова скасована!"
-    input-number: "<yellow> Будь ласка, введіть номер у чаті."
-    input-seconds: "<yellow> Будь ласка, введіть секунди в чаті."
+    input-number: "<yellow> Введіть число."
+    input-seconds: "<yellow> Введіть кількість секунд."
     numeric-only: "<red> Дане [value] не є числом!"
     not-valid-value: "<red> Дане число [value] недійсне. Він має бути більшим за [min]
       і меншим за [max]!"
@@ -692,27 +692,24 @@ biomes:
     all-data-removed: "<green> Усі дані аддонів для [gamemode] видалено з бази даних."
     confirm-all-data-deletion: "<yellow> Будь ласка, підтвердьте, що ви хочете очистити
       дані аддонів для [gamemodeу]."
-    write-name: "<yellow> Будь ласка, напишіть ім'я в чаті."
-    new-object-created: "&Створено новий об’єкт для [gamemode]."
+    write-name: "<yellow> Введіть назву."
+    new-object-created: "<green> Створено новий об’єкт для [gamemode]."
     object-already-exists: "<red> Об'єкт <gray> [id] <red> вже існує. Виберіть інше ім'я."
     name-changed: "<green> Успіх, назву оновлено."
-    write-description: "<yellow> Будь ласка, введіть новий опис у чаті та 'quit' у окремому
-      рядку, щоб завершити."
+    write-description: "<yellow> Введіть новий опис. Кожен рядок стане рядком опису."
     description-changed: "<green> Успіх, опис оновлено."
-    write-permissions: "<yellow> Будь ласка, введіть необхідні дозволи, по одному на рядок
-      у чаті, і 'quit' на окремому рядку, щоб завершити."
+    write-permissions: "<yellow> Введіть потрібні дозволи, по одному в рядку."
     permissions-changed: "<green> Успіх, дозволи оновлено."
     start-downloading: "<green> Початок завантаження та імпорту бібліотеки Biomes."
     written-text: "<green> Текст введення:"
     confirm-data-replacement: "<yellow> Підтвердьте, що ви бажаєте замінити поточні дані
       новими."
     new-data-imported: "<green> Успіх, нові дані для [gamemode] імпортовано."
-    exported-file-name: "<yellow> Будь ласка, введіть назву файлу для експортованого файлу
-      бази даних. (напишіть 'cancel', щоб вийти)"
+    exported-file-name: "<yellow> Введіть назву файлу для експортованої бази даних."
     database-export-completed: "<green> Успіх, експорт бази даних для [world] завершено.
       Файл [file] створено."
     file-name-exist: "<red> Файл із назвою '[id]' існує. Неможливо перезаписати."
-    write-search: "<yellow> Введіть пошукове значення. (напишіть 'cancel', щоб вийти)"
+    write-search: "<yellow> Введіть значення для пошуку."
     search-updated: "<green> Значення пошуку оновлено."
     invalid-biome: "<red> Деякі дані в збереженому `[biome]`<reset><red> недійсні."
     confirm-biome-deletion: "<yellow> Підтвердьте, що ви хочете видалити [biome]<reset><yellow> з [gamemode]."
@@ -759,7 +756,7 @@ biomes:
     migrate-finish: "<green> Перехід до нового формату даних завершено."
     migrate-valid: "<green> Усі дані дійсні. Міграція не потрібна."
     bundle-loaded: "<green> Bundle <reset>[bundle] <green> завантажено."
-    clear-queue: "&черга завдань зміни біома для [gamemode] очищена."
+    clear-queue: "<green> Чергу завдань зміни біому для [gamemode] очищено."
   errors:
     no-island-data: "<red> Острів не має збережених даних."
     no-biomes-admin: "<red> Поточний GameMode не має жодного придатного для використання
