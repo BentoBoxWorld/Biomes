@@ -230,7 +230,8 @@ public class BundleEditPanel extends CommonPagedPanel<BiomesObject>
                     ConversationUtils.createStringInput(consumer,
                         user,
                         user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"));
+                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"),
+                        this.bundle.getFriendlyName());
 
                     return true;
                 };
@@ -286,7 +287,8 @@ public class BundleEditPanel extends CommonPagedPanel<BiomesObject>
                     ConversationUtils.createStringListInput(consumer,
                         user,
                         user.getTranslation(Constants.CONVERSATIONS + "write-description"),
-                        user.getTranslation(Constants.CONVERSATIONS + "description-changed"));
+                        user.getTranslation(Constants.CONVERSATIONS + "description-changed"),
+                        this.bundle.getDescription());
 
                     return true;
                 };
