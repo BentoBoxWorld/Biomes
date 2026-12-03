@@ -261,6 +261,31 @@ public class Utils
 
 
     /**
+     * Returns the translation of a locale key built from an object's ID, or an empty string if the locales have
+     * none. {@link User#getTranslationOrNothing(String, String...)} cannot be used for such keys: it finds a
+     * missing key by comparing the key with what comes back, and an ID that holds color tags comes back with the
+     * tags turned into colors, so the key itself would be shown as the translation.
+     *
+     * @param addon Biomes addon, whose name prefixes addon-specific keys.
+     * @param user User whose locale is used.
+     * @param reference Locale key.
+     * @return the translation, or an empty string if there is none.
+     */
+    public static String getCustomTranslation(BiomesAddon addon, User user, String reference)
+    {
+        String addonPrefix = addon.getDescription().getName().toLowerCase(Locale.ENGLISH) + ".";
+        var locales = addon.getPlugin().getLocalesManager();
+
+        if (locales.get(user, addonPrefix + reference) == null && locales.get(user, reference) == null)
+        {
+            return "";
+        }
+
+        return user.getTranslation(reference);
+    }
+
+
+    /**
      * This method transforms given World into GameMode name. If world is not a GameMode world then it returns an empty
      * string.
      *
