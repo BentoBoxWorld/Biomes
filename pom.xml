@@ -58,6 +58,8 @@
         <build.version>2.4.1</build.version>
         <build.number>-LOCAL</build.number>
         <!-- Sonar Cloud -->
+        <!-- Default for @{argLine} in surefire, so the tests still start when JaCoCo is skipped. -->
+        <argLine></argLine>
         <sonar.projectKey>BentoBoxWorld_Biomes</sonar.projectKey>
         <sonar.organization>bentobox-world</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -279,7 +281,10 @@
                         <include>**/*Test?.java</include>
                         <include>**/*Test??.java</include>
                     </includes>
+                    <!-- @{argLine} keeps the JaCoCo agent that prepare-agent puts in argLine. Without it the
+                        tests run without coverage and SonarQube Cloud reports 0%. -->
                     <argLine>
+                        @{argLine}
                         --add-opens java.base/java.lang=ALL-UNNAMED
                         --add-opens java.base/java.math=ALL-UNNAMED
                         --add-opens java.base/java.io=ALL-UNNAMED

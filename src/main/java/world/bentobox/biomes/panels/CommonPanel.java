@@ -131,7 +131,7 @@ public abstract class CommonPanel
         final String reference = Constants.DESCRIPTIONS + "biome.";
 
         // Get description from custom translations
-        String description = this.getCustomTranslation(
+        String description = Utils.getCustomTranslation(this.addon, this.user,
             "biomes.custom-biome." + biome.getUniqueId() + ".description");
 
         if (description.isEmpty())
@@ -167,29 +167,6 @@ public abstract class CommonPanel
             replaceAll("(?m)^[ \\t]*\\r?\\n", "").
             replaceAll("(?<!\\\\)\\|", "\n").
             replaceAll("\\\\\\|", "|");
-    }
-
-
-    /**
-     * Returns the translation of a locale key built from an object's ID, or an empty string if the locales have
-     * none. {@link User#getTranslationOrNothing(String, String...)} cannot be used for such keys: it finds a
-     * missing key by comparing the key with what comes back, and an ID that holds color tags comes back with the
-     * tags turned into colors, so the key itself would be shown as the translation.
-     *
-     * @param reference Locale key.
-     * @return the translation, or an empty string if there is none.
-     */
-    private String getCustomTranslation(String reference)
-    {
-        String addonPrefix = this.addon.getDescription().getName().toLowerCase(java.util.Locale.ENGLISH) + ".";
-        var locales = this.addon.getPlugin().getLocalesManager();
-
-        if (locales.get(this.user, addonPrefix + reference) == null && locales.get(this.user, reference) == null)
-        {
-            return "";
-        }
-
-        return this.user.getTranslation(reference);
     }
 
 
