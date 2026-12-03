@@ -683,8 +683,8 @@ biomes:
     cancel-string: cancelar
     exit-string: cancelar, salir, abandonar
     cancelled: "<red> ¡Conversación cancelada!"
-    input-number: "<yellow> Por favor ingresa un número en el chat."
-    input-seconds: "<yellow> Por favor ingrese unos segundos en el chat."
+    input-number: "<yellow> Introduce un número."
+    input-seconds: "<yellow> Introduce el número de segundos."
     numeric-only: "<red> ¡El [value] dado no es un número!"
     not-valid-value: "<red> El número dado [value] no es válido. ¡Debe ser mayor que
       [min] y menor que [max]!"
@@ -699,29 +699,25 @@ biomes:
       la base de datos."
     confirm-all-data-deletion: "<yellow> Confirme que desea borrar los datos adicionales
       para [gamemode]."
-    write-name: "<yellow> Por favor escribe un nombre en el chat."
-    new-object-created: "&Se crea un nuevo objeto para [gamemode]."
+    write-name: "<yellow> Introduce un nombre."
+    new-object-created: "<green> Se ha creado un nuevo objeto para [gamemode]."
     object-already-exists: "<red> El objeto <gray> [id] <red> ya existe. Elija un nombre diferente."
     name-changed: "<green> Éxito, se actualizó el nombre."
-    write-description: '<yellow> Ingrese una nueva descripción en el chat y "salir" en una
-      línea sola para finalizar.'
+    write-description: "<yellow> Introduce la nueva descripción. Cada línea será una línea de la descripción."
     description-changed: "<green> Éxito, se actualizó la descripción."
-    write-permissions: '<yellow> Ingrese los permisos requeridos, uno por línea en el chat,
-      y "salga" en una línea sola para finalizar.'
+    write-permissions: "<yellow> Introduce los permisos necesarios, uno por línea."
     permissions-changed: "<green> Éxito, se actualizaron los permisos."
     start-downloading: "<green> Comenzando a descargar e importar la biblioteca de biomas."
-    written-text: "&un texto de entrada:"
+    written-text: "<green> Texto introducido:"
     confirm-data-replacement: "<yellow> Confirme que desea reemplazar sus datos actuales
       por uno nuevo."
     new-data-imported: "<green> Éxito, se importaron nuevos datos para [gamemode]."
-    exported-file-name: "<yellow> Introduzca un nombre de archivo para el archivo de base
-      de datos exportado. (escriba 'cancelar' para salir)"
+    exported-file-name: "<yellow> Introduce un nombre de archivo para el archivo de base de datos exportado."
     database-export-completed: "<green> Éxito, se completó la exportación de la base de
       datos para [world]. Archivo [file] generado."
     file-name-exist: "<red> Existe un archivo con el nombre '[id]'. No se puede sobrescribir."
-    write-search: "<yellow> Por favor escriba un valor de búsqueda. (escriba 'cancelar'
-      para salir)"
-    search-updated: "&un valor de búsqueda actualizado."
+    write-search: "<yellow> Introduce un valor de búsqueda."
+    search-updated: "<green> Valor de búsqueda actualizado."
     invalid-biome: "<red> Algunos datos almacenados en el `[biome]`<reset><red> no son válidos."
     confirm-biome-deletion: "<yellow> Confirma que deseas eliminar [biome]<reset><yellow> del [gamemode]."
     biome-removed: "[biome] <reset><green> se elimina de [gamemode]."
@@ -766,7 +762,7 @@ biomes:
     migrate-finish: "<green> Migración al nuevo formato de datos completada."
     migrate-valid: "<green> Todos los datos son válidos. La migración no es necesaria."
     bundle-loaded: "<green> Paquete <reset>[bundle] <green> está cargado."
-    clear-queue: "& Se borra la cola de tareas de cambio de bioma para [gamemode]."
+    clear-queue: "<green> Se ha vaciado la cola de cambios de bioma para [gamemode]."
   errors:
     no-island-data: "<red> Island no tiene ningún dato almacenado."
     no-biomes-admin: "<red> El modo de juego actual no tiene ningún bioma utilizable.

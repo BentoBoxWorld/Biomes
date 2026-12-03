@@ -143,6 +143,7 @@ public class BiomeManagePanel extends CommonPagedPanel<BiomesObject>
                             if (newObject != null)
                             {
                                 newObject.setFriendlyName(value);
+                                this.manager.saveBiome(newObject);
                                 BiomeEditPanel.open(this, newObject);
 
                                 // Add new generator to generatorList.
@@ -166,7 +167,7 @@ public class BiomeManagePanel extends CommonPagedPanel<BiomesObject>
                         this.user,
                         this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
                         this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
-                            Constants.PARAMETER_WORLD, world.getName()),
+                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
                         Constants.CONVERSATIONS + "object-already-exists");
 
                     return true;

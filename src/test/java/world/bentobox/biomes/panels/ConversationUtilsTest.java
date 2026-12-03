@@ -229,4 +229,34 @@ class ConversationUtilsTest extends CommonTestSetup
         assertEquals(1, this.answers.size());
         assertNull(this.answers.getFirst());
     }
+
+    @Test
+    void testStringInputWithCurrentValue()
+    {
+        ConversationUtils.createStringInput(this.answers::add, this.user, "Name?", null, "§bOld name");
+
+        this.say("New name");
+
+        assertEquals(List.of("New name"), this.answers);
+    }
+
+
+    @Test
+    void testStringListInputWithCurrentValue()
+    {
+        ConversationUtils.createStringListInput(this.answers::add, this.user, "Describe it", "Saved",
+            List.of("§aFirst", "Second"));
+
+        this.say("Third");
+        this.say("prompts.chat.done-word");
+
+        assertEquals(List.of(List.of("Third")), this.answers);
+    }
+
+
+    @Test
+    void testToEditableTurnsSectionSignsBack()
+    {
+        assertEquals("&aGreen &x&f&f&0&0&0&0hex <blue>tag", ConversationUtils.toEditable("§aGreen §x§f§f§0§0§0§0hex <blue>tag"));
+    }
 }

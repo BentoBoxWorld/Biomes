@@ -21,7 +21,7 @@
 
     <ciManagement>
         <system>jenkins</system>
-        <url>http://ci.codemc.org/job/BentoBoxWorld/job/Biomes</url>
+        <url>https://ci.codemc.io/job/BentoBoxWorld/job/Biomes</url>
     </ciManagement>
 
     <issueManagement>
@@ -32,7 +32,7 @@
     <distributionManagement>
         <repository>
             <id>bentoboxworld</id>
-            <url>https://repo.codemc.org/repository/bentoboxworld/</url>
+            <url>https://repo.codemc.io/repository/bentoboxworld/</url>
         </repository>
     </distributionManagement>
 
@@ -46,7 +46,7 @@
         <mock-bukkit.version>4.119.0</mock-bukkit.version>
         <!-- More visible way how to change dependency versions -->
         <paper.version>26.3.build.231-stable</paper.version>
-        <bentobox.version>3.25.0-SNAPSHOT</bentobox.version>
+        <bentobox.version>3.25.0</bentobox.version>
         <bank.version>1.4.0</bank.version>
         <level.version>2.5.0</level.version>
         <greenhouses.version>1.9.2</greenhouses.version>
@@ -55,9 +55,11 @@
         <!-- Revision variable removes warning about dynamic version -->
         <revision>${build.version}-SNAPSHOT</revision>
         <!-- This allows to change between versions and snapshots. -->
-        <build.version>2.4.0</build.version>
+        <build.version>2.4.1</build.version>
         <build.number>-LOCAL</build.number>
         <!-- Sonar Cloud -->
+        <!-- Default for @{argLine} in surefire, so the tests still start when JaCoCo is skipped. -->
+        <argLine></argLine>
         <sonar.projectKey>BentoBoxWorld_Biomes</sonar.projectKey>
         <sonar.organization>bentobox-world</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -117,7 +119,7 @@
         </repository>
         <repository>
             <id>bentoboxworld</id>
-            <url>https://repo.codemc.org/repository/bentoboxworld/</url>
+            <url>https://repo.codemc.io/repository/bentoboxworld/</url>
         </repository>
         <!-- BentoBox snapshots (Gradle publishes here, note .io vs .org) -->
         <repository>
@@ -128,11 +130,11 @@
         </repository>
         <repository>
             <id>codemc-repo</id>
-            <url>https://repo.codemc.org/repository/maven-public/</url>
+            <url>https://repo.codemc.io/repository/maven-public/</url>
         </repository>
         <repository>
             <id>codemc</id>
-            <url>https://repo.codemc.org/repository/maven-snapshots/</url>
+            <url>https://repo.codemc.io/repository/maven-snapshots/</url>
         </repository>
         <repository>
             <id>jitpack.io</id>
@@ -200,6 +202,12 @@
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-params</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
@@ -279,7 +287,10 @@
                         <include>**/*Test?.java</include>
                         <include>**/*Test??.java</include>
                     </includes>
+                    <!-- @{argLine} keeps the JaCoCo agent that prepare-agent puts in argLine. Without it the
+                        tests run without coverage and SonarQube Cloud reports 0%. -->
                     <argLine>
+                        @{argLine}
                         --add-opens java.base/java.lang=ALL-UNNAMED
                         --add-opens java.base/java.math=ALL-UNNAMED
                         --add-opens java.base/java.io=ALL-UNNAMED

@@ -22,6 +22,7 @@ import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import world.bentobox.bentobox.BentoBox;
@@ -245,15 +246,42 @@ public class Utils
 
     /**
      * Sanitizes the provided input. It replaces spaces and hyphens with underscores and lower cases the input. This
-     * code also removes all color codes from the input.
+     * code also removes all color codes, legacy and MiniMessage tags alike, from the input.
      *
      * @param input input to sanitize
      * @return sanitized input
      */
     public static String sanitizeInput(String input)
     {
+        String withoutTags = MiniMessage.miniMessage().stripTags(input);
+
         return Util.stripColor(
-                Util.translateColorCodes(input.toLowerCase(Locale.ENGLISH).replace(" ", "_").replace("-", "_")));
+                Util.translateColorCodes(withoutTags.toLowerCase(Locale.ENGLISH).replace(" ", "_").replace("-", "_")));
+    }
+
+
+    /**
+     * Returns the translation of a locale key built from an object's ID, or an empty string if the locales have
+     * none. {@link User#getTranslationOrNothing(String, String...)} cannot be used for such keys: it finds a
+     * missing key by comparing the key with what comes back, and an ID that holds color tags comes back with the
+     * tags turned into colors, so the key itself would be shown as the translation.
+     *
+     * @param addon Biomes addon, whose name prefixes addon-specific keys.
+     * @param user User whose locale is used.
+     * @param reference Locale key.
+     * @return the translation, or an empty string if there is none.
+     */
+    public static String getCustomTranslation(BiomesAddon addon, User user, String reference)
+    {
+        String addonPrefix = addon.getDescription().getName().toLowerCase(Locale.ENGLISH) + ".";
+        var locales = addon.getPlugin().getLocalesManager();
+
+        if (locales.get(user, addonPrefix + reference) == null && locales.get(user, reference) == null)
+        {
+            return "";
+        }
+
+        return user.getTranslation(reference);
     }
 
 

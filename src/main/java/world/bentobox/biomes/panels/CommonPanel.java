@@ -131,7 +131,7 @@ public abstract class CommonPanel
         final String reference = Constants.DESCRIPTIONS + "biome.";
 
         // Get description from custom translations
-        String description = this.user.getTranslationOrNothing(
+        String description = Utils.getCustomTranslation(this.addon, this.user,
             "biomes.custom-biome." + biome.getUniqueId() + ".description");
 
         if (description.isEmpty())
