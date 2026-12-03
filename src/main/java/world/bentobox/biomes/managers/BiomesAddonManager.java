@@ -1018,7 +1018,8 @@ public class BiomesAddonManager
             return;
         }
 
-        CompletableFuture<Boolean> moneyWithdrawn = takeItems && this.addon.isEconomyProvided() ?
+        boolean takeMoney = takeItems && this.addon.isEconomyProvided();
+        CompletableFuture<Boolean> moneyWithdrawn = takeMoney ?
             this.withdrawMoney(user, island, biomesObject.getUnlockCost()) :
             CompletableFuture.completedFuture(true);
 
@@ -1032,6 +1033,18 @@ public class BiomesAddonManager
 
             Runnable completePurchase = () ->
             {
+                // A Bank withdrawal may take a while. If the items are gone by now, give the money back and
+                // take nothing, instead of taking some of the items and keeping the money.
+                if (!requiredItems.isEmpty() && !this.hasItems(user, requiredItems, NO_META_DATA_SET))
+                {
+                    if (takeMoney)
+                    {
+                        this.refundMoney(user, island, biomesObject.getUnlockCost());
+                    }
+
+                    return;
+                }
+
                 if (!requiredItems.isEmpty() && !this.withdrawItems(user, requiredItems, NO_META_DATA_SET))
                 {
                     return;
@@ -1101,6 +1114,26 @@ public class BiomesAddonManager
      * @param money the money
      * @return future that completes with {@code true} if money is withdrawn, {@code false} otherwise.
      */
+    /**
+     * Gives back money taken by {@link #withdrawMoney(User, Island, double)}, to the same account.
+     *
+     * @param user User who paid.
+     * @param island Island whose bank account paid, if the bank was used.
+     * @param money Amount to give back.
+     */
+    private void refundMoney(User user, Island island, double money)
+    {
+        if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())
+        {
+            this.addon.getBankAddon().getBankManager().deposit(user, island, new Money(money), TxType.DEPOSIT);
+        }
+        else
+        {
+            this.addon.getVaultHook().deposit(user, money);
+        }
+    }
+
+
     private CompletableFuture<Boolean> withdrawMoney(User user, Island island, double money)
     {
         if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())

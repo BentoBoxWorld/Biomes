@@ -1257,6 +1257,32 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         assertEquals(1, firedEvents(BiomePurchasedEvent.class).size());
     }
 
+    /**
+     * The player drops the items while the bank withdrawal is pending: the money is given back, no items are
+     * taken and the biome is not purchased.
+     */
+    @Test
+    void testPurchaseRefundsBankWhenItemsGoneAfterWithdrawal() {
+        BiomesObject b = purchasable();
+        b.setUnlockItems(List.of(new ItemStack(Material.EMERALD, 5)));
+        CompletableFuture<BankResponse> pending = pendingBank(b);
+        when(bankManager.deposit(any(), any(), any(), any()))
+            .thenReturn(CompletableFuture.completedFuture(BankResponse.SUCCESS));
+        PlayerMock player = playerWith(new ItemStack(Material.EMERALD, 7));
+        BiomesIslandDataObject data = manager.getIslandData(island);
+
+        manager.purchaseBiome(User.getInstance(player), island, data, b);
+        // Items leave the inventory before the bank answers.
+        player.getInventory().clear();
+        player.getInventory().addItem(new ItemStack(Material.EMERALD, 3));
+        pending.complete(BankResponse.SUCCESS);
+
+        verify(bankManager).deposit(any(User.class), eq(island), any(Money.class), eq(TxType.DEPOSIT));
+        assertEquals(3, count(player, Material.EMERALD));
+        assertFalse(data.isPurchased(b));
+        assertTrue(firedEvents(BiomePurchasedEvent.class).isEmpty());
+    }
+
     @Test
     void testPurchaseVaultOnMainThreadDoesNotUseScheduler() {
         BiomesObject b = purchasable();
