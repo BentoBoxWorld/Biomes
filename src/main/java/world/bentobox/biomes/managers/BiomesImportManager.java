@@ -24,6 +24,8 @@ import org.jetbrains.annotations.NotNull;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import world.bentobox.bentobox.api.addons.GameModeAddon;
@@ -176,6 +178,9 @@ public class BiomesImportManager
         int biomeCount;
         int bundleCount;
 
+        this.skippedBiomes.clear();
+        this.unknownItems.clear();
+
         if (config.isConfigurationSection("biomes"))
         {
             biomeCount = this.importBiomes(
@@ -196,6 +201,8 @@ public class BiomesImportManager
         {
             bundleCount = 0;
         }
+
+        this.logSkipped(gameMode);
 
         if (user != null)
         {
@@ -229,16 +236,21 @@ public class BiomesImportManager
                 continue;
             }
 
+            // Read biome. A template can name biomes from a newer Minecraft version than this server runs, so
+            // an unknown biome is skipped: replacing it with THE_VOID would let players turn their island into void.
+            String biomeName = details.getString("biome", "");
+            Biome b = biomeName.isBlank() ? null : Registry.BIOME.match(biomeName);
+
+            if (b == null && !biomeName.isBlank())
+            {
+                this.skippedBiomes.add(biomeId + " (" + biomeName + ")");
+                continue;
+            }
+
             BiomesObject biomesObject = new BiomesObject();
             biomesObject.setUniqueId(Utils.sanitizeInput(prefix + biomeId.toLowerCase()));
-
-            // Read biome or replace it with VOID
-            Biome b = Registry.BIOME.match(details.getString("biome", ""));
-            if (b != null) {
-                biomesObject.setBiome(b);
-            } else {
-                biomesObject.setBiome(Biome.THE_VOID);
-            }
+            // No biome given at all: keep the old fallback.
+            biomesObject.setBiome(b == null ? Biome.THE_VOID : b);
             // Read environment or replace with Normal
             biomesObject.setEnvironment(
                 Enums.getIfPresent(World.Environment.class, details.getString("environment", "").toUpperCase()).
@@ -268,7 +280,8 @@ public class BiomesImportManager
             }
 
             // Read Icon
-            biomesObject.setIcon(ItemParser.parse(details.getString("icon"), new ItemStack(Material.PAPER)));
+            ItemStack biomeIcon = this.parseItem(details.getString("icon"));
+            biomesObject.setIcon(biomeIcon == null ? new ItemStack(Material.PAPER) : biomeIcon);
             // Read Order
             biomesObject.setOrder(details.getInt("order", -1));
             // Set deployment.
@@ -297,7 +310,7 @@ public class BiomesImportManager
                 final List<ItemStack> items = new ArrayList<>();
 
                 unlockSection.getStringList("items").forEach(text -> {
-                    ItemStack item = ItemParser.parse(text);
+                    ItemStack item = this.parseItem(text);
 
                     if (item != null)
                     {
@@ -331,7 +344,7 @@ public class BiomesImportManager
                 final List<ItemStack> items = new ArrayList<>();
 
                 changeSection.getStringList("items").forEach(text -> {
-                    ItemStack item = ItemParser.parse(text);
+                    ItemStack item = this.parseItem(text);
 
                     if (item != null)
                     {
@@ -353,6 +366,79 @@ public class BiomesImportManager
         }
 
         return size;
+    }
+
+
+    /**
+     * Parses an item from a template, skipping one whose material this server does not have.
+     * <p>
+     * Templates can list items from a newer Minecraft version than the server runs. BentoBox's {@link ItemParser}
+     * logs an error for each of them, so a plain {@code MATERIAL} or {@code MATERIAL:...} entry is checked first and
+     * an unknown material is noted for {@link #logSkipped(GameModeAddon)} instead. Any other format is passed to
+     * {@link ItemParser} unchanged.
+     * </p>
+     *
+     * @param text the item text from the template
+     * @return the item, or {@code null} if there is none or it could not be parsed
+     */
+    private @Nullable ItemStack parseItem(@Nullable String text)
+    {
+        if (text == null || text.isBlank())
+        {
+            return null;
+        }
+
+        String unknown = unknownMaterial(text);
+
+        if (unknown != null)
+        {
+            this.unknownItems.add(unknown);
+            return null;
+        }
+
+        return ItemParser.parse(text);
+    }
+
+
+    /**
+     * @param text the item text from a template
+     * @return the material name if the text starts with a plain upper-case material name that this server does not
+     * have, otherwise {@code null}
+     */
+    static @Nullable String unknownMaterial(String text)
+    {
+        Matcher matcher = PLAIN_MATERIAL.matcher(text.trim());
+
+        if (!matcher.lookingAt())
+        {
+            return null;
+        }
+
+        String name = matcher.group(1);
+        return Material.matchMaterial(name) == null ? name : null;
+    }
+
+
+    /**
+     * Logs, in one line each, the template biomes and items this server does not have.
+     *
+     * @param gameMode the game mode the template was imported into
+     */
+    private void logSkipped(GameModeAddon gameMode)
+    {
+        String gameModeName = gameMode.getDescription().getName();
+
+        if (!this.skippedBiomes.isEmpty())
+        {
+            this.addon.log("Skipped " + this.skippedBiomes.size() + " template biome(s) for " + gameModeName +
+                " that this server version does not have: " + String.join(", ", this.skippedBiomes));
+        }
+
+        if (!this.unknownItems.isEmpty())
+        {
+            this.addon.log("Ignored template item(s) for " + gameModeName +
+                " that this server version does not have: " + String.join(", ", this.unknownItems));
+        }
     }
 
 
@@ -400,7 +486,7 @@ public class BiomesImportManager
                 }
 
                 // Read icon
-                ItemStack icon = ItemParser.parse(details.getString("icon"));
+                ItemStack icon = this.parseItem(details.getString("icon"));
                 generatorBundle.setBundleIcon(icon == null ? new ItemStack(Material.PAPER) : icon);
                 // Read generators
                 generatorBundle.setBiomeObjects(
@@ -936,4 +1022,19 @@ public class BiomesImportManager
      * Variable stores biomesTemplate.yml location
      */
     private final File biomesFile;
+
+    /**
+     * A plain {@code MATERIAL} or {@code MATERIAL:...} item entry.
+     */
+    private static final Pattern PLAIN_MATERIAL = Pattern.compile("([A-Z0-9_]+)(?::|$)");
+
+    /**
+     * Template biomes skipped in the current import because this server does not have their biome.
+     */
+    private final List<String> skippedBiomes = new ArrayList<>();
+
+    /**
+     * Item materials in the current import that this server does not have.
+     */
+    private final Set<String> unknownItems = new TreeSet<>();
 }

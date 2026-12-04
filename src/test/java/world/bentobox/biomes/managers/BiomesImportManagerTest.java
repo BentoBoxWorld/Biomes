@@ -4,9 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.File;
@@ -20,6 +24,7 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.inventory.ItemFactory;
 import org.bukkit.block.Biome;
@@ -301,15 +306,20 @@ class BiomesImportManagerTest {
     }
 
     /**
-     * Test that invalid biomes are handled
+     * A biome this server does not have, such as one from a newer Minecraft version, is skipped instead of being
+     * imported as THE_VOID, and one line names it.
      */
     @Test
-    void testInvalidBiomeHandling() throws Exception {
+    void testInvalidBiomeIsSkipped() throws Exception {
         String yaml = "biomes:\n" +
             "  invalid_biome:\n" +
             "    biome: INVALID_BIOME_NAME\n" +
             "    environment: NORMAL\n" +
-            "    name: 'Invalid'\n";
+            "    name: 'Invalid'\n" +
+            "    icon: NOT_A_REAL_ITEM\n" +
+            "  plains:\n" +
+            "    biome: PLAINS\n" +
+            "    environment: NORMAL\n";
 
         File yamlFile = new File(addon.getDataFolder(), "test_invalid.yml");
         Files.write(yamlFile.toPath(), yaml.getBytes(StandardCharsets.UTF_8));
@@ -317,9 +327,57 @@ class BiomesImportManagerTest {
         capturedBiomes.clear();
         manager.importFile(null, world, "test_invalid");
 
-        assertTrue(capturedBiomes.size() > 0, "Invalid biome should still be processed");
+        assertEquals(1, capturedBiomes.size(), "Only the known biome should be imported");
+        assertEquals(Biome.PLAINS, capturedBiomes.get(0).getBiome());
+        verify(addon).log(contains("invalid_biome (INVALID_BIOME_NAME)"));
+        // The skipped entry's items are never read
+        verify(addon, never()).log(contains("NOT_A_REAL_ITEM"));
+    }
+
+    /**
+     * Items this server does not have are left out quietly, with one line naming them, and the rest still load.
+     */
+    @Test
+    void testUnknownItemsAreIgnored() throws Exception {
+        String yaml = "biomes:\n" +
+            "  plains:\n" +
+            "    biome: PLAINS\n" +
+            "    environment: NORMAL\n" +
+            "    icon: NOT_A_REAL_ICON\n" +
+            "    unlock:\n" +
+            "      level: 1\n" +
+            "      items:\n" +
+            "        - NOT_A_REAL_ITEM:12\n" +
+            "        - STONE:4\n" +
+            "    change:\n" +
+            "      cost: 10\n" +
+            "      items:\n" +
+            "        - NOT_A_REAL_ITEM:24\n";
+
+        File yamlFile = new File(addon.getDataFolder(), "test_unknown_items.yml");
+        Files.write(yamlFile.toPath(), yaml.getBytes(StandardCharsets.UTF_8));
+
+        capturedBiomes.clear();
+        manager.importFile(null, world, "test_unknown_items");
+
+        assertEquals(1, capturedBiomes.size());
         BiomesObject biome = capturedBiomes.get(0);
-        assertEquals(Biome.THE_VOID, biome.getBiome(), "Invalid biome should default to THE_VOID");
+        assertEquals(Material.PAPER, biome.getIcon().getType(), "Unknown icon falls back to paper");
+        assertEquals(1, biome.getUnlockItems().size());
+        assertEquals(Material.STONE, biome.getUnlockItems().get(0).getType());
+        assertTrue(biome.getItemCost().isEmpty(), "Unknown change item is left out");
+        verify(addon).log(contains("NOT_A_REAL_ICON, NOT_A_REAL_ITEM"));
+    }
+
+    @Test
+    void testUnknownMaterial() {
+        assertEquals("NOT_A_REAL_ITEM", BiomesImportManager.unknownMaterial("NOT_A_REAL_ITEM"));
+        assertEquals("NOT_A_REAL_ITEM", BiomesImportManager.unknownMaterial("NOT_A_REAL_ITEM:12"));
+        assertNull(BiomesImportManager.unknownMaterial("STONE"));
+        assertNull(BiomesImportManager.unknownMaterial("STONE:12"));
+        // Formats other than a plain upper-case material are left to ItemParser
+        assertNull(BiomesImportManager.unknownMaterial("minecraft:not_a_real_item"));
+        assertNull(BiomesImportManager.unknownMaterial("NOT_A_REAL_ITEM[custom_name='x']"));
     }
 
     /**
