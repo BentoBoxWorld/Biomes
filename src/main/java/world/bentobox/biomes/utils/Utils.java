@@ -43,6 +43,11 @@ import world.bentobox.biomes.database.objects.BiomesObject;
 public class Utils
 {
     /**
+     * Key of the Ice Caves biome, added in Minecraft 26.4.
+     */
+    private static final String ICE_CAVES = "ice_caves";
+
+    /**
      * Decimal format used to display double values with up to 3 decimal places.
      * ThreadLocal is used because DecimalFormat is not thread-safe.
      */
@@ -490,8 +495,9 @@ public class Utils
      * @return {@code true} if I think it is cave biome, {@code false} otherwise.
      */
     public static boolean isCaveBiome(Biome biome) {
+        // Ice Caves (26.4) is matched by key: the Biome.ICE_CAVES field does not exist on older servers.
         return (biome == Biome.LUSH_CAVES || biome == Biome.DRIPSTONE_CAVES || biome == Biome.DEEP_DARK
-                || biome == Biome.SULFUR_CAVES);
+                || biome == Biome.SULFUR_CAVES || ICE_CAVES.equals(biome.getKey().getKey()));
     }
 
 

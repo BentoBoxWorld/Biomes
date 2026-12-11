@@ -582,6 +582,24 @@ biomes:
       cost: 1000
       items:
         - SULFUR:32
+  # Ice Crystals, Icicles, Brittle Ice, Frostbite (added in 26.4)
+  ice_caves:
+    biome: ICE_CAVES
+    environment: NORMAL
+    name: '<white><bold> 얼음 동굴'
+    description: |-
+      <gray> 얼음 결정이 반짝이고
+      <gray> 고드름이 매달린 얼어붙은 동굴.
+      <gray> 깨지기 쉬운 얼음은
+      <gray> 밟으면 금이 가니 조심하라.
+    icon: ICE_CRYSTAL
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 1100
+      items:
+        - ICE_CRYSTAL:32
   # Slime, Blue Orchid, Witch Huts
   swamp:
     biome: SWAMP
