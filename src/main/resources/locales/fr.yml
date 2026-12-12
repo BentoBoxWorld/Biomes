@@ -66,10 +66,10 @@ biomes:
         description: "<gray> Modifie le biome par range."
       reduce:
         name: "<white><bold> Réduire"
-        description: "<gray> Réduire de <yellow> [nombre]"
+        description: "<gray> Réduire de <yellow> [number]"
       increase:
         name: "<white><bold> Augmenter"
-        description: "<gray> Augmenter de <yellow> [nombre]"
+        description: "<gray> Augmenter de <yellow> [number]"
       accept:
         name: "<white><bold> Appliquer les changement"
         description: |-
@@ -251,7 +251,7 @@ biomes:
         description: |-
           <gray> Permet de modifier le coût de
           <gray> déverrouiller ce biome.
-        value: "<gray> Coût actuel : <yellow> [nombre] $"
+        value: "<gray> Coût actuel : <yellow> [number] $"
       unlock_items:
         name: "<white><bold> Items"
         description: |-
@@ -266,7 +266,7 @@ biomes:
           <gray> Permet de changer le
           <gray> niveau d'île requis
           <gray> pour déverrouiller ce biome.
-        value: "<gray> Niveau actuel : <yellow> [nombre]"
+        value: "<gray> Niveau actuel : <yellow> [number]"
       change_cost:
         name: "<white><bold> Coût"
         description: |-
@@ -384,7 +384,7 @@ biomes:
           <gray> Peut se produire sur de très grandes
           <gray> îles ou serveurs sous
           <gray> énorme charge.
-        value: "<gray> Délai d'attente après : <yellow> [nombre] min"
+        value: "<gray> Délai d'attente après : <yellow> [number] min"
       parallel_updates:
         name: "<white><bold> Mises à jour parallèles"
         description: |-
@@ -496,7 +496,7 @@ biomes:
         description: |-
           <gray> Modifier l'affichage du lot
           <gray> nom.
-        value: "<yellow> Valeur actuelle : <reset>[ensemble]"
+        value: "<yellow> Valeur actuelle : <reset>[bundle]"
       bundle_icon:
         name: "<white><bold> Modifier l'icône"
         description: "<gray> Modifier l'icône du groupe."
@@ -620,7 +620,7 @@ biomes:
             [money]
             [level]
             [permissions]
-          money: "<gray> Coût de déverrouillage : <yellow> [nombre] $"
+          money: "<gray> Coût de déverrouillage : <yellow> [number] $"
           level: |-
             <gray> Nécessite d'atteindre <yellow> [nombre]
             <gray> au niveau de l'île.
@@ -647,7 +647,7 @@ biomes:
               <aqua><italic> son prix.
             static: "<aqua><italic> Standart changer le prix."
           money: "<gray> Coût : <yellow> $[number]"
-          item-single: "<gray> Article : [color] [number] x [item]"
+          item-single: "<gray> Objet : [color] [number] x [item]"
           item-title: "<gray> Items:"
           item-list: "<gray> - [color] [number] x [item]"
           number-of-usage: |-
@@ -687,15 +687,15 @@ biomes:
     not-valid-value: "<red> Le nombre donné [value] n'est pas valide. Elle doit être
       supérieure à [min] et inférieure à [max] !"
     data-removed: "<green> Les biomes choisis sont supprimés du [gamemode]."
-    confirm-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer [number]
+    confirm-deletion: "<yellow> Veuillez confirmer que tu souhaitez supprimer [number]
       biomes avec des noms : [value]."
     user-data-removed: "<green> Toutes les données utilisateur pour [gamemode] sont effacées
       de la base de données."
-    confirm-user-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez effacer
+    confirm-user-data-deletion: "<yellow> Veuillez confirmer que tu souhaitez effacer
       la base de données des utilisateurs pour [gamemode]."
     all-data-removed: "<green> Toutes les données d'extension pour [gamemode] sont effacées
       de la base de données."
-    confirm-all-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez effacer les
+    confirm-all-data-deletion: "<yellow> Veuillez confirmer que tu souhaitez effacer les
       données d'extension pour [gamemode]."
     write-name: "<yellow> Saisissez un nom."
     new-object-created: "<green> Un nouvel objet pour [gamemode] est créé."
@@ -708,7 +708,7 @@ biomes:
     start-downloading: "<green> Début du téléchargement et de l'importation de la bibliothèque
       Biomes."
     written-text: "<green> Saisir du texte :"
-    confirm-data-replacement: "<yellow> Veuillez confirmer que vous souhaitez remplacer
+    confirm-data-replacement: "<yellow> Veuillez confirmer que tu souhaitez remplacer
       vos données actuelles par de nouvelles."
     new-data-imported: "<green> Succès, de nouvelles données pour [gamemode] ont été importées."
     exported-file-name: "<yellow> Saisissez un nom de fichier pour le fichier de base de données exporté."
@@ -718,34 +718,34 @@ biomes:
     write-search: "<yellow> Saisissez une valeur de recherche."
     search-updated: "<green> Valeur de recherche mise à jour."
     invalid-biome: "<red> Certaines données stockées dans `[biome]` ne sont pas valides."
-    confirm-biome-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer [biome]
+    confirm-biome-deletion: "<yellow> Veuillez confirmer que tu souhaitez supprimer [biome]
       de [gamemode]."
     biome-removed: "[biome] <green> est supprimé de [gamemode]."
-    confirm-island-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer
+    confirm-island-data-deletion: "<yellow> Veuillez confirmer que tu souhaitez supprimer
       les données de l'île [player]."
     island-data-removed: "[player] &une donnée d'île est supprimée."
-    confirm-biome-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer
+    confirm-biome-data-deletion: "<yellow> Veuillez confirmer que tu souhaitez supprimer
       tous les biomes de [gamemode]."
     biome-data-removed: Tous les biomes sont supprimés de [gamemode].
-    click-text-to-purchase: "<yellow> Vous avez débloqué <reset>[biome]<reset><yellow> ! Cliquez ici, pour
+    click-text-to-purchase: "<yellow> Tu as débloqué <reset>[biome]<reset><yellow> ! Cliquez ici, pour
       l'acheter."
-    click-text-to-set: "<yellow> Vous avez débloqué <reset>[biome]<reset><yellow> ! Cliquez ici pour l'utiliser."
+    click-text-to-set: "<yellow> Tu as débloqué <reset>[biome]<reset><yellow> ! Cliquez ici pour l'utiliser."
   messages:
-    biome-not-unlocked: "[biome] <reset><red> n'est pas déverrouillé. Vous ne pouvez pas l'utiliser."
-    biome-not-purchased: "<red> Vous ne pouvez pas utiliser <reset>[biome]<reset><red>. Vous devez
+    biome-not-unlocked: "[biome] <reset><red> n'est pas déverrouillé. Tu ne peux pas l'utiliser."
+    biome-not-purchased: "<red> Tu ne peux pas utiliser <reset>[biome]<reset><red>. Tu dois
       l'acheter."
-    biome-cannot-be-unlocked: "<red> Vous ne pouvez pas déverrouiller <reset>[biome]<reset><red>."
+    biome-cannot-be-unlocked: "<red> Tu ne peux pas déverrouiller <reset>[biome]<reset><red>."
     biome-already-purchased: "<red> Vous avez déjà acheté <reset>[biome]<reset><red>."
     island-level-not-reached: "[biome] <red> nécessite d'avoir au moins le niveau de
       l'île : [number]."
     missing-permission: "[biome] <red> nécessite d'avoir la permission : [permission]."
-    no-credits-buy: "<red> Vous n'avez pas assez de crédits pour acheter <reset>[biome]<reset><red>.
+    no-credits-buy: "<red> Tu n'as pas assez de crédits pour acheter <reset>[biome]<reset><red>.
       Cela coûte [number]."
-    no-credits-buy-bank: "<red> Vous n'avez pas assez de crédits sur votre compte bancaire
+    no-credits-buy-bank: "<red> Tu n'as pas assez de crédits sur ton compte bancaire
       pour acheter <reset>[biome]<reset><red>. Cela coûte [number]."
-    no-items-buy: "<red> Vous n'avez pas assez d'articles pour acheter <reset>[biome]<reset><red>.
+    no-items-buy: "<red> Tu n'as pas assez d'articles pour acheter <reset>[biome]<reset><red>.
       Il nécessite [items]."
-    biome-purchased: "<yellow> Vous avez acheté <reset>[biome]."
+    biome-purchased: "<yellow> Tu as acheté <reset>[biome]."
     import-count: "<yellow> Importation de [biomes] biomes et de [bundles] bundles."
     start-downloading: "<yellow> Lancer le téléchargement de la bibliothèque."
     update-start: "<yellow>Mise à Jour du Biome commencée"
@@ -768,15 +768,15 @@ biomes:
     no-biomes-admin: "<red>Les biomes ne sont pas mis en œuvre dans le monde actuel!
       Vous devriez utiliser <dark_purple>/[commande]<red> pour les ajouter!"
     no-biomes: "<red>Les biomes ne sont pas mis en œuvre dans le monde actuel!"
-    no-rank: "<red>Vous n'avez pas le rang pour le faire."
+    no-rank: "<red>Tu n'as pas le rang pour le faire."
     not-enough-level: "<red>Votre niveau d'île est trop petit. Biome nécessite le niveau
       [number]"
-    not-enough-money: "<red>Vous n'avez pas assez d'argent. Changer le biome nécessite
+    not-enough-money: "<red>Tu n'as pas assez d'argent. Changer le biome nécessite
       [number] Pièces d'or"
-    not-enough-money-bank: "<red> Votre compte bancaire n'a pas assez de crédits. Le
+    not-enough-money-bank: "<red> ton compte bancaire n'a pas assez de crédits. Le
       changement de biome coûte [nombre] $."
     not-enough-items: "<red> Ce biome change le coût [items]."
-    admin-not-on-island: "<red>Vous n'êtes pas sur l'île de [user]."
+    admin-not-on-island: "<red>Tu n'es pas sur l'île de [user]."
     incorrect-object: "<red>Impossible de trouver un biome avec un ID donné <light_purple>'[biome]'."
     missing-biome: "<red>Le biome n'est pas défini."
     incorrect-mode: "<red>La valeur <light_purple>'[mode]'<red> n'est pas valide. Les valeurs valides
@@ -788,8 +788,8 @@ biomes:
     not-a-gamemode-world: "<red> World [world] n'est pas un monde GameModeAddon."
     file-exist: "<red> Le fichier avec le nom [file] existe déjà. Choisissez un nom différent."
     no-library-entries: "<red> Impossible de trouver des entrées de bibliothèque valides."
-    not-unlocked: "<red> Vous n'avez pas débloqué ce biome."
-    not-purchased: "<red> Vous n'avez pas acheté ce biome."
+    not-unlocked: "<red> Tu n'as pas débloqué ce biome."
+    not-purchased: "<red> Tu n'as pas acheté ce biome."
     timeout: "<red> Changement de biome à court de temps. Il est possible que la zone
       sélectionnée soit trop grande ou que le serveur soit occupé."
     failed: "<red> Le serveur a rencontré des problèmes lors du changement de biome."
