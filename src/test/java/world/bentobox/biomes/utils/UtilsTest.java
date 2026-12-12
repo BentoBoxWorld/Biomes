@@ -18,6 +18,7 @@ import java.util.Set;
 
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.inventory.ItemStack;
@@ -460,6 +461,14 @@ class UtilsTest extends CommonTestSetup {
         assertTrue(Utils.isCaveBiome(Biome.LUSH_CAVES));
         assertTrue(Utils.isCaveBiome(Biome.DRIPSTONE_CAVES));
         assertFalse(Utils.isCaveBiome(Biome.PLAINS));
+    }
+
+    @Test
+    void testIsCaveBiomeIceCaves() {
+        // Ice Caves (26.4) is not in the test server's API, so a mock stands in for it.
+        Biome iceCaves = mock(Biome.class);
+        when(iceCaves.getKey()).thenReturn(NamespacedKey.minecraft("ice_caves"));
+        assertTrue(Utils.isCaveBiome(iceCaves));
     }
 
     @Test

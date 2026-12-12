@@ -597,6 +597,25 @@ biomes:
       cost: 1000
       items:
         - SULFUR:32
+  # Ice Crystals, Icicles, Brittle Ice, Frostbite (added in 26.4)
+  ice_caves:
+    biome: ICE_CAVES
+    environment: NORMAL
+    name: '<white><bold> Eishöhlen'
+    description: |-
+      <gray> Gefrorene Höhlen, in denen
+      <gray> Eiskristalle funkeln und
+      <gray> Eiszapfen hängen. Vorsicht:
+      <gray> Brüchiges Eis knackt unter
+      <gray> den Füßen.
+    icon: ICE_CRYSTAL
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 1100
+      items:
+        - ICE_CRYSTAL:32
   # Slime, Blue Orchid, Witch Huts
   swamp:
     biome: SWAMP
