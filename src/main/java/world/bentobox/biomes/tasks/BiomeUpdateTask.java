@@ -248,6 +248,23 @@ public class BiomeUpdateTask
 
 
     /**
+     * Minecraft 26.4 stores a biome for every block. Older versions store one for each 4x4x4 cell, so there it is
+     * enough to set one block of the cell.
+     *
+     * @param minecraftVersion the Minecraft version, like 26.4.1 or 1.21.11
+     * @return the distance between the blocks whose biome must be set
+     */
+    static int biomeStep(String minecraftVersion)
+    {
+        String[] parts = minecraftVersion.split("[^0-9]+");
+        int year = Integer.parseInt(parts[0]);
+        int drop = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+
+        return year > 26 || year == 26 && drop >= 4 ? 1 : 4;
+    }
+
+
+    /**
      * This method changes biome for given chunk.
      *
      * @param chunkData the chunk data
@@ -263,15 +280,16 @@ public class BiomeUpdateTask
         }
 
         boolean changeOceanBiomes = this.addon.getSettings().isChangeOceanBiomes();
+        int step = biomeStep(Bukkit.getMinecraftVersion());
 
         for (int x = chunkData.minX();
-                x <= chunkData.maxX(); x += 4)
+                x <= chunkData.maxX(); x += step)
         {
             for (int z = chunkData.minZ();
-                    z <= chunkData.maxZ(); z += 4)
+                    z <= chunkData.maxZ(); z += step)
             {
                 for (int y = chunkData.minY();
-                        y <= chunkData.maxY(); y += 4)
+                        y <= chunkData.maxY(); y += step)
                 {
                     // Skip ocean biomes if the setting is disabled.
                     if (!changeOceanBiomes && OCEAN_BIOMES.contains(this.world.getBiome(x, y, z)))
