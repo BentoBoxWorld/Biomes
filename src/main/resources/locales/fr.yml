@@ -3,430 +3,453 @@ biomes:
   commands:
     admin:
       main:
-        description: commande d'administration principale des biomes
+        description: "commande d'administration principale de Biomes"
       import:
-        parameters: "[overwrite]"
-        description: La commande Admin IMPORT permet d'importer des biomes à partir
-          de biomes.yml file. Ajouter «écraser» à la fin écrasera les biomes existants.
-        confirmation: Cela supprimera les biomes existants de [gamemode] et importera
-          de nouveaux biomes à partir du fichier modèle - veuillez confirmer
+        parameters: "<fichier>"
+        description: "importe des biomes"
+        confirmation: "Ça va supprimer les biomes existants de [gamemode] et importer les nouveaux biomes du fichier modèle - confirme, s'il te plaît"
       migrate:
-        description: migre les données stockées des biomes vers un nouveau format
+        description: "migre les données des biomes vers le nouveau format"
       set:
-        description: La commande Admin SET permet de changer le biome de l’île de
-          <player>. <type> et <size> n'est pas requis.
-        parameters: "<player> <biome> [<type>] [<size>]"
+        description: "change le biome pour le joueur"
+        parameters: "<joueur> <biome-id> [mode] [size]"
       unlock:
-        description: déverrouille le biome pour le joueur sans vérification. L'ajout
-          de "true" à la fin le marquera comme acheté.
-        parameters: "<player> <biome-id> [true]"
+        description: "débloque le biome pour le joueur sans aucune vérification. Ajoute `true` à la fin pour le marquer comme acheté."
+        parameters: "<joueur> <biome-id> [true]"
       clear-queue:
-        description: efface la file d'attente de mise à jour du biome
+        description: "vide la file d'attente des changements de biome"
     player:
       main:
-        description: ouvre l'interface graphique de sélection des biomes
+        description: "ouvre le menu de sélection des biomes"
       set:
-        description: change le biome pour le joueur
+        description: "change le biome pour le joueur"
         parameters: "<biome-id> [mode] [size]"
       buy:
-        description: achète le biome demandé
+        description: "achète le biome demandé"
         parameters: "<biome-id>"
       info:
-        description: envoie un message de chat avec une description détaillée du biome
+        description: "envoie dans le chat une description détaillée du biome"
         parameters: "<biome-id>"
   gui:
     titles:
       player-panel: "<black><bold> Choisir un biome"
       buy-panel: "<black><bold> Acheter un biome"
-      advanced-panel: "<black><bold> Mode de mise à jour"
-      admin-panel: "<black><bold> Interface graphique d'administration"
+      advanced-panel: "<black><bold> Mode de changement"
+      admin-panel: "<black><bold> Menu admin"
       settings: "<black><bold> Paramètres"
       library: "<black><bold> Bibliothèque"
       manage-biomes: "<black><bold> Gérer les biomes"
-      manage-bundles: "<black><bold> Gérer les groupes"
+      manage-bundles: "<black><bold> Gérer les lots"
       manage-islands: "<black><bold> Gérer les données des îles"
-      edit-biome: "<black><bold> Modifier le biome : [biome]"
-      edit-bundle: "<black><bold> Modifier l'ensemble : [bundle]"
-      edit-island: "<black><bold> Modifier l'île : [island]"
-      environment-selector: "<black><bold> Sélectionner l'environnement"
-      biome-selector: "<black><bold> Sélectionner un biome"
-      bundle-selector: "<black><bold> Sélectionner l'ensemble"
-      item-selector: "<black><bold> Sélectionner les éléments"
+      edit-biome: "<black><bold> Modifier le biome : [biome]"
+      edit-bundle: "<black><bold> Modifier le lot : [bundle]"
+      edit-island: "<black><bold> Modifier l'île : [island]"
+      environment-selector: "<black><bold> Choisir la dimension"
+      biome-selector: "<black><bold> Choisir un biome"
+      bundle-selector: "<black><bold> Choisir un lot"
+      item-selector: "<black><bold> Choisir des objets"
     buttons:
       island:
-        name: "<white><bold> île"
+        name: "<white><bold> Île"
         description: |-
-          <gray> Change le biome dans son ensemble
-          <gray> île.
+          <gray> Change le biome sur
+          <gray> toute l'île.
       chunk:
         name: "<white><bold> Chunk"
-        description: "<gray> Modifie le biome par tranches."
+        description: |-
+          <gray> Change le biome par chunks.
       range:
-        name: "<white><bold> Range"
-        description: "<gray> Modifie le biome par range."
+        name: "<white><bold> Rayon"
+        description: |-
+          <gray> Change le biome dans un rayon.
       reduce:
         name: "<white><bold> Réduire"
-        description: "<gray> Réduire de <yellow> [nombre]"
+        description: |-
+          <gray> Réduire de <yellow> [number]
       increase:
         name: "<white><bold> Augmenter"
-        description: "<gray> Augmenter de <yellow> [nombre]"
+        description: |-
+          <gray> Augmenter de <yellow> [number]
       accept:
-        name: "<white><bold> Appliquer les changement"
+        name: "<white><bold> Appliquer le changement"
         description: |-
           <gray> Change le biome en <yellow> [biome]
 
-          <gray> Mode de mise à jour : <yellow> [mode]
-          <gray> Plage de mise à jour : <yellow> [number]
+          <gray> Mode de changement : <yellow> [mode]
+          <gray> Rayon de changement : <yellow> [number]
       return:
         name: "<white><bold> Retour"
-        description: "<gray> Retour au menu précèdent."
+        description: |-
+          <gray> Revenir au menu précédent.
       previous:
         name: "<white><bold> Page précédente"
-        description: "<gray> Passer à <yellow> [number] <gray> page"
+        description: |-
+          <gray> Aller à la page <yellow> [number]
       next:
         name: "<white><bold> Page suivante"
-        description: "<gray> Passer à <yellow> [number] <gray> page"
+        description: |-
+          <gray> Aller à la page <yellow> [number]
       quit:
-        name: "<white><bold> Quittez"
-        description: "<gray> Sortir du GUI."
+        name: "<white><bold> Quitter"
+        description: |-
+          <gray> Fermer le menu.
       save:
-        name: "<white><bold> Sauvegarder"
-        description: "<gray> Sauvegarder les changements et revenir."
+        name: "<white><bold> Enregistrer"
+        description: |-
+          <gray> Enregistrer les changements et revenir.
       cancel:
         name: "<white><bold> Annuler"
-        description: "<gray> Annuler les changements et revenir"
-      search:
-        name: "<white><bold> Chercher"
         description: |-
-          <gray> Permet de rechercher un
-          <gray> élément avec entrée
-          <gray> valeur de texte.
-        search: "<aqua> Valeur : [value]"
+          <gray> Annuler les changements et revenir.
+      search:
+        name: "<white><bold> Rechercher"
+        description: |-
+          <gray> Permet de rechercher
+          <gray> un élément à partir
+          <gray> d'un texte.
+        search: "<aqua> Valeur : [value]"
       buy:
         name: "<white><bold> Acheter"
-        description: "<gray> Acheter un nouveau biome."
+        description: |-
+          <gray> Acheter un nouveau biome.
       manage_islands:
         name: "<white><bold> Gérer les îles"
         description: |-
-          <gray> Permet de gérer l'îlot
-          <gray> données.
+          <gray> Gérer les données
+          <gray> des îles.
       manage_biomes:
         name: "<white><bold> Gérer les biomes"
         description: |-
-          <gray> Permet de gérer les biomes
-          <gray> données.
+          <gray> Gérer les données
+          <gray> des biomes.
       manage_bundles:
-        name: "<white><bold> Gérer les groupes"
+        name: "<white><bold> Gérer les lots"
         description: |-
-          <gray> Permet de gérer les bundles
-          <gray> données.
+          <gray> Gérer les données
+          <gray> des lots.
       settings:
         name: "<white><bold> Paramètres"
         description: |-
-          <gray> Permet de changer certains
-          <gray> paramètres supplémentaires.
+          <gray> Modifier certains
+          <gray> paramètres de l'addon.
       import_template:
         name: "<white><bold> Importer un modèle"
         description: |-
-          <gray> Importer un modèle
-          <gray> fichier situé à l'intérieur du
-          <gray> répertoire d'extensions.
+          <gray> Importer le fichier
+          <gray> modèle qui se trouve dans
+          <gray> le dossier de l'addon.
       web_library:
-        name: "<white><bold> Bibliothèque Web"
+        name: "<white><bold> Bibliothèque en ligne"
         description: |-
-          <gray> Accéder au Web
-          <gray> bibliothèque qui contient
-          <gray> biomes partagés.
+          <gray> Accéder à la bibliothèque
+          <gray> en ligne de biomes
+          <gray> partagés.
       export_from_database:
         name: "<white><bold> Exporter la base de données"
         description: |-
           <gray> Exporter la base de données
-          <gray> dans un seul fichier situé dans
-          <gray> le répertoire des addons.
+          <gray> dans un seul fichier, placé
+          <gray> dans le dossier de l'addon.
       import_to_database:
-        name: "<white><bold> Importer la base de données"
+        name: "<white><bold> Importer une base de données"
         description: |-
-          <gray> Importer une base de données depuis
-          <gray> un fichier situé dans l'addon
-          <gray> répertoire.
+          <gray> Importer une base de données
+          <gray> depuis un fichier placé dans
+          <gray> le dossier de l'addon.
       wipe_islands_data:
-        name: "<white><bold> Effacer la base de données de l'île"
+        name: "<white><bold> Vider la base de données des îles"
         description: |-
-          <gray> Effacer toutes les données utilisateur des biomes
-          <gray> pour ce mode de jeu.
+          <gray> Effacer toutes les données
+          <gray> joueurs de Biomes pour
+          <gray> ce mode de jeu.
       wipe_biomes_data:
-        name: "<white><bold> Effacer la base de données des biomes"
+        name: "<white><bold> Vider la base de données des biomes"
         description: |-
-          <gray> Effacer tous les biomes et bundles
-          <gray> données pour ce mode de jeu.
+          <gray> Effacer tous les biomes et
+          <gray> tous les lots de ce mode de jeu.
       add_biome:
         name: "<white><bold> Ajouter un biome"
         description: |-
-          <gray> Crée un nouveau biome qui
-          <gray> joueurs peuvent utiliser en utilisant
-          <gray> panneaux utilisateur.
+          <gray> Crée un nouveau biome que
+          <gray> les joueurs pourront choisir
+          <gray> dans leurs menus.
       remove_biome:
         name: "<white><bold> Supprimer un biome"
         description: |-
-          <gray> Supprime les biomes sélectionnés
-          <gray> à partir des panneaux d'utilisateurs.
-        title: "<yellow> Selectionner un biome:"
+          <gray> Retire les biomes choisis
+          <gray> des menus des joueurs.
+        title: "<yellow> Biomes sélectionnés :"
         value: "<yellow> - [biome]"
       accept_selected:
-        name: "<white><bold> Accepter la sélection"
-        description: "<gray> Accepte les éléments sélectionnés."
-        title: "<yellow> Éléments sélectionnés :"
+        name: "<white><bold> Valider la sélection"
+        description: |-
+          <gray> Valide les éléments sélectionnés.
+        title: "<yellow> Éléments sélectionnés :"
         element: "<yellow> - [element]"
       environment_element:
         name: "<white><bold> [environment]"
-        description: "<gray> [description]."
+        description: |-
+          <gray> [description].
       properties:
         name: "<white><bold> Propriétés"
-        description: "<gray> Afficher les principales propriétés du biome."
+        description: |-
+          <gray> Voir les propriétés principales du biome.
       change_properties:
-        name: "<white><bold> Modifier les propriétés"
-        description: "<gray> Afficher les propriétés changeantes du biome."
+        name: "<white><bold> Propriétés de changement"
+        description: |-
+          <gray> Voir les propriétés liées au changement de biome.
       unlock_properties:
-        name: "<white><bold> Déverrouiller les propriétés"
-        description: "<gray> Afficher les propriétés de déverrouillage du biome."
+        name: "<white><bold> Propriétés de déblocage"
+        description: |-
+          <gray> Voir les propriétés liées au déblocage du biome.
       biome:
         name: "<white><bold> [biome]"
-        description: "<gray> Type de biome Minecraft."
-        value: "<gray> Biome ID: <yellow> [id]"
+        description: |-
+          <gray> Type de biome Minecraft.
+        value: "<gray> ID du biome : <yellow> [id]"
       name:
-        name: "<white><bold> Afficher le nom"
+        name: "<white><bold> Nom affiché"
         description: |-
-          <gray> Nom d'affichage du biome.
-          <gray> Prend en charge les codes de couleur.
-        value: "<gray> Valeur actuelle : <reset>[name]"
+          <gray> Nom affiché pour le biome.
+          <gray> Accepte les codes couleur.
+        value: "<gray> Valeur actuelle : <reset>[name]"
       deployed:
-        name: "<white><bold> déployé"
+        name: "<white><bold> Déployé"
         description: |-
-          <gray> Bascule si le biome est
+          <gray> Indique si le biome est
           <gray> accessible aux joueurs
-          <gray> ou pas.
-        enabled: "<dark_green> Activer"
-        disabled: "<red> Désactiver"
+          <gray> ou non.
+        enabled: "<dark_green> Activé"
+        disabled: "<red> Désactivé"
       environment:
         name: "<white><bold> Dimension"
         description: |-
-          <gray> Permet de limiter dans quelle
-          <gray> dimensionner le biome
+          <gray> Permet de limiter les
+          <gray> dimensions où le biome
           <gray> peut être appliqué.
         enabled: "<dark_green>"
         disabled: "<red>"
       icon:
-        name: "<white><bold> Icone"
+        name: "<white><bold> Icône"
         description: |-
-          <gray> Permet de changer d'icône
-          <gray> pour ce biome.
+          <gray> Change l'icône
+          <gray> de ce biome.
       order:
-        name: "<white><bold> Commande"
+        name: "<white><bold> Ordre"
         description: |-
-          <gray> Permet de changer l'ordre des
+          <gray> Change l'ordre des
           <gray> objets.
-          <gray> Objets avec des nombres égaux
-          <gray> seront commandés par leur
-          <gray> noms d'identification uniques.
-        value: "<gray> Commande en cours : <yellow> [number]"
+          <gray> À numéro égal, les objets
+          <gray> sont triés selon leur
+          <gray> identifiant unique.
+        value: "<gray> Ordre actuel : <yellow> [number]"
       description:
         name: "<white><bold> Description"
         description: |-
-          <gray> La description spécifique
-          <gray> pour le biome. La couleur
-          Les codes <gray> doivent lui être appliqués.
-        value: "<yellow> Description actuelle :"
-        none: "<gray> La description n'est pas définie."
+          <gray> La description propre
+          <gray> à ce biome. Les codes couleur
+          <gray> doivent y être appliqués.
+        value: "<yellow> Description actuelle :"
+        none: "<gray> Aucune description définie."
       unlock_permissions:
         name: "<white><bold> Permissions"
         description: |-
-          <gray> Permet de modifier le déverrouillage
-          <gray> autorisations pour cela
-          <gray> biome pour être accessible.
-        title: "<yellow> Permissions: "
+          <gray> Change les permissions
+          <gray> nécessaires pour
+          <gray> débloquer ce biome.
+        title: "<yellow> Permissions : "
         element: " <dark_gray> - [permission]"
-        none: "<gray> Les autorisations ne sont pas définies."
+        none: "<gray> Aucune permission définie."
       unlock_cost:
         name: "<white><bold> Coût"
         description: |-
-          <gray> Permet de modifier le coût de
-          <gray> déverrouiller ce biome.
-        value: "<gray> Coût actuel : <yellow> [nombre] $"
+          <gray> Change le coût pour
+          <gray> débloquer ce biome.
+        value: "<gray> Coût actuel : <yellow> [number]"
       unlock_items:
-        name: "<white><bold> Items"
+        name: "<white><bold> Objets"
         description: |-
-          <gray> Permet de modifier le déverrouillage
-          <gray> objets pour ce biome.
-        title: "<yellow> Items: "
+          <gray> Change les objets nécessaires
+          <gray> pour débloquer ce biome.
+        title: "<yellow> Objets : "
         element: " <dark_gray> - [number]x[item]"
-        none: "<gray> Les éléments ne sont pas définis."
+        none: "<gray> Aucun objet défini."
       unlock_level:
-        name: "<white><bold> Level"
+        name: "<white><bold> Niveau"
         description: |-
-          <gray> Permet de changer le
-          <gray> niveau d'île requis
-          <gray> pour déverrouiller ce biome.
-        value: "<gray> Niveau actuel : <yellow> [nombre]"
+          <gray> Change le niveau d'île
+          <gray> nécessaire pour
+          <gray> débloquer ce biome.
+        value: "<gray> Niveau actuel : <yellow> [number]"
       change_cost:
         name: "<white><bold> Coût"
         description: |-
-          <gray> Permet de modifier le coût de
-          <gray> en appliquant ce biome.
-        value: "<gray> Coût actuel : <yellow> [number] $"
+          <gray> Change le coût pour
+          <gray> appliquer ce biome.
+        value: "<gray> Coût actuel : <yellow> [number]"
       change_items:
-        name: "<white><bold> Items"
+        name: "<white><bold> Objets"
         description: |-
-          <gray> Permet de modifier les éléments
-          <gray> pour l'application de ce biome.
-        title: "<yellow> Items: "
+          <gray> Change les objets nécessaires
+          <gray> pour appliquer ce biome.
+        title: "<yellow> Objets : "
         element: " <dark_gray> - [number]x[item]"
-        none: "<gray> Les éléments ne sont pas définis."
+        none: "<gray> Aucun objet défini."
       change_type:
         name: "<white><bold> [type]"
         description: |-
-          <gray> Permet de changer le type de coût
-          <gray> pour l'application de ce biome.
+          <gray> Change le type de coût
+          <gray> pour appliquer ce biome.
         static:
-          name: Valeur statique
+          name: "Valeur fixe"
           description: |-
-            <gray> Le coût du changement de biome
-            <gray> ne change pas.
+            <gray> Le coût du changement
+            <gray> de biome ne bouge pas.
         per_block:
-          name: Par bloc
+          name: "Par bloc"
           description: |-
-            <gray> Le coût du changement de biome est
-            <gray> calculé par bloc.
+            <gray> Le coût du changement
+            <gray> de biome est calculé par bloc.
         per_usage:
-          name: Par utilisation
+          name: "Par utilisation"
           description: |-
-            <gray> Le coût du changement de biome est
-            <gray> augmenté après chaque
-            <gray> utilisation.
+            <gray> Le coût du changement
+            <gray> de biome augmente après
+            <gray> chaque utilisation.
         enabled: "<dark_green>"
         disabled: "<red>"
       change_increment:
-        name: "<white><bold> Incrémenter"
+        name: "<white><bold> Augmentation"
         description: |-
-          <gray> Permet de changer la
-          <gray> incrément par utilisation.
+          <gray> Change l'augmentation
+          <gray> appliquée à chaque utilisation.
         value: "<gray> Valeur actuelle : <yellow> [number]"
       biome-filter:
         name: "<white><bold> [filter]"
         description: |-
-          <gray> Basé sur le filtre biome
+          <gray> Filtre de biomes basé
           <gray> sur le wiki Minecraft.
-        lush: Biomes luxuriants
-        dry: Biomes secs
-        cold: Biomes froids
-        snowy: Biomes enneigés
-        ocean: Biomes océaniques
-        nether: Biomes du Néant
-        the_end: Les biomes de la fin
-        neutral: Biomes neutres
-        unused: Biomes inutilisés
+        lush: "Biomes luxuriants"
+        dry: "Biomes secs"
+        cold: "Biomes froids"
+        snowy: "Biomes enneigés"
+        aquatic: "Biomes océaniques"
+        nether: "Biomes du Nether"
+        the_end: "Biomes de l'End"
+        neutral: "Biomes neutres"
+        unused: "Biomes inutilisés"
+        warm: "Biomes chauds"
+        cave: "Biomes souterrains"
+        temperate: "Biomes tempérés"
       protection_range:
-        name: "<white><bold> Plage de protection"
+        name: "<white><bold> Zone de protection"
         description: |-
-          <gray> Permet de limiter dans le biome
-          <gray> changeant uniquement pour l'île
-          <gray> plage de protection au lieu de
-          <gray> changement de biome sur toute l'île.
+          <gray> Limite le changement de
+          <gray> biome à la zone protégée
+          <gray> de l'île au lieu de
+          <gray> changer toute l'île.
         enabled: "<dark_green> Activé"
-        disabled: "<red> désactivé"
+        disabled: "<red> Désactivé"
       reset:
         name: "<white><bold> Réinitialiser au changement de propriétaire"
         description: |-
-          <gray> Permet d'activer le biome de force
-          <gray> passer à celui par défaut,
-          <gray> si l'île change de propriétaire
-          <gray> et le nouveau propriétaire n'a pas
-          <gray> autorisation biome actuelle.
+          <gray> Remet de force le biome
+          <gray> par défaut si l'île change
+          <gray> de propriétaire et que le
+          <gray> nouveau propriétaire n'a pas
+          <gray> la permission du biome actuel.
         enabled: "<dark_green> Activé"
-        disabled: "<red> désactivé"
+        disabled: "<red> Désactivé"
       cool_down:
-        name: "<white><bold> Refroidissement du biome"
+        name: "<white><bold> Temps de recharge"
         description: |-
-          <gray> Permet de définir le nombre de
-          <gray> secondes entre les joueurs
-          <gray> peut à nouveau changer de biome.
-        value: "<gray> Refroidissement actuel : <yellow> [number]"
-        disabled: "<yellow> Le refroidissement est désactivé."
+          <gray> Nombre de secondes à
+          <gray> attendre avant qu'un joueur
+          <gray> puisse changer de biome à nouveau.
+        value: "<gray> Temps de recharge actuel : <yellow> [number]"
+        disabled: "<yellow> Le temps de recharge est désactivé."
       default_size:
-        name: "<white><bold> Plage par défaut"
+        name: "<white><bold> Rayon par défaut"
         description: |-
-          <gray> Permet de définir le nombre
-          <gray> sera utilisé lorsque le joueur
-          <gray> change de biome sans
-          <gray> en l'écrivant.
-        value: "<gray> Plage par défaut : <yellow> [number]"
+          <gray> Rayon utilisé quand un
+          <gray> joueur change de biome
+          <gray> sans préciser
+          <gray> de rayon.
+        value: "<gray> Rayon par défaut : <yellow> [number]"
       default_mode:
-        name: "<white><bold> Mode de mise à jour par défaut"
+        name: "<white><bold> Mode de changement par défaut"
         description: |-
-          <gray> Permet de définir la mise à jour par défaut
-          <gray> lorsque les joueurs ne l'ont pas fait
-          <gray> le fournir.
+          <gray> Mode de changement utilisé
+          <gray> quand les joueurs n'en
+          <gray> précisent pas.
         enabled: "<dark_green>"
         disabled: "<red>"
       unlock_notify:
-        name: "<white><bold> Notifier au déverrouillage"
+        name: "<white><bold> Notifier au déblocage"
         description: |-
-          <gray> Un message sera envoyé
-          <gray> à un utilisateur lorsqu'il déverrouille
+          <gray> Un message est envoyé
+          <gray> au joueur quand il débloque
           <gray> un nouveau biome.
-        enabled: "<aqua> La notification au déverrouillage est <green> activée <aqua>."
-        disabled: "<aqua> La notification au déverrouillage est <red> désactivée <aqua>."
+        enabled: |-
+          <aqua> La notification au déblocage est <green> activée <aqua>.
+        disabled: |-
+          <aqua> La notification au déblocage est <red> désactivée <aqua>.
       change_timeout:
-        name: "<white><bold> Délai d'attente pour le changement"
+        name: "<white><bold> Délai maximal du changement"
         description: |-
-          <gray> Permet de définir après combien
-          & 7 minutes de mise à jour du biome
-          <gray> sera terminé.
-          <gray> Peut se produire sur de très grandes
-          <gray> îles ou serveurs sous
-          <gray> énorme charge.
-        value: "<gray> Délai d'attente après : <yellow> [nombre] min"
+          <gray> Nombre de minutes après
+          <gray> lequel un changement de biome
+          <gray> est interrompu.
+          <gray> Ça peut arriver sur de très
+          <gray> grandes îles ou sur des serveurs
+          <gray> très chargés.
+        value: "<gray> Interruption après : <yellow> [number] min"
       parallel_updates:
-        name: "<white><bold> Mises à jour parallèles"
+        name: "<white><bold> Changements simultanés"
         description: |-
-          <gray> Permet de définir le nombre de biomes
-          <gray> mises à jour peuvent se produire à la
+          <gray> Nombre de changements de
+          <gray> biome qui peuvent avoir lieu
           <gray> en même temps.
-          <gray> Les autres seront placés dans
-          <gray> file d'attente.
-        value: "<gray> Valeur actuelle : <yellow>[number]<gray>."
+          <gray> Les autres sont placés dans
+          <gray> la file d'attente.
+        value: |-
+          <gray> Valeur actuelle : <yellow>[number]<gray>.
       use_bank:
-        name: "<white><bold> Utiliser le compte bancaire"
+        name: "<white><bold> Utiliser le compte en banque"
         description: |-
-          <gray> Bascule si tous les paiements
-          <gray> sont effectués par l'addon Biomes
-          <gray> utiliser Bank Addon Island
-          <gray> compte.
-        enabled: "<aqua> L'utilisation du compte bancaire est <green> activée <aqua>."
-        disabled: "<aqua> L'utilisation du compte bancaire est <red> désactivée <aqua>."
-        missing: "<red> L'addon Bank n'est pas installé."
+          <gray> Indique si tous les paiements
+          <gray> faits par l'addon Biomes
+          <gray> passent par le compte de l'île
+          <gray> dans l'addon Bank.
+        enabled: |-
+          <aqua> L'utilisation du compte en banque est <green> activée <aqua>.
+        disabled: |-
+          <aqua> L'utilisation du compte en banque est <red> désactivée <aqua>.
+        missing: |-
+          <red> L'addon Bank n'est pas installé.
       visibility:
-        name: "<white><bold> Visibilité du biome"
+        name: "<white><bold> Visibilité des biomes"
         description: |-
-          <gray> Permet de changer de joueur
-          <gray> visibilité du biome dans le
-          <gray> panneaux de sélection de biomes.
+          <gray> Change les biomes que
+          <gray> les joueurs voient dans
+          <gray> les menus de sélection.
         enabled: "<dark_green>"
         disabled: "<red>"
-        all: Tous les biomes
-        deployed: Biomes déployés
-        accessible: Biomes accessibles
-        toggleable: Basculable
+        all: "Tous les biomes"
+        deployed: "Biomes déployés"
+        accessible: "Biomes accessibles"
+        toggleable: "Au choix"
       is_online:
-        name: "<white><bold> Îles des joueurs en ligne"
+        name: "<white><bold> Îles avec joueurs en ligne"
         description: |-
-          <gray> Lister toutes les îles où
-          <gray> n'importe quel membre est en ligne.
+          <gray> Affiche toutes les îles dont
+          <gray> au moins un membre est en ligne.
       all_islands:
         name: "<white><bold> Toutes les îles"
         description: |-
           <gray> Liste de toutes les îles
-          <gray> qui sont créés dans
-          <gray> mode de jeu actuel.
+          <gray> créées dans ce
+          <gray> mode de jeu.
       island_name:
         name: "<white><bold> [name]"
         island-owner: "[player]"
@@ -436,175 +459,180 @@ biomes:
           [members]
           [id]
         owner: "<gray> Propriétaire : <yellow> [player]"
-        title: "<gray> Membres insulaires :"
+        title: "<gray> Membres de l'île :"
         element: " <gray> - <yellow> [player]"
       change_biome:
         name: "<white><bold> Changer de biome"
-        description: "<gray> Changer le biome par île."
+        description: |-
+          <gray> Changer le biome de l'île.
       manage_data:
         name: "<white><bold> Gérer les données de l'île"
         description: |-
           <gray> Gérer les données
-          <gray> stocké pour une île spécifique.
+          <gray> enregistrées pour cette île.
       clear_data:
         name: "<white><bold> Effacer les données de l'île"
         description: |-
-          <gray> Effacer toutes les données enregistrées pour
-          <gray> île.
+          <gray> Effacer toutes les données
+          <gray> enregistrées pour l'île.
       island_bundle:
-        name: "<white><bold> Lot d'îles"
+        name: "<white><bold> Lot de l'île"
         description: |-
-          <gray> Bundle attribué à
+          <gray> Lot attribué à
           <gray> l'île actuelle.
           <gray> Seuls les biomes de ce
-          <gray> bundle peut être utilisé sur le
-          <gray> île.
-        value: "<aqua> Ensemble : [bundle]"
+          <gray> lot peuvent être utilisés
+          <gray> sur l'île.
+        value: "<aqua> Lot : [bundle]"
         overwritten: |-
-          <red> Le propriétaire dispose d'une autorisation qui
-          <red> écrase le bundle.
+          <red> Le propriétaire a une permission
+          <red> qui remplace ce lot.
       owner_bundle:
-        name: "<white><bold> Propriétaire Bundle"
+        name: "<white><bold> Lot du propriétaire"
         description: |-
-          <gray> Bundle attribué à
-          <gray> le propriétaire actuel de l'île.
+          <gray> Lot attribué au
+          <gray> propriétaire actuel de l'île.
           <gray> Seuls les biomes de ce
-          <gray> bundle peut être utilisé sur le
-          <gray> île.
-          <gray> Autorisation pour l'utilisateur d'attribuer :
+          <gray> lot peuvent être utilisés
+          <gray> sur l'île.
+          <gray> Permission à donner au joueur :
           <gray><italic> '[gamemode].biomes.
           <gray><italic> bundle.<bundle-id>'
-        value: "<aqua> Ensemble : [bundle]"
+        value: "<aqua> Lot : [bundle]"
       reset_to_default:
-        name: "<white><bold> Réinitialiser aux valeurs par défaut"
+        name: "<white><bold> Valeurs par défaut"
         description: |-
-          <gray> Réinitialise toutes les valeurs d'îlot
-          <gray> aux valeurs par défaut de
-          <gray> les paramètres.
+          <gray> Remet toutes les valeurs de
+          <gray> l'île aux valeurs par défaut
+          <gray> des paramètres.
       bundle_info:
         name: "<white><bold> Informations générales"
         description: |-
-          <gray> Afficher l'ensemble général
-          <gray> informations.
+          <gray> Voir les informations
+          <gray> générales du lot.
       bundle_biomes:
         name: "<white><bold> Gérer les biomes"
         description: |-
           <gray> Gérer les biomes
-          <gray> attribué au lot.
+          <gray> attribués au lot.
       bundle_name:
         name: "<white><bold> Changer le nom"
         description: |-
-          <gray> Modifier l'affichage du lot
-          <gray> nom.
-        value: "<yellow> Valeur actuelle : <reset>[ensemble]"
+          <gray> Changer le nom affiché
+          <gray> du lot.
+        value: "<yellow> Valeur actuelle : <reset>[bundle]"
       bundle_icon:
-        name: "<white><bold> Modifier l'icône"
-        description: "<gray> Modifier l'icône du groupe."
+        name: "<white><bold> Changer l'icône"
+        description: |-
+          <gray> Changer l'icône du lot.
       bundle_description:
-        name: "<white><bold> Modifier la description"
-        description: "<gray> Modifier la description du lot."
-        value: "<yellow> Valeur actuelle :"
+        name: "<white><bold> Changer la description"
+        description: |-
+          <gray> Changer la description du lot.
+        value: "<yellow> Valeur actuelle :"
         none: "<red> Aucune description"
       bundle_permission:
-        name: "<white><bold> Autorisation groupée"
+        name: "<white><bold> Permission du lot"
         description: |-
-          <gray> L'autorisation qui doit
-          <gray> ajouté à l'utilisateur pour
-          <gray> forçant ce paquet.
-        value: "<yellow> Autorisation : <white> [gamemode].biomes.bundle.[id]"
+          <gray> La permission à donner
+          <gray> au joueur pour lui
+          <gray> imposer ce lot.
+        value: "<yellow> Permission : <white> [gamemode].biomes.bundle.[id]"
       add_bundle_biome:
         name: "<white><bold> Ajouter un biome"
         description: |-
           <gray> Attribuer un biome
           <gray> à ce lot.
-        title: "<aqua> Biomes sélectionnés :"
+        title: "<aqua> Biomes sélectionnés :"
         value: "<aqua> - [biome]"
       remove_bundle_biome:
-        name: "<white><bold> Supprimer le biome"
+        name: "<white><bold> Retirer un biome"
         description: |-
-          <gray> Supprimer un biome
+          <gray> Retirer un biome
           <gray> de ce lot.
-        title: "<aqua> Biomes sélectionnés :"
+        title: "<aqua> Biomes sélectionnés :"
         value: "<aqua> - [biome]"
       create_bundle:
-        name: "<white><bold> Créer un groupe"
+        name: "<white><bold> Créer un lot"
         description: |-
           <gray> Créer un nouveau lot
           <gray> pour ce mode de jeu.
       delete_bundle:
-        name: "<white><bold> Supprimer le groupe"
+        name: "<white><bold> Supprimer un lot"
         description: |-
-          <gray> Supprimer un groupe de
-          <gray> complètement ce mode de jeu.
-        title: "<aqua> Lots sélectionnés :"
+          <gray> Supprimer complètement
+          <gray> un lot de ce mode de jeu.
+        title: "<aqua> Lots sélectionnés :"
         value: "<aqua> - [bundle]"
       download:
         name: "<white><bold> Télécharger"
-        description: "<gray> Télécharger la bibliothèque Web."
-        enabled: "<dark_green> Avec effacement du cache"
-        disabled: "<red> Sans effacement du cache"
+        description: |-
+          <gray> Télécharger la bibliothèque en ligne.
+        enabled: "<dark_green> En vidant le cache"
+        disabled: "<red> Sans vider le cache"
     tips:
-      click-to-manage: "<yellow> Cliquez sur <gray> pour gérer."
-      click-to-clear: "<yellow> Cliquez sur <gray> pour effacer."
-      click-to-change-biome: "<yellow> Cliquez sur <gray> pour changer de biome."
-      click-to-view: "<yellow> Cliquez sur <gray> pour afficher."
-      click-to-select: "<yellow> Cliquez sur <gray> pour sélectionner."
-      click-to-choose: "<yellow> Cliquez sur <gray> pour choisir."
-      click-to-complete: "<yellow> Cliquez sur <gray> pour terminer."
+      click-to-filter: "<yellow> Clique <gray> pour filtrer."
+      click-to-manage: "<yellow> Clique <gray> pour gérer."
+      click-to-clear: "<yellow> Clique <gray> pour effacer."
+      click-to-change-biome: "<yellow> Clique <gray> pour changer de biome."
+      click-to-view: "<yellow> Clique <gray> pour voir."
+      click-to-select: "<yellow> Clique <gray> pour sélectionner."
+      click-to-choose: "<yellow> Clique <gray> pour choisir."
+      click-to-complete: "<yellow> Clique <gray> pour terminer."
       left-click-to-accept: "<yellow> Clic gauche <gray> pour appliquer."
       right-click-to-write: "<yellow> Clic droit <gray> pour écrire."
-      click-to-reduce: "<yellow> Cliquez sur <gray> pour réduire."
-      click-to-increase: "<yellow> Cliquez sur <gray> pour augmenter."
-      click-to-return: "<yellow> Cliquez sur <gray> pour revenir."
-      click-to-quit: "<yellow> Cliquez sur <gray> pour quitter."
-      click-to-wipe: "<yellow> Cliquez sur <gray> pour effacer."
-      left-click-to-wipe: "<yellow> Clic gauche <gray> pour effacer."
-      right-click-to-switch: "<yellow> Cliquez avec le bouton droit <gray> pour basculer."
-      click-to-open: "<yellow> Cliquez sur <gray> pour ouvrir."
-      click-to-export: "<yellow> Cliquez sur <gray> pour exporter."
-      click-to-create: "<yellow> Cliquez sur <gray> pour créer."
+      click-to-reduce: "<yellow> Clique <gray> pour réduire."
+      click-to-increase: "<yellow> Clique <gray> pour augmenter."
+      click-to-return: "<yellow> Clique <gray> pour revenir."
+      click-to-quit: "<yellow> Clique <gray> pour quitter."
+      click-to-wipe: "<yellow> Clique <gray> pour tout effacer."
+      left-click-to-wipe: "<yellow> Clic gauche <gray> pour tout effacer."
+      right-click-to-switch: "<yellow> Clic droit <gray> pour basculer."
+      click-to-open: "<yellow> Clique <gray> pour ouvrir."
+      click-to-export: "<yellow> Clique <gray> pour exporter."
+      click-to-create: "<yellow> Clique <gray> pour créer."
       left-click-to-open: "<yellow> Clic gauche <gray> pour ouvrir."
       right-click-to-reset-all: "<yellow> Clic droit <gray> pour tout effacer."
-      click-to-toggle: "<yellow> Cliquez sur <gray> pour basculer."
-      click-to-change: "<yellow> Cliquez sur <gray> pour modifier."
-      shift-click-to-reset: "<yellow> Maj Cliquez sur <gray> pour réinitialiser."
-      click-to-add: "<yellow> Cliquez sur <gray> pour ajouter."
-      click-to-remove: "<yellow> Cliquez sur <gray> pour supprimer."
-      left-click-to-cycle: "<yellow> Clic gauche <gray> pour faire défiler vers le bas."
-      right-click-to-cycle: "<yellow> Clic droit <gray> pour remonter."
-      click-to-edit: "<yellow> Cliquez sur <gray> pour modifier."
+      click-to-toggle: "<yellow> Clique <gray> pour activer ou désactiver."
+      click-to-change: "<yellow> Clique <gray> pour modifier."
+      shift-click-to-reset: "<yellow> Maj + clic <gray> pour réinitialiser."
+      click-to-add: "<yellow> Clique <gray> pour ajouter."
+      click-to-remove: "<yellow> Clique <gray> pour retirer."
+      left-click-to-cycle: "<yellow> Clic gauche <gray> pour passer au suivant."
+      right-click-to-cycle: "<yellow> Clic droit <gray> pour revenir au précédent."
+      click-to-edit: "<yellow> Clique <gray> pour modifier."
       left-click-to-download: "<yellow> Clic gauche <gray> pour télécharger."
-      right-click-to-toggle: "<yellow> Cliquez avec le bouton droit <gray> pour basculer."
-      click-to-install: "<yellow> Cliquez sur <gray> pour installer."
-      click-to-reset-all: "<yellow> Cliquez sur <gray> pour tout réinitialiser."
+      right-click-to-toggle: "<yellow> Clic droit <gray> pour activer ou désactiver."
+      click-to-install: "<yellow> Clique <gray> pour installer."
+      click-to-reset-all: "<yellow> Clique <gray> pour tout réinitialiser."
       right-click-to-select: "<yellow> Clic droit <gray> pour sélectionner."
       right-click-to-deselect: "<yellow> Clic droit <gray> pour désélectionner."
       left-click-to-choose: "<yellow> Clic gauche <gray> pour choisir."
-      click-to-buy: "<yellow> Cliquez sur <gray> pour acheter."
-      click-to-cancel: "<yellow> Cliquez sur <gray> pour annuler."
-      click-to-save: "<yellow> Cliquez sur <gray> pour enregistrer."
-      click-to-deselect: "<yellow> Cliquez sur <gray> pour désélectionner."
+      click-to-buy: "<yellow> Clique <gray> pour acheter."
+      click-to-cancel: "<yellow> Clique <gray> pour annuler."
+      click-to-save: "<yellow> Clique <gray> pour enregistrer."
+      click-to-deselect: "<yellow> Clique <gray> pour désélectionner."
       click-on-item: |-
-        <yellow> Cliquez sur <gray> sur l'élément dans
-        <gray> votre inventaire.
-      left-click-to-edit: "<yellow> Clic gauche <gray> pour éditer."
+        <yellow> Clique <gray> sur un objet
+        <gray> de ton inventaire.
+      left-click-to-edit: "<yellow> Clic gauche <gray> pour modifier."
       right-click-to-clear: "<yellow> Clic droit <gray> pour effacer."
-      click-to-previous: "<yellow> Cliquez sur <gray> pour afficher la page précédente."
-      click-to-next: "<yellow> Cliquez sur <gray> pour afficher la page suivante."
-      select-before: "<yellow> Sélectionnez <gray> élément(s) avant de continuer."
-      click-to-apply: "<yellow> Cliquez sur <gray> pour postuler."
+      click-to-previous: "<yellow> Clique <gray> pour voir la page précédente."
+      click-to-next: "<yellow> Clique <gray> pour voir la page suivante."
+      select-before: "<yellow> Sélectionne <gray> au moins un élément avant de continuer."
+      click-to-apply: "<yellow> Clique <gray> pour appliquer."
       right-click-to-open: "<yellow> Clic droit <gray> pour ouvrir."
-      click-to-perform: "<yellow> Cliquez sur <gray> pour exécuter."
+      click-to-perform: "<yellow> Clique <gray> pour lancer."
       left-click-to-apply: "<yellow> Clic gauche <gray> pour appliquer."
-      right-click-to-unlock: "<yellow> Clic droit <gray> pour déverrouiller."
+      right-click-to-unlock: "<yellow> Clic droit <gray> pour débloquer."
       right-click-to-buy: "<yellow> Clic droit <gray> pour acheter."
-      right-click-to-change: "<yellow> Cliquez avec le bouton droit <gray> pour modifier."
+      right-click-to-change: "<yellow> Clic droit <gray> pour modifier."
     descriptions:
       update-mode:
-        island: Île
-        chunk: Chunk
-        range: Gamme
-      selected: "<dark_green> sélectionnés"
+        island: "Mode île"
+        chunk: "Mode chunk"
+        range: "Mode rayon"
+      selected: "<dark_green> Sélectionné"
       island-owner: "[player]"
       unknown: "<yellow> Inconnu"
       biome:
@@ -613,23 +641,31 @@ biomes:
           [biome]
           [unlock]
           [change]
-        original: "<gray> Biome: <yellow> [biome]"
+        original: |-
+          <gray> Biome : <yellow> [biome]
         unlock:
           lore: |-
             [items]
             [money]
             [level]
             [permissions]
-          money: "<gray> Coût de déverrouillage : <yellow> [nombre] $"
+          money: |-
+            <gray> Coût de déblocage : <yellow> [number]
           level: |-
-            <gray> Nécessite d'atteindre <yellow> [nombre]
-            <gray> au niveau de l'île.
-          permission-single: "<gray> Autorisation manquante : <red> [permission]"
-          permissions-title: "<red> Autorisations manquantes :"
-          permissions-list: "<red> - [permission]"
-          item-single: "<gray> Déverrouiller l'objet : [color] [number] x [item]"
-          item-title: "<gray> Déverrouiller des objets :"
-          item-list: "<gray> - [color] [number] x [item]"
+            <gray> Nécessite d'atteindre le
+            <gray> niveau d'île <yellow> [number]
+          permission-single: |-
+            <gray> Permission manquante : <red> [permission]
+          permissions-title: |-
+            <red> Permissions manquantes :
+          permissions-list: |-
+            <red> - [permission]
+          item-single: |-
+            <gray> Objet à fournir : [color] [number] x [item]
+          item-title: |-
+            <gray> Objets à fournir :
+          item-list: |-
+            <gray> - [color] [number] x [item]
           missing: "<red>"
           has: "<yellow>"
         change:
@@ -640,16 +676,21 @@ biomes:
             [usage]
           mode:
             per_block: |-
-              <aqua><italic> Coûts du biome par chacun
-              <aqua><italic> a changé de bloc.
+              <aqua><italic> Le biome coûte pour
+              <aqua><italic> chaque bloc changé.
             per_usage: |-
-              <aqua><italic> Le changement de biome augmente
-              <aqua><italic> son prix.
-            static: "<aqua><italic> Standart changer le prix."
-          money: "<gray> Coût : <yellow> $[number]"
-          item-single: "<gray> Article : [color] [number] x [item]"
-          item-title: "<gray> Items:"
-          item-list: "<gray> - [color] [number] x [item]"
+              <aqua><italic> Chaque changement de biome
+              <aqua><italic> augmente son prix.
+            static: |-
+              <aqua><italic> Prix de changement fixe.
+          money: |-
+            <gray> Coût : <yellow> [number]
+          item-single: |-
+            <gray> Objet : [color] [number] x [item]
+          item-title: |-
+            <gray> Objets :
+          item-list: |-
+            <gray> - [color] [number] x [item]
           number-of-usage: |-
             |<gray> Ce biome a été
             <gray> appliqué <yellow> [number] <reset><gray> fois.
@@ -661,154 +702,129 @@ biomes:
           [permission]
           [biomes]
         permission: |-
-          <gray> Autorisation qui doit être
-          <gray> attribué au joueur :
+          <gray> Permission à donner
+          <gray> au joueur :
           <gray><italic> [gamemode].biomes.bundle.[id]
-        title: "<gray> biomes groupés :"
+        title: "<gray> Biomes du lot : "
         value: "<gray> - [biome]"
         no-biomes: "<red> Aucun biome attribué"
       library:
         author: "<gray> par <yellow> [author]"
-        version: "<gray> Fabriqué avec des biomes <yellow> [version]"
+        version: "<gray> Créé avec Biomes <yellow> [version]"
         lang: "<gray> Langue : <yellow> [lang]"
-        gamemode: "<gray> Primaire pour <yellow> [gamemode]"
-      admin:
-        input-mode: Basculer entre les modes de conversation et d'enclume.
+        gamemode: "<gray> Prévu pour <yellow> [gamemode]"
   conversations:
-    prefix: "<bold><gold> [BentoBox]: <reset>"
-    confirm-string: vrai, sur, oui, confirmer, y, valide, correct
-    deny-string: faux, désactivé, non, nier, n, invalide, incorrect
-    cancel-string: annuler
-    exit-string: annuler, sortir, quitter
-    cancelled: "<red> Conversation annulée !"
-    input-number: "<yellow> Saisissez un nombre."
-    input-seconds: "<yellow> Saisissez le nombre de secondes."
-    numeric-only: "<red> La [value] donnée n'est pas un nombre !"
-    not-valid-value: "<red> Le nombre donné [value] n'est pas valide. Elle doit être
-      supérieure à [min] et inférieure à [max] !"
-    data-removed: "<green> Les biomes choisis sont supprimés du [gamemode]."
-    confirm-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer [number]
-      biomes avec des noms : [value]."
-    user-data-removed: "<green> Toutes les données utilisateur pour [gamemode] sont effacées
-      de la base de données."
-    confirm-user-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez effacer
-      la base de données des utilisateurs pour [gamemode]."
-    all-data-removed: "<green> Toutes les données d'extension pour [gamemode] sont effacées
-      de la base de données."
-    confirm-all-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez effacer les
-      données d'extension pour [gamemode]."
-    write-name: "<yellow> Saisissez un nom."
-    new-object-created: "<green> Un nouvel objet pour [gamemode] est créé."
-    object-already-exists: "<red> L'objet <gray> [id] <red> existe déjà. Choisissez un nom différent."
-    name-changed: "<green> Succès, le nom a été mis à jour."
-    write-description: "<yellow> Saisissez la nouvelle description. Chaque ligne devient une ligne de la description."
-    description-changed: "<green> Succès, la description a été mise à jour."
-    write-permissions: "<yellow> Saisissez les permissions requises, une par ligne."
-    permissions-changed: "<green> Succès, les autorisations ont été mises à jour."
-    start-downloading: "<green> Début du téléchargement et de l'importation de la bibliothèque
-      Biomes."
-    written-text: "<green> Saisir du texte :"
-    confirm-data-replacement: "<yellow> Veuillez confirmer que vous souhaitez remplacer
-      vos données actuelles par de nouvelles."
-    new-data-imported: "<green> Succès, de nouvelles données pour [gamemode] ont été importées."
-    exported-file-name: "<yellow> Saisissez un nom de fichier pour le fichier de base de données exporté."
-    database-export-completed: "<green> Succès, l'exportation de la base de données pour
-      [monde] est terminée. Fichier [file] généré."
-    file-name-exist: "<red> Le fichier portant le nom '[id]' existe. Ne peut pas écraser."
-    write-search: "<yellow> Saisissez une valeur de recherche."
-    search-updated: "<green> Valeur de recherche mise à jour."
-    invalid-biome: "<red> Certaines données stockées dans `[biome]` ne sont pas valides."
-    confirm-biome-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer [biome]
-      de [gamemode]."
-    biome-removed: "[biome] <green> est supprimé de [gamemode]."
-    confirm-island-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer
-      les données de l'île [player]."
-    island-data-removed: "[player] &une donnée d'île est supprimée."
-    confirm-biome-data-deletion: "<yellow> Veuillez confirmer que vous souhaitez supprimer
-      tous les biomes de [gamemode]."
-    biome-data-removed: Tous les biomes sont supprimés de [gamemode].
-    click-text-to-purchase: "<yellow> Vous avez débloqué <reset>[biome]<reset><yellow> ! Cliquez ici, pour
-      l'acheter."
-    click-text-to-set: "<yellow> Vous avez débloqué <reset>[biome]<reset><yellow> ! Cliquez ici pour l'utiliser."
+    prefix: "<bold><gold> [BentoBox] : <reset>"
+    confirm-string: "true, on, yes, confirm, y, valid, correct, oui, o, confirmer, valide"
+    deny-string: "false, off, no, deny, n, invalid, incorrect, non, refuser, invalide"
+    cancel-string: "annuler"
+    exit-string: "annuler, sortir, quitter, cancel, exit, quit"
+    cancelled: "<red> Conversation annulée !"
+    input-number: "<yellow> Saisis un nombre."
+    input-seconds: "<yellow> Saisis le nombre de secondes."
+    numeric-only: "<red> [value] n'est pas un nombre !"
+    not-valid-value: "<red> Le nombre [value] n'est pas valide. Il doit être supérieur à [min] et inférieur à [max] !"
+    data-removed: "<green> Les biomes choisis ont été retirés de [gamemode]."
+    confirm-deletion: "<yellow> Confirme que tu veux supprimer [number] biomes portant ces noms : [value]."
+    user-data-removed: "<green> Toutes les données des joueurs de [gamemode] ont été effacées de la base de données."
+    confirm-user-data-deletion: "<yellow> Confirme que tu veux vider la base de données des joueurs de [gamemode]."
+    all-data-removed: "<green> Toutes les données de l'addon pour [gamemode] ont été effacées de la base de données."
+    confirm-all-data-deletion: "<yellow> Confirme que tu veux effacer les données de l'addon pour [gamemode]."
+    write-name: "<yellow> Saisis un nom."
+    new-object-created: "<green> Nouvel objet créé pour [gamemode]."
+    object-already-exists: "<red> L'objet <gray> [id] <red> existe déjà. Choisis un autre nom."
+    name-changed: "<green> C'est fait, le nom a été mis à jour."
+    write-description: "<yellow> Saisis la nouvelle description. Chaque ligne devient une ligne de la description."
+    description-changed: "<green> C'est fait, la description a été mise à jour."
+    write-permissions: "<yellow> Saisis les permissions nécessaires, une par ligne."
+    permissions-changed: "<green> C'est fait, les permissions ont été mises à jour."
+    start-downloading: "<green> Téléchargement et import de la bibliothèque Biomes en cours."
+    written-text: "<green> Texte saisi :"
+    confirm-data-replacement: "<yellow> Confirme que tu veux remplacer tes données actuelles par les nouvelles."
+    new-data-imported: "<green> C'est fait, les nouvelles données de [gamemode] ont été importées."
+    exported-file-name: "<yellow> Saisis un nom pour le fichier de la base de données exportée."
+    database-export-completed: "<green> C'est fait, l'export de la base de données pour [world] est terminé. Fichier [file] généré."
+    file-name-exist: "<red> Un fichier nommé '[id]' existe déjà. Impossible de l'écraser."
+    write-search: "<yellow> Saisis ta recherche."
+    search-updated: "<green> Recherche mise à jour."
+    invalid-biome: "<red> Certaines données de `[biome]`<reset><red> ne sont pas valides."
+    confirm-biome-deletion: "<yellow> Confirme que tu veux retirer [biome]<reset><yellow> de [gamemode]."
+    biome-removed: "[biome] <reset><green> a été retiré de [gamemode]."
+    confirm-island-data-deletion: "<yellow> Confirme que tu veux supprimer les données de l'île de [player]."
+    island-data-removed: "<green> Les données de l'île de [player] ont été supprimées."
+    confirm-biome-data-deletion: "<yellow> Confirme que tu veux retirer tous les biomes de [gamemode]."
+    biome-data-removed: "Tous les biomes ont été retirés de [gamemode]."
+    click-text-to-purchase: "<yellow> Tu as débloqué <reset>[biome]<reset><yellow> ! Clique ici pour l'acheter."
+    click-text-to-set: "<yellow> Tu as débloqué <reset>[biome]<reset><yellow> ! Clique ici pour l'utiliser."
+    click-text-to-purchase-other-world: "<yellow> Tu as débloqué <reset>[biome]<reset><yellow> dans <reset>[gamemode]<reset><yellow> ! Va dans ce monde pour l'acheter."
+    click-text-to-set-other-world: "<yellow> Tu as débloqué <reset>[biome]<reset><yellow> dans <reset>[gamemode]<reset><yellow> ! Va dans ce monde pour l'utiliser."
   messages:
-    biome-not-unlocked: "[biome] <reset><red> n'est pas déverrouillé. Vous ne pouvez pas l'utiliser."
-    biome-not-purchased: "<red> Vous ne pouvez pas utiliser <reset>[biome]<reset><red>. Vous devez
-      l'acheter."
-    biome-cannot-be-unlocked: "<red> Vous ne pouvez pas déverrouiller <reset>[biome]<reset><red>."
-    biome-already-purchased: "<red> Vous avez déjà acheté <reset>[biome]<reset><red>."
-    island-level-not-reached: "[biome] <red> nécessite d'avoir au moins le niveau de
-      l'île : [number]."
-    missing-permission: "[biome] <red> nécessite d'avoir la permission : [permission]."
-    no-credits-buy: "<red> Vous n'avez pas assez de crédits pour acheter <reset>[biome]<reset><red>.
-      Cela coûte [number]."
-    no-credits-buy-bank: "<red> Vous n'avez pas assez de crédits sur votre compte bancaire
-      pour acheter <reset>[biome]<reset><red>. Cela coûte [number]."
-    no-items-buy: "<red> Vous n'avez pas assez d'articles pour acheter <reset>[biome]<reset><red>.
-      Il nécessite [items]."
-    biome-purchased: "<yellow> Vous avez acheté <reset>[biome]."
-    import-count: "<yellow> Importation de [biomes] biomes et de [bundles] bundles."
-    start-downloading: "<yellow> Lancer le téléchargement de la bibliothèque."
-    update-start: "<yellow>Mise à Jour du Biome commencée"
-    update-done: "<gold>[biome]<reset><yellow> est mis sur l'île avec succès."
-    waiting: "<green> Ajout d'un changement de biome dans la file d'attente. <yellow> Temps d'attente
-      estimé : [time] sec."
-    biome-already-unlocked: "<reset> [biome] <yellow> est déjà déverrouillé."
-    everything-already-bought: "<green> Vous avez déjà acheté tous les biomes pour ce mode
-      de jeu."
-    skipping: Le [biome] est bien importé.
-    overwriting: Écrasement [biome].
-    imported: "[biome] est importé."
-    migrate-start: "<green> Démarrage de la migration vers le nouveau format de données."
+    biome-not-unlocked: "[biome] <reset><red> n'est pas débloqué. Tu ne peux pas l'utiliser."
+    biome-not-purchased: "<red> Tu ne peux pas utiliser <reset>[biome]<reset><red>. Tu dois d'abord l'acheter."
+    biome-cannot-be-unlocked: "<red> Tu ne peux pas débloquer <reset>[biome]<reset><red>."
+    biome-already-purchased: "<red> Tu as déjà acheté <reset>[biome]<reset><red>."
+    island-level-not-reached: "[biome] <reset><red> nécessite au moins le niveau d'île [number]."
+    missing-permission: "[biome] <reset><red> nécessite la permission : [permission]."
+    no-credits-buy: "<red> Tu n'as pas assez d'argent pour acheter <reset>[biome]<reset><red>. Il coûte [number]."
+    no-credits-buy-bank: "<red> Tu n'as pas assez d'argent sur ton compte en banque pour acheter <reset>[biome]<reset><red>. Il coûte [number]."
+    no-items-buy: "<red> Tu n'as pas assez d'objets pour acheter <reset>[biome]<reset><red>. Il faut [items]."
+    biome-purchased: "<yellow> Tu as acheté <reset>[biome]<reset><yellow>."
+    import-count: "<yellow> [biomes] biomes et [bundles] lots importés."
+    start-downloading: "<yellow> Téléchargement de la bibliothèque en cours."
+    update-start: "<green> Changement du biome en [biome] <reset><green> sur [number] chunks. <yellow> Temps estimé : [time] s."
+    update-done: "<green> Le biome a bien été changé en [biome]<reset><green>."
+    waiting: "<green> Changement de biome ajouté à la file d'attente. <yellow> Attente estimée : [time] s."
+    biome-already-unlocked: "[biome] <reset><yellow> est déjà débloqué."
+    everything-already-bought: "<green> Tu as déjà acheté tous les biomes de ce mode de jeu."
+    skipping: "<green> Chargement de <reset>[biome]<reset><green> ignoré."
+    overwriting: "<green> Remplacement de <reset>[biome] <reset><green> dans le cache."
+    imported: "<green> <reset>[biome] <reset><green> importé dans le cache."
+    migrate-start: "<green> Début de la migration vers le nouveau format de données."
     migrate-finish: "<green> Migration vers le nouveau format de données terminée."
-    migrate-valid: "<green> Toutes les données sont valides. La migration n'est pas nécessaire."
-    bundle-loaded: "<green> Bundle <reset>[bundle] <green> est chargé."
-    clear-queue: "<green> La file d'attente des changements de biome pour [gamemode] a été vidée."
+    migrate-valid: "<green> Toutes les données sont valides. Pas besoin de migration."
+    bundle-loaded: "<green> Lot <reset>[bundle] <green> chargé."
+    clear-queue: "<green> La file d'attente des changements de biome de [gamemode] a été vidée."
   errors:
-    no-island-data: "<red> Island ne contient aucune donnée stockée."
-    no-biomes-admin: "<red>Les biomes ne sont pas mis en œuvre dans le monde actuel!
-      Vous devriez utiliser <dark_purple>/[commande]<red> pour les ajouter!"
-    no-biomes: "<red>Les biomes ne sont pas mis en œuvre dans le monde actuel!"
-    no-rank: "<red>Vous n'avez pas le rang pour le faire."
-    not-enough-level: "<red>Votre niveau d'île est trop petit. Biome nécessite le niveau
-      [number]"
-    not-enough-money: "<red>Vous n'avez pas assez d'argent. Changer le biome nécessite
-      [number] Pièces d'or"
-    not-enough-money-bank: "<red> Votre compte bancaire n'a pas assez de crédits. Le
-      changement de biome coûte [nombre] $."
-    not-enough-items: "<red> Ce biome change le coût [items]."
-    admin-not-on-island: "<red>Vous n'êtes pas sur l'île de [user]."
-    incorrect-object: "<red>Impossible de trouver un biome avec un ID donné <light_purple>'[biome]'."
-    missing-biome: "<red>Le biome n'est pas défini."
-    incorrect-mode: "<red>La valeur <light_purple>'[mode]'<red> n'est pas valide. Les valeurs valides
-      sont 'ISLAND', 'CHUNK' ou 'SQUARE'."
-    incorrect-range: "<red>Le numéro <light_purple>'[number]'<red> n'est pas valide. Les entiers positifs
-      sont valides."
-    no-file: "<red> Impossible de trouver [file] dans le répertoire des biomes."
-    no-load: "<red> Impossible d'importer des biomes depuis [file]. Raison : [description]"
-    not-a-gamemode-world: "<red> World [world] n'est pas un monde GameModeAddon."
-    file-exist: "<red> Le fichier avec le nom [file] existe déjà. Choisissez un nom différent."
-    no-library-entries: "<red> Impossible de trouver des entrées de bibliothèque valides."
-    not-unlocked: "<red> Vous n'avez pas débloqué ce biome."
-    not-purchased: "<red> Vous n'avez pas acheté ce biome."
-    timeout: "<red> Changement de biome à court de temps. Il est possible que la zone
-      sélectionnée soit trop grande ou que le serveur soit occupé."
-    failed: "<red> Le serveur a rencontré des problèmes lors du changement de biome."
-    could-not-remove-money: "<red> Quelque chose s'est mal passé lors du retrait d'argent."
-    could-not-remove-items: "<red> Une erreur s'est produite lors du retrait des éléments."
-    something-went-wrong: "<red> Quelque chose s'est mal passé. Impossible de le faire."
+    no-island-data: "<red> Cette île n'a aucune donnée enregistrée."
+    no-biomes-admin: "<red> Ce mode de jeu n'a aucun biome utilisable. Importe ou crée des biomes avec /[command]"
+    no-biomes: "<red> Ce mode de jeu n'a aucun biome utilisable."
+    no-rank: "<red> Tu n'as pas le droit de changer le biome sur cette île."
+    not-enough-level: "<red> Ce biome nécessite au moins le niveau d'île [number]."
+    not-enough-money: "<red> Ce changement de biome coûte [number]."
+    not-enough-money-bank: "<red> Ton compte en banque n'a pas assez d'argent. Le changement de biome coûte [number]."
+    not-enough-items: "<red> Ce changement de biome coûte [items]."
+    admin-not-on-island: "<red> Tu n'es pas sur l'île de [user]."
+    incorrect-object: "<red> Impossible de trouver un biome avec ce nom : [biome]"
+    missing-biome: "<red> Aucun nom de biome indiqué."
+    incorrect-mode: "<red> Le mode '[mode]' n'existe pas."
+    incorrect-range: "<red> '[number]' n'est pas un nombre valide."
+    no-file: "<red> Impossible de trouver [file] dans le dossier de Biomes."
+    no-load: "<red> Impossible d'importer les biomes depuis [file]. Raison : [description]"
+    not-a-gamemode-world: "<red> Le monde [world] n'est pas un monde de GameModeAddon."
+    file-exist: "<red> Un fichier nommé [file] existe déjà. Choisis un autre nom."
+    no-library-entries: "<red> Aucune entrée valide trouvée dans la bibliothèque."
+    not-unlocked: "<red> Tu n'as pas débloqué ce biome."
+    not-purchased: "<red> Tu n'as pas acheté ce biome."
+    timeout: "<red> Le changement de biome a pris trop de temps. La zone choisie est peut-être trop grande, ou le serveur trop chargé."
+    failed: "<red> Le serveur a rencontré un problème pendant le changement de biome."
+    could-not-remove-money: "<red> Un problème est survenu lors du retrait de l'argent."
+    could-not-remove-items: "<red> Un problème est survenu lors du retrait des objets."
+    something-went-wrong: "<red> Un problème est survenu. Impossible de le faire."
 protection:
   flags:
     BIOMES_ISLAND_PROTECTION:
-      name: Biomes protection
-      description: "<dark_purple><italic>Activer / Désactiver qui peut \n<dark_purple><italic>changer le biome sur l’île"
-    BIOMES_WORLD_PROTECTION:
-      name: Limite du Biome d'île
+      name: "Contrôle des biomes"
       description: |-
-        <dark_purple><italic>Cela permet d’activer / désactiver
-        <dark_purple><italic>l'obligation pour les joueurs d'être
-        <dark_purple><italic> sur leur île pour
-        <dark_purple><italic>changer de biome.
-      hint: Les changements de biomes ne sont pas autorisés en dehors de l'île!
+        <dark_purple><italic> Choisis qui peut changer
+        <dark_purple><italic> le biome de l'île
+    BIOMES_WORLD_PROTECTION:
+      name: "Limite des biomes à l'île"
+      description: |-
+        <dark_purple><italic> Oblige les joueurs
+        <dark_purple><italic> à être sur leur île
+        <dark_purple><italic> pour changer
+        <dark_purple><italic> de biome.
+      hint: "<red> Tu dois être sur ton île pour changer le biome !"
 meta:
   authors:
   - AFGAME

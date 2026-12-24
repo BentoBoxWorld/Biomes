@@ -4,15 +4,23 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.BlockVector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 
 import world.bentobox.bentobox.api.user.User;
@@ -21,6 +29,7 @@ import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.CommonTestSetup;
 import world.bentobox.biomes.config.Settings;
 import world.bentobox.biomes.database.objects.BiomesObject;
+import world.bentobox.biomes.managers.BiomesAddonManager;
 
 /**
  * Tests for {@link BiomeUpdateTask}.
@@ -267,5 +276,88 @@ class BiomeUpdateTaskTest extends CommonTestSetup {
         // Should calculate correctly
         int chunks = task.getNumberOfChunks();
         assertTrue(chunks > 0);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1.21.11, 4", "26.1, 4", "26.3, 4", "26.3.1, 4", "26.4, 1", "26.4.1, 1", "26.10, 1", "27.1, 1"})
+    void testBiomeStep(String version, int step) {
+        assertEquals(step, BiomeUpdateTask.biomeStep(version));
+    }
+
+    /**
+     * From Minecraft 26.4 every block of the area needs its own biome; before that one block for each 4x4x4 cell.
+     */
+    @ParameterizedTest
+    @CsvSource({"26.3, 32", "26.4.1, 2048"})
+    void testProcessBiomeChangeSetsWholeArea(String version, int blocks) {
+        mockedBukkit.when(Bukkit::getMinecraftVersion).thenReturn(version);
+        when(addon.getAddonManager()).thenReturn(mock(BiomesAddonManager.class));
+        when(updateQueue.getProcessStartMap()).thenReturn(new HashMap<>(Map.of(task, System.currentTimeMillis())));
+        when(updateQueue.getTask()).thenReturn(mock(BukkitTask.class));
+        mockedUtil.when(() -> Util.getChunkAtAsync(any(World.class), anyInt(), anyInt(), anyBoolean()))
+                .thenReturn(CompletableFuture.completedFuture(mock(Chunk.class)));
+        when(sch.runTask(any(), any(Runnable.class))).thenAnswer(i -> {
+            i.getArgument(1, Runnable.class).run();
+            return null;
+        });
+
+        task.setWorld(world);
+        task.setMinCoordinate(new BlockVector(0, 64, 0));
+        task.setMaxCoordinate(new BlockVector(15, 71, 15));
+        task.updateChunkQueue();
+        task.processBiomeChange(updateQueue);
+
+        assertEquals(UpdateQueue.Result.FINISHED, task.getResult().join());
+        verify(world, times(blocks)).setBiome(anyInt(), anyInt(), anyInt(), eq(Biome.PLAINS));
+    }
+
+    /**
+     * Loaded chunks must not all be processed in one tick when changing them is slow.
+     */
+    @Test
+    void testSlowChunksWaitForNextTick() {
+        mockedBukkit.when(Bukkit::getMinecraftVersion).thenReturn("26.4.1");
+        BiomesAddonManager manager = mock(BiomesAddonManager.class);
+        when(addon.getAddonManager()).thenReturn(manager);
+        // Make each chunk use up the time of one tick.
+        when(manager.hasGreenhouseInLocation(any(), anyInt(), anyInt(), anyInt())).thenAnswer(i -> {
+            Thread.sleep(BiomeUpdateTask.MAX_WORK_TIME / 1_000_000L + 5);
+            return false;
+        });
+        when(updateQueue.getProcessStartMap()).thenReturn(new HashMap<>(Map.of(task, System.currentTimeMillis())));
+        when(updateQueue.getTask()).thenReturn(mock(BukkitTask.class));
+        mockedUtil.when(() -> Util.getChunkAtAsync(any(World.class), anyInt(), anyInt(), anyBoolean()))
+                .thenReturn(CompletableFuture.completedFuture(mock(Chunk.class)));
+        // Like the server: a task runs after the one that scheduled it has ended.
+        Queue<Runnable> sameTick = new ArrayDeque<>();
+        Queue<Runnable> nextTick = new ArrayDeque<>();
+        when(sch.runTask(any(), any(Runnable.class))).thenAnswer(i -> {
+            sameTick.add(i.getArgument(1));
+            return null;
+        });
+        when(sch.runTaskLater(any(), any(Runnable.class), eq(1L))).thenAnswer(i -> {
+            nextTick.add(i.getArgument(1));
+            return null;
+        });
+
+        // One block in each of three chunks.
+        task.setWorld(world);
+        task.setMinCoordinate(new BlockVector(15, 64, 0));
+        task.setMaxCoordinate(new BlockVector(32, 64, 0));
+        task.updateChunkQueue();
+        task.processBiomeChange(updateQueue);
+
+        int ticks = 0;
+        while (!sameTick.isEmpty() || !nextTick.isEmpty()) {
+            ticks++;
+            sameTick.addAll(nextTick);
+            nextTick.clear();
+            while (!sameTick.isEmpty()) {
+                sameTick.poll().run();
+            }
+        }
+
+        assertEquals(UpdateQueue.Result.FINISHED, task.getResult().join());
+        assertEquals(3, ticks);
     }
 }

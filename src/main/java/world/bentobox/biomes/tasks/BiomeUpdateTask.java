@@ -49,6 +49,12 @@ public class BiomeUpdateTask
 
 
     /**
+     * Time in nanoseconds that a task may spend on changing biomes before it waits for the next tick.
+     */
+    static final long MAX_WORK_TIME = 10_000_000L;
+
+
+    /**
      * Default Update task constructor.
      *
      * @param addon BiomeAddon object.
@@ -241,9 +247,37 @@ public class BiomeUpdateTask
             return completed;
         }
 
-        Bukkit.getScheduler().runTask(this.addon.getPlugin(), () -> this.runBiomeChange(chunkData, chunk, completed));
+        Runnable change = () -> this.runBiomeChange(chunkData, chunk, completed);
+
+        // A task without delay runs in the same tick, so loaded chunks would all be processed in one tick.
+        if (this.workTime >= MAX_WORK_TIME)
+        {
+            this.workTime = 0;
+            Bukkit.getScheduler().runTaskLater(this.addon.getPlugin(), change, 1L);
+        }
+        else
+        {
+            Bukkit.getScheduler().runTask(this.addon.getPlugin(), change);
+        }
 
         return completed;
+    }
+
+
+    /**
+     * Minecraft 26.4 stores a biome for every block. Older versions store one for each 4x4x4 cell, so there it is
+     * enough to set one block of the cell.
+     *
+     * @param minecraftVersion the Minecraft version, like 26.4.1 or 1.21.11
+     * @return the distance between the blocks whose biome must be set
+     */
+    static int biomeStep(String minecraftVersion)
+    {
+        String[] parts = minecraftVersion.split("[^0-9]+");
+        int year = Integer.parseInt(parts[0]);
+        int drop = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+
+        return year > 26 || year == 26 && drop >= 4 ? 1 : 4;
     }
 
 
@@ -262,16 +296,18 @@ public class BiomeUpdateTask
             return;
         }
 
+        long start = System.nanoTime();
         boolean changeOceanBiomes = this.addon.getSettings().isChangeOceanBiomes();
+        int step = biomeStep(Bukkit.getMinecraftVersion());
 
         for (int x = chunkData.minX();
-                x <= chunkData.maxX(); x += 4)
+                x <= chunkData.maxX(); x += step)
         {
             for (int z = chunkData.minZ();
-                    z <= chunkData.maxZ(); z += 4)
+                    z <= chunkData.maxZ(); z += step)
             {
                 for (int y = chunkData.minY();
-                        y <= chunkData.maxY(); y += 4)
+                        y <= chunkData.maxY(); y += step)
                 {
                     // Skip ocean biomes if the setting is disabled.
                     if (!changeOceanBiomes && OCEAN_BIOMES.contains(this.world.getBiome(x, y, z)))
@@ -294,6 +330,8 @@ public class BiomeUpdateTask
             chunk.getWorld().refreshChunk(chunk.getX(), chunk.getZ());
         }
 
+        // Completing the future schedules the next chunk, so the time must be added before that.
+        this.workTime += System.nanoTime() - start;
         completed.complete(true);
     }
 
@@ -539,6 +577,11 @@ public class BiomeUpdateTask
      * The Number of chunks.
      */
     private int numberOfChunks;
+
+    /**
+     * Time in nanoseconds spent on changing biomes since the last wait. Used only on the main thread.
+     */
+    private long workTime;
 
     /**
      * The unique ID of the island associated with this task.

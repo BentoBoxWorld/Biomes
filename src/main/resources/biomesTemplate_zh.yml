@@ -563,6 +563,24 @@ biomes:
       cost: 1000
       items:
         - SULFUR:32
+  # Ice Crystals, Icicles, Brittle Ice, Frostbite (added in 26.4)
+  ice_caves:
+    biome: ICE_CAVES
+    environment: NORMAL
+    name: '<white><bold> 冰封洞穴'
+    description: |-
+      <gray> 冰晶闪烁、冰柱垂挂的
+      <gray> 冰封洞穴。
+      <gray> 小心脚下：易碎的冰
+      <gray> 踩上去会开裂。
+    icon: ICE_CRYSTAL
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 1100
+      items:
+        - ICE_CRYSTAL:32
   # Slime, Blue Orchid, Witch Huts
   swamp:
     biome: SWAMP

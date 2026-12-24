@@ -595,6 +595,24 @@ biomes:
       cost: 1000
       items:
         - SULFUR:32
+  # Ice Crystals, Icicles, Brittle Ice, Frostbite (added in 26.4)
+  ice_caves:
+    biome: ICE_CAVES
+    environment: NORMAL
+    name: '<white><bold> ถ้ำน้ำแข็ง'
+    description: |-
+      <gray> ถ้ำเยือกแข็งที่ระยิบระยับ
+      <gray> ด้วยผลึกน้ำแข็งและ
+      <gray> หินย้อยน้ำแข็ง ระวังให้ดี
+      <gray> น้ำแข็งเปราะจะแตกเมื่อเหยียบ
+    icon: ICE_CRYSTAL
+    unlock:
+      level: 70
+    change:
+      mode: STATIC
+      cost: 1100
+      items:
+        - ICE_CRYSTAL:32
   # Slime, Blue Orchid, Witch Huts
   swamp:
     biome: SWAMP

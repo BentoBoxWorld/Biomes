@@ -355,6 +355,20 @@ public class BiomeUpdateHelper
 
 
     /**
+     * Aligns the coordinate to the 4x4x4 cells that share a biome. From Minecraft 26.4 each block has its own biome,
+     * so there the coordinate is not changed.
+     *
+     * @param coordinate the coordinate
+     * @return the aligned coordinate
+     */
+    private int alignToBiomeCell(int coordinate)
+    {
+        return BiomeUpdateTask.biomeStep(Bukkit.getMinecraftVersion()) == 1 ?
+            coordinate : Utils.normalizeBy4(coordinate);
+    }
+
+
+    /**
      * This method calculates and sets minimal/maximal coordinates.
      */
     private void calculateArea()
@@ -391,24 +405,24 @@ public class BiomeUpdateHelper
             }
 
             // biome cannot be changed outside island!
-            if (Utils.normalizeBy4(minX) < this.island.getMinX())
+            if (this.alignToBiomeCell(minX) < this.island.getMinX())
             {
-                minX = Utils.normalizeBy4(minX + 4);
+                minX = this.alignToBiomeCell(minX + 4);
             }
 
-            if (Utils.normalizeBy4(maxX) > this.island.getMaxX())
+            if (this.alignToBiomeCell(maxX) > this.island.getMaxX())
             {
-                maxX = Utils.normalizeBy4(maxX - 4);
+                maxX = this.alignToBiomeCell(maxX - 4);
             }
 
-            if (Utils.normalizeBy4(minZ) < this.island.getMinZ())
+            if (this.alignToBiomeCell(minZ) < this.island.getMinZ())
             {
-                minZ = Utils.normalizeBy4(minZ + 4);
+                minZ = this.alignToBiomeCell(minZ + 4);
             }
 
-            if (Utils.normalizeBy4(maxZ) > this.island.getMaxZ())
+            if (this.alignToBiomeCell(maxZ) > this.island.getMaxZ())
             {
-                maxZ = Utils.normalizeBy4(maxZ - 4);
+                maxZ = this.alignToBiomeCell(maxZ - 4);
             }
         }
         else
@@ -416,11 +430,11 @@ public class BiomeUpdateHelper
             // limit by island distance to avoid issues with long updating.
             int range = this.addon.getPlugin().getIWM().getIslandDistance(this.world);
 
-            minX = Utils.normalizeBy4(this.standingLocation.getBlockX() - range);
-            minZ = Utils.normalizeBy4(this.standingLocation.getBlockZ() - range);
+            minX = this.alignToBiomeCell(this.standingLocation.getBlockX() - range);
+            minZ = this.alignToBiomeCell(this.standingLocation.getBlockZ() - range);
 
-            maxX = Utils.normalizeBy4(this.standingLocation.getBlockX() + range);
-            maxZ = Utils.normalizeBy4(this.standingLocation.getBlockZ() + range);
+            maxX = this.alignToBiomeCell(this.standingLocation.getBlockX() + range);
+            maxZ = this.alignToBiomeCell(this.standingLocation.getBlockZ() + range);
         }
 
         switch (this.updateMode)
@@ -443,19 +457,19 @@ public class BiomeUpdateHelper
                 int x = this.standingLocation.getBlockX();
 
                 // Calculate X location
-                minX = Math.max(minX, Utils.normalizeBy4(x - halfDiameter));
-                maxX = Math.min(maxX, Utils.normalizeBy4(x + halfDiameter));
+                minX = Math.max(minX, this.alignToBiomeCell(x - halfDiameter));
+                maxX = Math.min(maxX, this.alignToBiomeCell(x + halfDiameter));
 
                 int z = this.standingLocation.getBlockZ();
 
                 // Calculate Z location
-                minZ = Math.max(minZ, Utils.normalizeBy4(z - halfDiameter));
-                maxZ = Math.min(maxZ, Utils.normalizeBy4(z + halfDiameter));
+                minZ = Math.max(minZ, this.alignToBiomeCell(z - halfDiameter));
+                maxZ = Math.min(maxZ, this.alignToBiomeCell(z + halfDiameter));
 
                 // Calculate Y location
                 int y = this.standingLocation.getBlockY();
-                minY = Math.max(this.world.getMinHeight(), Utils.normalizeBy4(y - halfDiameter));
-                maxY = Math.min(this.world.getMaxHeight(), Utils.normalizeBy4(y + halfDiameter));
+                minY = Math.max(this.world.getMinHeight(), this.alignToBiomeCell(y - halfDiameter));
+                maxY = Math.min(this.world.getMaxHeight(), this.alignToBiomeCell(y + halfDiameter));
             }
             default -> {
                 // Select whole island height.
