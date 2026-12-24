@@ -8,7 +8,7 @@ Biomes is a BentoBox addon for Paper servers that lets players change biomes on 
 
 - **Main class:** `world.bentobox.biomes.BiomesAddon` (Pladdon: `BiomesPladdon`)
 - **Java version:** 25
-- **Current version:** 2.4.2-SNAPSHOT (set `build.version` in `pom.xml`; the POM adds `-SNAPSHOT` itself)
+- **Current version:** 2.4.3-SNAPSHOT (set `build.version` in `pom.xml`; the POM adds `-SNAPSHOT` itself)
 
 ## Build Commands
 
