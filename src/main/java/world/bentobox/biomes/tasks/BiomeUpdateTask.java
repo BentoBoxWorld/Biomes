@@ -49,6 +49,12 @@ public class BiomeUpdateTask
 
 
     /**
+     * Time in nanoseconds that a task may spend on changing biomes before it waits for the next tick.
+     */
+    static final long MAX_WORK_TIME = 10_000_000L;
+
+
+    /**
      * Default Update task constructor.
      *
      * @param addon BiomeAddon object.
@@ -241,7 +247,18 @@ public class BiomeUpdateTask
             return completed;
         }
 
-        Bukkit.getScheduler().runTask(this.addon.getPlugin(), () -> this.runBiomeChange(chunkData, chunk, completed));
+        Runnable change = () -> this.runBiomeChange(chunkData, chunk, completed);
+
+        // A task without delay runs in the same tick, so loaded chunks would all be processed in one tick.
+        if (this.workTime >= MAX_WORK_TIME)
+        {
+            this.workTime = 0;
+            Bukkit.getScheduler().runTaskLater(this.addon.getPlugin(), change, 1L);
+        }
+        else
+        {
+            Bukkit.getScheduler().runTask(this.addon.getPlugin(), change);
+        }
 
         return completed;
     }
@@ -279,6 +296,7 @@ public class BiomeUpdateTask
             return;
         }
 
+        long start = System.nanoTime();
         boolean changeOceanBiomes = this.addon.getSettings().isChangeOceanBiomes();
         int step = biomeStep(Bukkit.getMinecraftVersion());
 
@@ -312,6 +330,8 @@ public class BiomeUpdateTask
             chunk.getWorld().refreshChunk(chunk.getX(), chunk.getZ());
         }
 
+        // Completing the future schedules the next chunk, so the time must be added before that.
+        this.workTime += System.nanoTime() - start;
         completed.complete(true);
     }
 
@@ -557,6 +577,11 @@ public class BiomeUpdateTask
      * The Number of chunks.
      */
     private int numberOfChunks;
+
+    /**
+     * Time in nanoseconds spent on changing biomes since the last wait. Used only on the main thread.
+     */
+    private long workTime;
 
     /**
      * The unique ID of the island associated with this task.

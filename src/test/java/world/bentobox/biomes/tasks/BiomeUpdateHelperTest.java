@@ -1,24 +1,32 @@
 package world.bentobox.biomes.tasks;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Collections;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.BlockVector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 
 import net.milkbowl.vault.economy.EconomyResponse;
@@ -33,6 +41,7 @@ import world.bentobox.biomes.config.Settings;
 import world.bentobox.biomes.config.Settings.UpdateMode;
 import world.bentobox.biomes.database.objects.BiomesIslandDataObject;
 import world.bentobox.biomes.database.objects.BiomesObject;
+import world.bentobox.biomes.events.BiomePreChangeEvent;
 import world.bentobox.biomes.managers.BiomesAddonManager;
 
 /**
@@ -452,6 +461,59 @@ class BiomeUpdateHelperTest extends CommonTestSetup {
                 islandData, world, UpdateMode.ISLAND, 1, false);
 
             assertTrue(helper.canChangeBiome());
+        }
+    }
+
+    @Nested
+    @DisplayName("Update Area")
+    class UpdateAreaTests {
+
+        /**
+         * Runs a biome change that is cancelled by the event, and returns the event with the calculated area.
+         */
+        private BiomePreChangeEvent calculateArea(String version, UpdateMode mode, int range) {
+            mockedBukkit.when(Bukkit::getMinecraftVersion).thenReturn(version);
+            when(islandData.isUnlocked(biome)).thenReturn(true);
+            when(im.getIsland(world, targetUser)).thenReturn(island);
+            when(im.getIslandAt(any())).thenReturn(Optional.of(island));
+            when(island.isAllowed(any(User.class), any())).thenReturn(true);
+            AtomicReference<BiomePreChangeEvent> result = new AtomicReference<>();
+            doAnswer(i -> {
+                if (i.getArgument(0) instanceof BiomePreChangeEvent event) {
+                    event.setCancelled(true);
+                    result.set(event);
+                }
+                return null;
+            }).when(pim).callEvent(any());
+
+            BiomeUpdateHelper helper = new BiomeUpdateHelper(addon, callerUser, targetUser, biome,
+                islandData, world, mode, range, false);
+            assertTrue(helper.canChangeBiome());
+            helper.updateIslandBiome();
+            return result.get();
+        }
+
+        @ParameterizedTest
+        @CsvSource({"26.3, 188, 208, 52, 72", "26.4.1, 190, 210, 54, 74"})
+        @DisplayName("RANGE is exact when each block has its own biome")
+        void testRangeArea(String version, int min, int max, int minY, int maxY) {
+            BiomePreChangeEvent event = calculateArea(version, UpdateMode.RANGE, 20);
+
+            assertEquals(new BlockVector(min, minY, min), event.getMinCoordinate());
+            assertEquals(new BlockVector(max, maxY, max), event.getMaxCoordinate());
+        }
+
+        @ParameterizedTest
+        @CsvSource({"26.3, 4", "26.4.1, 2"})
+        @DisplayName("ISLAND starts at the island edge when each block has its own biome")
+        void testUnalignedIslandEdge(String version, int min) {
+            when(island.getMinX()).thenReturn(2);
+            when(island.getMinZ()).thenReturn(2);
+
+            BiomePreChangeEvent event = calculateArea(version, UpdateMode.ISLAND, 1);
+
+            assertEquals(min, event.getMinX());
+            assertEquals(min, event.getMinZ());
         }
     }
 }
