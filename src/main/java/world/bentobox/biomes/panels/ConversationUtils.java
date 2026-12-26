@@ -9,7 +9,7 @@ package world.bentobox.biomes.panels;
 
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Predicate;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -84,7 +84,7 @@ public class ConversationUtils
      * may use the [id] placeholder.
      */
     public static void createIDStringInput(Consumer<String> consumer,
-        Function<String, Boolean> validation,
+        Predicate<String> validation,
         User user,
         @NotNull String question,
         @Nullable String successMessage,
@@ -94,7 +94,7 @@ public class ConversationUtils
         Prompts.text(user).
             title(TITLE).
             message(Util.parseMiniMessageOrLegacy(question)).
-            validate(text -> Boolean.TRUE.equals(validation.apply(text)) ? null :
+            validate(text -> validation.test(text) ? null :
                 ConversationUtils.failure(user, failTranslationLocation, text)).
             onSubmit(text ->
             {

@@ -15,7 +15,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import world.bentobox.bentobox.api.panels.PanelItem;
 import world.bentobox.bentobox.api.panels.TemplatedPanel;
@@ -65,7 +64,7 @@ public class BiomesPanel extends CommonPanel
             filter(biome -> biome.getEnvironment().equals(user.getWorld().getEnvironment())).
             filter(biomesObject -> this.addon.getSettings().isUseSingleMenu() ||
                 this.islandData != null && this.manager.isPurchased(this.islandData, biomesObject)).
-            collect(Collectors.toList());
+            toList();
 
         this.numberOfPurchasableBiomes = this.manager.getIslandBiomes(this.world, this.islandData).stream().
             filter(biomesObject -> this.islandData != null && !this.manager.isPurchased(this.islandData, biomesObject)).
@@ -99,7 +98,7 @@ public class BiomesPanel extends CommonPanel
         panelBuilder.world(this.user.getWorld());
 
         // Register button builders
-        panelBuilder.registerTypeBuilder("BIOME", this::createBiomeButton);
+        panelBuilder.registerTypeBuilder(BIOME, this::createBiomeButton);
 
         // Register next and previous builders
         panelBuilder.registerTypeBuilder("NEXT", this::createNextButton);
@@ -110,7 +109,7 @@ public class BiomesPanel extends CommonPanel
         panelBuilder.registerTypeBuilder("PURCHASE", this::createPurchaseButton);
 
         // Register command button
-        panelBuilder.registerTypeBuilder("COMMAND", this::createCommandButton);
+        panelBuilder.registerTypeBuilder(COMMAND, this::createCommandButton);
 
         // Register unknown type builder.
         panelBuilder.build();
@@ -154,7 +153,7 @@ public class BiomesPanel extends CommonPanel
         }
         else
         {
-            int index = this.biomesIndex * slot.amountMap().getOrDefault("BIOME", 1) + slot.slot();
+            int index = this.biomesIndex * slot.amountMap().getOrDefault(BIOME, 1) + slot.slot();
 
             if (index >= this.biomeList.size())
             {
@@ -197,7 +196,6 @@ public class BiomesPanel extends CommonPanel
 
         if (template.description() != null && !template.description().isBlank())
         {
-            // TODO: adding parameters could be useful.
             builder.description(this.user.getTranslation(this.world, template.description()));
         }
         else
@@ -208,72 +206,68 @@ public class BiomesPanel extends CommonPanel
         // Get only possible actions, by removing all inactive ones.
         List<ItemTemplateRecord.ActionRecords> activeActions = new ArrayList<>(template.actions());
 
-        activeActions.removeIf(action ->
-        {
-            switch (action.actionType().toUpperCase())
-            {
-                case "BUY" -> {
-                    return this.addon.getAddonManager().isPurchased(this.islandData, biomesObject);
-                }
-                case "CHANGE", "ADVANCED_PANEL" -> {
-                    return !this.manager.isPurchased(this.islandData, biomesObject);
-                }
-                default -> {
-                    return false;
-                }
-            }
-        });
+        activeActions.removeIf(action -> !this.isActive(action, biomesObject));
 
         // Add Click handler
         builder.clickHandler((panel, user, clickType, i) ->
         {
-            for (ItemTemplateRecord.ActionRecords action : activeActions)
-            {
-                if (clickType == action.clickType())
-                {
-                    switch (action.actionType().toUpperCase())
-                    {
-                        case "BUY" -> {
-                            this.buyBiome(biomesObject);
-                        }
-                        case "CHANGE" -> {
-                            // Biome change is done via commands, because that is the only way how
-                            // to apply timeouts reliably.
-
-                            String[] split = action.content().split(":");
-
-                            this.changeBiome(biomesObject, split[0], split.length > 1 ? split[1] : "1");
-                        }
-                        case "ADVANCED_PANEL" -> {
-                            AdvancedPanel.open(this, biomesObject, null);
-                        }
-                        case "COMMAND" -> {
-                            this.executeCommand(action.content());
-                        }
-                    }
-                }
-            }
+            activeActions.stream().
+                filter(action -> clickType == action.clickType()).
+                forEach(action -> this.runAction(action, biomesObject));
 
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = activeActions.stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, activeActions, text -> this.user.getTranslation(this.world, text));
 
         // Click Handlers are managed by custom addon buttons.
         return builder.build();
+    }
+
+
+    /**
+     * Checks if the action can be used with the biome: only purchased biomes can be changed, only others bought.
+     *
+     * @param action the action
+     * @param biomesObject the biomes object
+     * @return {@code true} if the action can be used.
+     */
+    private boolean isActive(ItemTemplateRecord.ActionRecords action, BiomesObject biomesObject)
+    {
+        return switch (action.actionType().toUpperCase())
+            {
+                case "BUY" -> !this.manager.isPurchased(this.islandData, biomesObject);
+                case "CHANGE", "ADVANCED_PANEL" -> this.manager.isPurchased(this.islandData, biomesObject);
+                default -> true;
+            };
+    }
+
+
+    /**
+     * Runs the action for the biome.
+     *
+     * @param action the action
+     * @param biomesObject the biomes object
+     */
+    private void runAction(ItemTemplateRecord.ActionRecords action, BiomesObject biomesObject)
+    {
+        switch (action.actionType().toUpperCase())
+        {
+            case "BUY" -> this.buyBiome(biomesObject);
+            case "CHANGE" -> {
+                // Biome change is done via commands, because that is the only way how
+                // to apply timeouts reliably.
+
+                String[] split = action.content().split(":");
+
+                this.changeBiome(biomesObject, split[0], split.length > 1 ? split[1] : "1");
+            }
+            case "ADVANCED_PANEL" -> AdvancedPanel.open(this, biomesObject, null);
+            case COMMAND -> this.executeCommand(action.content());
+            default -> {
+                // Other actions do nothing.
+            }
+        }
     }
 
 
@@ -289,8 +283,8 @@ public class BiomesPanel extends CommonPanel
     {
         int size = this.biomeList.size();
 
-        if (size <= slot.amountMap().getOrDefault("BIOME", 1) ||
-            1.0 * size / slot.amountMap().getOrDefault("BIOME", 1) <= this.biomesIndex + 1)
+        if (size <= slot.amountMap().getOrDefault(BIOME, 1) ||
+            1.0 * size / slot.amountMap().getOrDefault(BIOME, 1) <= this.biomesIndex + 1)
         {
             // There are no next elements
             return null;
@@ -304,7 +298,7 @@ public class BiomesPanel extends CommonPanel
         {
             ItemStack clone = template.icon().clone();
 
-            if ((Boolean) template.dataMap().getOrDefault("indexing", false))
+            if (Boolean.TRUE.equals(template.dataMap().get("indexing")))
             {
                 clone.setAmount(nextPageIndex);
             }
@@ -333,20 +327,7 @@ public class BiomesPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
 
         return builder.build();
     }
@@ -376,7 +357,7 @@ public class BiomesPanel extends CommonPanel
         {
             ItemStack clone = template.icon().clone();
 
-            if ((Boolean) template.dataMap().getOrDefault("indexing", false))
+            if (Boolean.TRUE.equals(template.dataMap().get("indexing")))
             {
                 clone.setAmount(previousPageIndex);
             }
@@ -406,20 +387,7 @@ public class BiomesPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
 
         return builder.build();
     }
@@ -470,20 +438,7 @@ public class BiomesPanel extends CommonPanel
             builder.clickHandler(this.returnButton.getClickHandler().get());
         }
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
 
         return builder.build();
     }
@@ -532,19 +487,9 @@ public class BiomesPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty() && this.numberOfPurchasableBiomes > 0)
+        if (this.numberOfPurchasableBiomes > 0)
         {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
+            this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
         }
 
         return builder.build();

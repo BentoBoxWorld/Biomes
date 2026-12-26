@@ -13,8 +13,17 @@ import java.util.Map;
 /**
  * This class contains String constants used in messages and guis.
  */
-public class Constants
+public final class Constants
 {
+    /**
+     * Only constants, no instances.
+     */
+    private Constants()
+    {
+        // Not used.
+    }
+
+
     /**
      * Reference string to ADDON_NAME in translations.
      */
@@ -96,7 +105,7 @@ public class Constants
     /**
      * Reference string to materials in translations.
      */
-    public static final String BIOMES = ADDON_NAME + "biomes.";
+    public static final String BIOMES = ADDON_NAME + ADDON_NAME;
 
     /**
      * Reference string to entities in translations.

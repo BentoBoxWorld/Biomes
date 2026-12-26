@@ -115,10 +115,8 @@ class BiomesAddonTest extends CommonTestSetup {
     @Test
     void testOnLoad() {
         addon.onLoad();
-        File check = new File("addons/Biomes", "config.yml");
         // saveDefaultConfig copies config.yml from the jar to the data folder
-        // (file exists if the resource was found in the jar)
-        assertNotNull(addon);
+        assertTrue(new File("addons/Biomes", "config.yml").exists());
     }
 
     @Test

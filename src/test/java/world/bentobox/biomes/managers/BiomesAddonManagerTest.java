@@ -241,7 +241,7 @@ class BiomesAddonManagerTest extends CommonTestSetup {
 
         BiomesObject loaded = other.getBiomeByID(GM + "_persisted");
         assertNotNull(loaded);
-        assertEquals(Biome.THE_VOID, loaded.getBiome());
+        assertEquals(Biome.THE_VOID.getKey(), loaded.getBiome().getKey());
     }
 
     @Test
@@ -251,7 +251,7 @@ class BiomesAddonManagerTest extends CommonTestSetup {
 
         assertNull(manager.getBiomeByID(GM + "_db"));
         assertTrue(manager.containsBiome(GM + "_db"));
-        assertEquals(Biome.DESERT, manager.getBiomeByID(GM + "_db").getBiome());
+        assertEquals(Biome.DESERT.getKey(), manager.getBiomeByID(GM + "_db").getBiome().getKey());
     }
 
     @Test
@@ -341,7 +341,7 @@ class BiomesAddonManagerTest extends CommonTestSetup {
 
         manager.reload();
 
-        assertEquals(Biome.SWAMP, manager.getBiomeByID(GM + "_late").getBiome());
+        assertEquals(Biome.SWAMP.getKey(), manager.getBiomeByID(GM + "_late").getBiome().getKey());
         assertNotNull(manager.getBundleById(GM + "_late_bundle"));
     }
 
@@ -969,9 +969,6 @@ class BiomesAddonManagerTest extends CommonTestSetup {
     @Test
     void testCanPurchaseInsufficientRank() {
         BiomesObject b = loaded(GM + "_shop", Biome.PLAINS, true);
-        world.bentobox.bentobox.managers.RanksManager rm = mock(world.bentobox.bentobox.managers.RanksManager.class);
-        when(plugin.getRanksManager()).thenReturn(rm);
-        when(rm.getRank(any(Integer.class))).thenReturn("ranks.visitor");
         when(island.isAllowed(BiomesAddon.BIOMES_ISLAND_PROTECTION)).thenReturn(false);
 
         assertFalse(manager.canPurchaseBiome(user, island, manager.getIslandData(island), b));
@@ -1623,6 +1620,6 @@ class BiomesAddonManagerTest extends CommonTestSetup {
         manager.unlockBiome(data, user, island, biome(GM + "_a", Biome.PLAINS, true));
 
         verify(spigot).sendMessage(any(net.md_5.bungee.api.chat.BaseComponent.class));
-        verify(pim).callEvent(argThat(e -> e instanceof BiomeUnlockedEvent));
+        verify(pim).callEvent(argThat(BiomeUnlockedEvent.class::isInstance));
     }
 }

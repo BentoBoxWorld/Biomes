@@ -15,7 +15,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import world.bentobox.bentobox.api.panels.PanelItem;
 import world.bentobox.bentobox.api.panels.TemplatedPanel;
@@ -63,7 +62,7 @@ public class BuyPanel extends CommonPanel
         this.biomeList = this.manager.getIslandBiomes(world, this.islandData).stream().
             filter(biome -> biome.getEnvironment().equals(user.getWorld().getEnvironment())).
             filter(biomesObject -> this.islandData != null && !this.manager.isPurchased(this.islandData, biomesObject)).
-            collect(Collectors.toList());
+            toList();
 
     }
 
@@ -85,7 +84,7 @@ public class BuyPanel extends CommonPanel
         this.biomeList = this.manager.getIslandBiomes(world, this.islandData).stream().
             filter(biome -> biome.getEnvironment().equals(user.getWorld().getEnvironment())).
             filter(biomesObject -> this.islandData != null && !this.manager.isPurchased(this.islandData, biomesObject)).
-            collect(Collectors.toList());
+            toList();
 
     }
 
@@ -116,7 +115,7 @@ public class BuyPanel extends CommonPanel
         panelBuilder.world(this.user.getWorld());
 
         // Register button builders
-        panelBuilder.registerTypeBuilder("BIOME", this::createBiomeButton);
+        panelBuilder.registerTypeBuilder(BIOME, this::createBiomeButton);
 
         // Register next and previous builders
         panelBuilder.registerTypeBuilder("NEXT", this::createNextButton);
@@ -124,7 +123,7 @@ public class BuyPanel extends CommonPanel
         panelBuilder.registerTypeBuilder("RETURN", this::createReturnButton);
 
         // Register command button
-        panelBuilder.registerTypeBuilder("COMMAND", this::createCommandButton);
+        panelBuilder.registerTypeBuilder(COMMAND, this::createCommandButton);
 
         // Register unknown type builder.
         panelBuilder.build();
@@ -168,7 +167,7 @@ public class BuyPanel extends CommonPanel
         }
         else
         {
-            int index = this.biomesIndex * slot.amountMap().getOrDefault("BIOME", 1) + slot.slot();
+            int index = this.biomesIndex * slot.amountMap().getOrDefault(BIOME, 1) + slot.slot();
 
             if (index >= this.biomeList.size())
             {
@@ -211,7 +210,6 @@ public class BuyPanel extends CommonPanel
 
         if (template.description() != null && !template.description().isBlank())
         {
-            // TODO: adding parameters could be useful.
             builder.description(this.user.getTranslation(this.world, template.description()));
         }
         else
@@ -222,56 +220,45 @@ public class BuyPanel extends CommonPanel
         // Get only possible actions, by removing all inactive ones.
         List<ItemTemplateRecord.ActionRecords> activeActions = new ArrayList<>(template.actions());
 
-        activeActions.removeIf(action ->
-        {
-            if ("BUY".equalsIgnoreCase(action.actionType()))
-            {
-                return this.addon.getAddonManager().isPurchased(this.islandData, biomesObject);
-            }
-            else
-            {
-                return false;
-            }
-        });
+        activeActions.removeIf(action -> BUY.equalsIgnoreCase(action.actionType()) &&
+            this.manager.isPurchased(this.islandData, biomesObject));
 
         // Add Click handler
         builder.clickHandler((panel, user, clickType, i) ->
         {
-            for (ItemTemplateRecord.ActionRecords action : activeActions)
-            {
-                if (clickType == action.clickType())
-                {
-                    if ("BUY".equalsIgnoreCase(action.actionType()))
-                    {
-                        this.buyBiome(biomesObject);
-                    }
-                    else if ("COMMAND".equalsIgnoreCase(action.actionType()))
-                    {
-                        this.executeCommand(action.content());
-                    }
-                }
-            }
+            activeActions.stream().
+                filter(action -> clickType == action.clickType()).
+                forEach(action -> this.runAction(action, biomesObject));
 
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = activeActions.stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty() && this.islandData.isUnlocked(biomesObject))
+        if (this.islandData.isUnlocked(biomesObject))
         {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
+            this.addTooltips(builder, activeActions, text -> this.user.getTranslation(this.world, text));
         }
 
         // Click Handlers are managed by custom addon buttons.
         return builder.build();
+    }
+
+
+    /**
+     * Runs the action for the biome.
+     *
+     * @param action the action
+     * @param biomesObject the biomes object
+     */
+    private void runAction(ItemTemplateRecord.ActionRecords action, BiomesObject biomesObject)
+    {
+        if (BUY.equalsIgnoreCase(action.actionType()))
+        {
+            this.buyBiome(biomesObject);
+        }
+        else if (COMMAND.equalsIgnoreCase(action.actionType()))
+        {
+            this.executeCommand(action.content());
+        }
     }
 
 
@@ -287,8 +274,8 @@ public class BuyPanel extends CommonPanel
     {
         int size = this.biomeList.size();
 
-        if (size <= slot.amountMap().getOrDefault("BIOME", 1) ||
-            1.0 * size / slot.amountMap().getOrDefault("BIOME", 1) <= this.biomesIndex + 1)
+        if (size <= slot.amountMap().getOrDefault(BIOME, 1) ||
+            1.0 * size / slot.amountMap().getOrDefault(BIOME, 1) <= this.biomesIndex + 1)
         {
             // There are no next elements
             return null;
@@ -302,7 +289,7 @@ public class BuyPanel extends CommonPanel
         {
             ItemStack clone = template.icon().clone();
 
-            if ((Boolean) template.dataMap().getOrDefault("indexing", false))
+            if (Boolean.TRUE.equals(template.dataMap().get("indexing")))
             {
                 clone.setAmount(nextPageIndex);
             }
@@ -331,20 +318,7 @@ public class BuyPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
 
         return builder.build();
     }
@@ -374,7 +348,7 @@ public class BuyPanel extends CommonPanel
         {
             ItemStack clone = template.icon().clone();
 
-            if ((Boolean) template.dataMap().getOrDefault("indexing", false))
+            if (Boolean.TRUE.equals(template.dataMap().get("indexing")))
             {
                 clone.setAmount(previousPageIndex);
             }
@@ -404,20 +378,7 @@ public class BuyPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
 
         return builder.build();
     }
@@ -468,20 +429,7 @@ public class BuyPanel extends CommonPanel
             builder.clickHandler(this.returnButton.getClickHandler().get());
         }
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
 
         return builder.build();
     }
@@ -532,6 +480,11 @@ public class BuyPanel extends CommonPanel
 // ---------------------------------------------------------------------
 // Section: Variables
 // ---------------------------------------------------------------------
+
+    /**
+     * Action type that buys the biome.
+     */
+    private static final String BUY = "BUY";
 
     /**
      * List of biomes that user can change.

@@ -9,6 +9,7 @@ package world.bentobox.biomes.utils;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.bukkit.*;
@@ -17,11 +18,12 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.*;
 import org.bukkit.permissions.PermissionAttachmentInfo;
-import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -40,19 +42,39 @@ import world.bentobox.biomes.database.objects.BiomesObject;
 /**
  * Util methods used in different situations.
  */
-public class Utils
+public final class Utils
 {
+    /**
+     * Only static methods, no instances.
+     */
+    private Utils()
+    {
+        // Not used.
+    }
+
+
     /**
      * Key of the Ice Caves biome, added in Minecraft 26.4.
      */
     private static final String ICE_CAVES = "ice_caves";
 
     /**
-     * Decimal format used to display double values with up to 3 decimal places.
-     * ThreadLocal is used because DecimalFormat is not thread-safe.
+     * Locale keys inside the section of an object.
      */
-    private static final ThreadLocal<DecimalFormat> DOUBLE_FORMAT =
-        ThreadLocal.withInitial(() -> new DecimalFormat("0.###", DecimalFormatSymbols.getInstance(Locale.ROOT)));
+    private static final String NAME = ".name";
+    private static final String DESCRIPTION = ".description";
+
+    /**
+     * Locale keys inside the item stack section.
+     */
+    private static final String GENERIC = "generic";
+    private static final String META_SECTION = "meta.";
+
+    /**
+     * Placeholders in the item stack texts.
+     */
+    private static final String TYPE = "[type]";
+    private static final String META = "[meta]";
 
     /**
      * This method groups input items and maps them to their total required amounts.
@@ -174,7 +196,7 @@ public class Utils
 
             List<String> permissions = user.getEffectivePermissions().stream().
                     map(PermissionAttachmentInfo::getPermission).filter(permission -> permission.startsWith(permPrefix))
-                    .collect(Collectors.toList());
+                    .toList();
 
             for (String permission : permissions)
             {
@@ -382,16 +404,65 @@ public class Utils
      */
     public static Map<String, Biome> getBiomeNameMap()
     {
-        Biome[] biomes = Biome.values();
+        return biomeRegistry().stream().collect(Collectors.toMap(Utils::getBiomeName, Function.identity()));
+    }
 
-        Map<String, Biome> returnMap = new HashMap<>(biomes.length);
 
-        for (Biome biome : biomes)
-        {
-            returnMap.put(biome.name(), biome);
-        }
+    /**
+     * Gets the biomes that this server has.
+     *
+     * @return the biome registry.
+     */
+    public static Registry<Biome> biomeRegistry()
+    {
+        return RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
+    }
 
-        return returnMap;
+
+    /**
+     * Finds a biome by its name, like PLAINS, minecraft:plains or "cherry grove".
+     *
+     * @param name the name
+     * @return the biome, or {@code null} if this server does not have it.
+     */
+    @Nullable
+    public static Biome matchBiome(@NotNull String name)
+    {
+        NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT).replaceAll("\\s+", "_"));
+        return key == null ? null : biomeRegistry().get(key);
+    }
+
+
+    /**
+     * Gets the name of a biome: the upper-case ID for Minecraft biomes, like PLAINS, and the whole key for others.
+     *
+     * @param biome the biome
+     * @return the name.
+     */
+    public static String getBiomeName(@NotNull Biome biome)
+    {
+        NamespacedKey key = biome.getKey();
+        return NamespacedKey.MINECRAFT.equals(key.getNamespace()) ?
+            key.getKey().toUpperCase(Locale.ROOT) : key.toString();
+    }
+
+
+    /**
+     * Lists items with their amounts, for messages about missing items.
+     *
+     * @param items the items with their amounts
+     * @param user User who will see the list.
+     * @return the list as text.
+     */
+    public static String listItems(@NotNull List<Pair<ItemStack, Integer>> items, User user)
+    {
+        StringBuilder builder = new StringBuilder();
+        items.forEach(pair -> builder.
+            append(pair.getValue()).
+            append(" ").
+            append(prettifyObject(pair.getKey(), user)).
+            append(" "));
+        return builder.toString();
     }
 
 
@@ -554,8 +625,7 @@ public class Utils
         }
 
         String islandGameMode = getGameMode(island.getWorld());
-        World playerWorld = user.getWorld();
-        String playerGameMode = playerWorld == null ? "" : getGameMode(playerWorld);
+        String playerGameMode = getGameMode(user.getWorld());
 
         if (!islandGameMode.isEmpty() && islandGameMode.equals(playerGameMode))
         {
@@ -600,7 +670,7 @@ public class Utils
         //     [environment]:
         //       name: [name]
         String translation = user
-                .getTranslationOrNothing(Constants.ENVIRONMENTS + object.name().toLowerCase() + ".name");
+                .getTranslationOrNothing(Constants.ENVIRONMENTS + object.name().toLowerCase() + NAME);
 
         if (!translation.isEmpty()) {
             // We found our translation.
@@ -631,9 +701,7 @@ public class Utils
             return translation;
         }
 
-        // Lang Utils do not have Environment :(
-        //LangUtilsHook.getEnvrionmentName(object, user);
-
+        // Lang Utils does not have environments.
         // Nothing was found. Use just a prettify text function.
         return Util.prettifyText(object.name());
     }
@@ -653,7 +721,7 @@ public class Utils
         //     [environment]:
         //       description: [text]
         String translation = user
-                .getTranslationOrNothing(Constants.ENVIRONMENTS + object.name().toLowerCase() + ".description");
+                .getTranslationOrNothing(Constants.ENVIRONMENTS + object.name().toLowerCase() + DESCRIPTION);
 
         if (!translation.isEmpty()) {
             // We found our translation.
@@ -684,7 +752,7 @@ public class Utils
         //   materials:
         //     [material]:
         //       name: [name]
-        String translation = user.getTranslationOrNothing(Constants.MATERIALS + object.name().toLowerCase() + ".name");
+        String translation = user.getTranslationOrNothing(Constants.MATERIALS + object.name().toLowerCase() + NAME);
 
         if (!translation.isEmpty()) {
             // We found our translation.
@@ -738,7 +806,7 @@ public class Utils
         //     [material]:
         //       description: [text]
         String translation = user
-                .getTranslationOrNothing(Constants.MATERIALS + object.name().toLowerCase() + ".description");
+                .getTranslationOrNothing(Constants.MATERIALS + object.name().toLowerCase() + DESCRIPTION);
 
         if (!translation.isEmpty()) {
             // We found our translation.
@@ -768,7 +836,7 @@ public class Utils
         //   biomes:
         //     [biome]:
         //       name: [name]
-        String translation = user.getTranslationOrNothing(Constants.BIOMES + object.name().toLowerCase() + ".name");
+        String translation = user.getTranslationOrNothing(Constants.BIOMES + getBiomeName(object).toLowerCase() + NAME);
 
         if (!translation.isEmpty()) {
             // We found our translation.
@@ -780,7 +848,7 @@ public class Utils
         //   biomes:
         //     [biome]: [name]
 
-        translation = user.getTranslationOrNothing(Constants.BIOMES + object.name().toLowerCase());
+        translation = user.getTranslationOrNothing(Constants.BIOMES + getBiomeName(object).toLowerCase());
 
         if (!translation.isEmpty()) {
             // We found our translation.
@@ -791,7 +859,7 @@ public class Utils
         // biomes:
         //   [biome]: [name]
 
-        translation = user.getTranslationOrNothing("biomes." + object.name().toLowerCase());
+        translation = user.getTranslationOrNothing("biomes." + getBiomeName(object).toLowerCase());
 
         if (!translation.isEmpty()) {
             // We found our translation.
@@ -822,7 +890,7 @@ public class Utils
         //     [biome]:
         //       description: [text]
         String translation = user
-                .getTranslationOrNothing(Constants.BIOMES + object.name().toLowerCase() + ".description");
+                .getTranslationOrNothing(Constants.BIOMES + getBiomeName(object).toLowerCase() + DESCRIPTION);
 
         if (!translation.isEmpty()) {
             // We found our translation.
@@ -971,32 +1039,42 @@ public class Utils
         Material itemType = item.getType();
 
         final String itemReference = Constants.ITEM_STACKS + itemType.name().toLowerCase() + ".";
-        final String metaReference = Constants.ITEM_STACKS + "meta.";
+        final String metaReference = Constants.ITEM_STACKS + META_SECTION;
 
-        PotionData potionData = potionMeta.getBasePotionData();
+        // Long and strong potions are separate types, but are named after their base type.
+        PotionType potionType = potionMeta.getBasePotionType();
+        String typeName = potionType == null ? "" : potionType.name();
+        boolean isExtended = typeName.startsWith("LONG_");
+        boolean isUpgraded = typeName.startsWith("STRONG_");
+
+        if (isExtended || isUpgraded) {
+            typeName = typeName.substring(typeName.indexOf('_') + 1);
+            potionType = PotionType.valueOf(typeName);
+        }
 
         // Check custom translation for potions.
-        String type = user.getTranslationOrNothing(itemReference + potionData.getType().name().toLowerCase());
+        String type = typeName.isEmpty() ? "" :
+            user.getTranslationOrNothing(itemReference + typeName.toLowerCase());
 
         if (type.isEmpty()) {
             // Check potion types translation.
-            type = prettifyObject(potionData.getType(), user);
+            type = prettifyObject(potionType, user);
         }
 
         String upgraded = user.getTranslationOrNothing(metaReference + "upgraded");
         String extended = user.getTranslationOrNothing(metaReference + "extended");
 
         // Get item specific translation.
-        String specific = user.getTranslationOrNothing(itemReference + "name", "[type]", type, "[upgraded]",
-                (potionData.isUpgraded() ? upgraded : ""), "[extended]", (potionData.isExtended() ? extended : ""));
+        String specific = user.getTranslationOrNothing(itemReference + "name", TYPE, type, "[upgraded]",
+                isUpgraded ? upgraded : "", "[extended]", isExtended ? extended : "");
 
         if (specific.isEmpty()) {
             // Use generic translation.
-            String meta = user.getTranslationOrNothing(metaReference + "potion-meta", "[type]", type, "[upgraded]",
-                    (potionData.isUpgraded() ? upgraded : ""), "[extended]", (potionData.isExtended() ? extended : ""));
+            String meta = user.getTranslationOrNothing(metaReference + "potion-meta", TYPE, type, "[upgraded]",
+                    isUpgraded ? upgraded : "", "[extended]", isExtended ? extended : "");
 
-            specific = user.getTranslationOrNothing(Constants.ITEM_STACKS + "generic", "[type]",
-                    prettifyObject(itemType, user), "[meta]", meta);
+            specific = user.getTranslationOrNothing(Constants.ITEM_STACKS + GENERIC, TYPE,
+                    prettifyObject(itemType, user), META, meta);
         }
 
         return specific;
@@ -1017,13 +1095,13 @@ public class Utils
         }
 
         Material itemType = item.getType();
-        final String metaReference = Constants.ITEM_STACKS + "meta.";
+        final String metaReference = Constants.ITEM_STACKS + META_SECTION;
 
         String meta = user.getTranslationOrNothing(metaReference + "skull-meta", "[player-name]",
                 skullMeta.getDisplayName());
 
-        return user.getTranslationOrNothing(Constants.ITEM_STACKS + "generic", "[type]", prettifyObject(itemType, user),
-                "[meta]", meta);
+        return user.getTranslationOrNothing(Constants.ITEM_STACKS + GENERIC, TYPE, prettifyObject(itemType, user),
+                META, meta);
     }
 
 
@@ -1044,7 +1122,7 @@ public class Utils
 
         itemMeta.getEnchants().forEach((enchantment, level) -> {
             builder.append("\n");
-            builder.append(user.getTranslationOrNothing(Constants.ITEM_STACKS + "meta.enchant-meta", "[type]",
+            builder.append(user.getTranslationOrNothing(Constants.ITEM_STACKS + "meta.enchant-meta", TYPE,
                     prettifyObject(enchantment, user), "[level]", String.valueOf(level)));
         });
 
@@ -1052,12 +1130,12 @@ public class Utils
         Material itemType = item.getType();
         final String itemReference = Constants.ITEM_STACKS + itemType.name().toLowerCase() + ".";
 
-        String translation = user.getTranslationOrNothing(itemReference + "name", "[type]",
+        String translation = user.getTranslationOrNothing(itemReference + "name", TYPE,
                 prettifyObject(itemType, user), "[enchant]", builder.toString());
 
         if (translation.isEmpty()) {
-            translation = user.getTranslationOrNothing(Constants.ITEM_STACKS + "generic", "[type]",
-                    prettifyObject(itemType, user), "[meta]", builder.toString());
+            translation = user.getTranslationOrNothing(Constants.ITEM_STACKS + GENERIC, TYPE,
+                    prettifyObject(itemType, user), META, builder.toString());
         }
 
         return translation;
@@ -1081,7 +1159,7 @@ public class Utils
 
         enchantmentMeta.getEnchants().forEach((enchantment, level) -> {
             builder.append("\n");
-            builder.append(user.getTranslationOrNothing(Constants.ITEM_STACKS + "meta.enchant-meta", "[type]",
+            builder.append(user.getTranslationOrNothing(Constants.ITEM_STACKS + "meta.enchant-meta", TYPE,
                     prettifyObject(enchantment, user), "[level]", String.valueOf(level)));
         });
 
@@ -1089,12 +1167,12 @@ public class Utils
         Material itemType = item.getType();
         final String itemReference = Constants.ITEM_STACKS + itemType.name().toLowerCase() + ".";
 
-        String translation = user.getTranslationOrNothing(itemReference + "name", "[type]",
+        String translation = user.getTranslationOrNothing(itemReference + "name", TYPE,
                 prettifyObject(itemType, user), "[enchant]", builder.toString());
 
         if (translation.isEmpty()) {
-            translation = user.getTranslationOrNothing(Constants.ITEM_STACKS + "generic", "[type]",
-                    prettifyObject(itemType, user), "[meta]", builder.toString());
+            translation = user.getTranslationOrNothing(Constants.ITEM_STACKS + GENERIC, TYPE,
+                    prettifyObject(itemType, user), META, builder.toString());
         }
 
         return translation;
@@ -1111,7 +1189,7 @@ public class Utils
      */
     public static String formatDouble(double value)
     {
-        return DOUBLE_FORMAT.get().format(value);
+        return new DecimalFormat("0.###", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(value);
     }
 
 
@@ -1129,12 +1207,12 @@ public class Utils
         }
 
         Material itemType = item.getType();
-        final String metaReference = Constants.ITEM_STACKS + "meta.";
+        final String metaReference = Constants.ITEM_STACKS + META_SECTION;
 
         String meta = user.getTranslationOrNothing(metaReference + "book-meta", "[title]", bookMeta.getTitle(),
                 "[author]", bookMeta.getAuthor());
 
-        return user.getTranslationOrNothing(Constants.ITEM_STACKS + "generic", "[type]", prettifyObject(itemType, user),
-                "[meta]", meta);
+        return user.getTranslationOrNothing(Constants.ITEM_STACKS + GENERIC, TYPE, prettifyObject(itemType, user),
+                META, meta);
     }
 }

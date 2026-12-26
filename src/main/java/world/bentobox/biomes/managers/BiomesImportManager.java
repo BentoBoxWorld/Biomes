@@ -12,7 +12,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
 import org.bukkit.Material;
-import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.configuration.ConfigurationSection;
@@ -129,7 +128,7 @@ public class BiomesImportManager
             if (user != null)
             {
                 Utils.sendMessage(user,
-                    user.getTranslation(Constants.ERRORS + "no-load",
+                    user.getTranslation(Constants.ERRORS + NO_LOAD,
                         Constants.PARAMETER_FILE, file,
                         TextVariables.DESCRIPTION, e.getMessage()));
             }
@@ -181,10 +180,10 @@ public class BiomesImportManager
         this.skippedBiomes.clear();
         this.unknownItems.clear();
 
-        if (config.isConfigurationSection("biomes"))
+        if (config.isConfigurationSection(BIOMES))
         {
             biomeCount = this.importBiomes(
-                Objects.requireNonNull(config.getConfigurationSection("biomes")), gameMode);
+                Objects.requireNonNull(config.getConfigurationSection(BIOMES)), gameMode);
         }
         else
         {
@@ -229,136 +228,18 @@ public class BiomesImportManager
         for (String biomeId : reader.getKeys(false))
         {
             ConfigurationSection details = reader.getConfigurationSection(biomeId);
+            BiomesObject biomesObject = null;
 
             if (details == null)
             {
                 this.addon.logError("Cannot read template section: " + biomeId);
-                continue;
             }
-
-            // Read biome. A template can name biomes from a newer Minecraft version than this server runs, so
-            // an unknown biome is skipped: replacing it with THE_VOID would let players turn their island into void.
-            String biomeName = details.getString("biome", "");
-            Biome b = biomeName.isBlank() ? null : Registry.BIOME.match(biomeName);
-
-            if (b == null && !biomeName.isBlank())
+            else
             {
-                this.skippedBiomes.add(biomeId + " (" + biomeName + ")");
-                continue;
+                biomesObject = this.readBiome(biomeId, details, prefix);
             }
 
-            BiomesObject biomesObject = new BiomesObject();
-            biomesObject.setUniqueId(Utils.sanitizeInput(prefix + biomeId.toLowerCase()));
-            // No biome given at all: keep the old fallback.
-            biomesObject.setBiome(b == null ? Biome.THE_VOID : b);
-            // Read environment or replace with Normal
-            biomesObject.setEnvironment(
-                Enums.getIfPresent(World.Environment.class, details.getString("environment", "").toUpperCase()).
-                    or(World.Environment.NORMAL));
-
-            // Read GUI stuff
-            // Read Name
-            biomesObject.setFriendlyName(details.getString("name", biomeId.replace("_", " ")));
-
-            // Read description
-            if (details.isList("description"))
-            {
-                biomesObject.setDescription(details.getStringList("description"));
-            }
-            else if (details.isString("description"))
-            {
-                String description = details.getString("description");
-
-                if (description != null)
-                {
-                    // Define as list.
-                    biomesObject.setDescription(Arrays.asList(
-                        description.replaceAll("\\|", "\n").
-                            split("\n").
-                            clone()));
-                }
-            }
-
-            // Read Icon
-            ItemStack biomeIcon = this.parseItem(details.getString("icon"));
-            biomesObject.setIcon(biomeIcon == null ? new ItemStack(Material.PAPER) : biomeIcon);
-            // Read Order
-            biomesObject.setOrder(details.getInt("order", -1));
-            // Set deployment.
-            biomesObject.setDeployed(true);
-
-            // Read Unlock conditions
-            if (details.isConfigurationSection("unlock"))
-            {
-                ConfigurationSection unlockSection = Objects.requireNonNull(details.getConfigurationSection("unlock"));
-
-                // Set unlock level
-                biomesObject.setUnlockLevel(unlockSection.getLong("level"));
-
-                // Set unlock permissions
-                Set<String> permissions = new HashSet<>(unlockSection.getStringList("permission"));
-
-                if (!permissions.isEmpty())
-                {
-                    biomesObject.setUnlockPermissions(permissions);
-                }
-
-                // Set unlock cost
-                biomesObject.setUnlockCost(unlockSection.getDouble("cost"));
-
-                // Set unlock items
-                final List<ItemStack> items = new ArrayList<>();
-
-                unlockSection.getStringList("items").forEach(text -> {
-                    ItemStack item = this.parseItem(text);
-
-                    if (item != null)
-                    {
-                        items.add(item);
-                    }
-                });
-
-                if (!items.isEmpty())
-                {
-                    biomesObject.setUnlockItems(items);
-                }
-            }
-
-            // Read Change conditions
-            if (details.isConfigurationSection("change"))
-            {
-                ConfigurationSection changeSection = Objects.requireNonNull(details.getConfigurationSection("change"));
-
-                // Set change mode
-                biomesObject.setCostMode(
-                    Enums.getIfPresent(BiomesObject.CostMode.class, changeSection.getString("mode", "").toUpperCase()).
-                        or(BiomesObject.CostMode.STATIC));
-
-                // Set change increment
-                biomesObject.setCostIncrement(changeSection.getDouble("increment"));
-
-                // Set change cost
-                biomesObject.setCost(changeSection.getDouble("cost"));
-
-                // Set change items
-                final List<ItemStack> items = new ArrayList<>();
-
-                changeSection.getStringList("items").forEach(text -> {
-                    ItemStack item = this.parseItem(text);
-
-                    if (item != null)
-                    {
-                        items.add(item);
-                    }
-                });
-
-                if (!items.isEmpty())
-                {
-                    biomesObject.setItemCost(items);
-                }
-            }
-
-            if (this.addon.getAddonManager().loadBiomes(biomesObject, false, null, true))
+            if (biomesObject != null && this.addon.getAddonManager().loadBiomes(biomesObject, false, null, true))
             {
                 this.addon.getAddonManager().saveBiome(biomesObject);
                 size++;
@@ -366,6 +247,169 @@ public class BiomesImportManager
         }
 
         return size;
+    }
+
+
+    /**
+     * Reads one biome of the template.
+     *
+     * @param biomeId the ID of the biome in the template
+     * @param details the section of the biome
+     * @param prefix the game mode prefix for the ID
+     * @return the biome, or {@code null} if this server does not have it.
+     */
+    private @Nullable BiomesObject readBiome(String biomeId, ConfigurationSection details, String prefix)
+    {
+        // Read biome. A template can name biomes from a newer Minecraft version than this server runs, so
+        // an unknown biome is skipped: replacing it with THE_VOID would let players turn their island into void.
+        String biomeName = details.getString("biome", "");
+        Biome b = biomeName.isBlank() ? null : Utils.matchBiome(biomeName);
+
+        if (b == null && !biomeName.isBlank())
+        {
+            this.skippedBiomes.add(biomeId + " (" + biomeName + ")");
+            return null;
+        }
+
+        BiomesObject biomesObject = new BiomesObject();
+        biomesObject.setUniqueId(Utils.sanitizeInput(prefix + biomeId.toLowerCase()));
+        // No biome given at all: keep the old fallback.
+        biomesObject.setBiome(b == null ? Biome.THE_VOID : b);
+        // Read environment or replace with Normal
+        biomesObject.setEnvironment(
+            Enums.getIfPresent(World.Environment.class, details.getString("environment", "").toUpperCase()).
+                or(World.Environment.NORMAL));
+
+        // Read GUI stuff
+        // Read Name
+        biomesObject.setFriendlyName(details.getString("name", biomeId.replace("_", " ")));
+
+        // Read description
+        List<String> description = readDescription(details);
+
+        if (description != null)
+        {
+            biomesObject.setDescription(description);
+        }
+
+        // Read Icon
+        ItemStack biomeIcon = this.parseItem(details.getString("icon"));
+        biomesObject.setIcon(biomeIcon == null ? new ItemStack(Material.PAPER) : biomeIcon);
+        // Read Order
+        biomesObject.setOrder(details.getInt("order", -1));
+        // Set deployment.
+        biomesObject.setDeployed(true);
+
+        // Read Unlock conditions
+        if (details.isConfigurationSection("unlock"))
+        {
+            this.readUnlockConditions(biomesObject,
+                Objects.requireNonNull(details.getConfigurationSection("unlock")));
+        }
+
+        // Read Change conditions
+        if (details.isConfigurationSection("change"))
+        {
+            this.readChangeConditions(biomesObject,
+                Objects.requireNonNull(details.getConfigurationSection("change")));
+        }
+
+        return biomesObject;
+    }
+
+
+    /**
+     * Reads what is needed to unlock the biome.
+     *
+     * @param biomesObject the biome
+     * @param unlockSection the unlock section of the biome
+     */
+    private void readUnlockConditions(BiomesObject biomesObject, ConfigurationSection unlockSection)
+    {
+        // Set unlock level
+        biomesObject.setUnlockLevel(unlockSection.getLong("level"));
+
+        // Set unlock permissions
+        Set<String> permissions = new HashSet<>(unlockSection.getStringList("permission"));
+
+        if (!permissions.isEmpty())
+        {
+            biomesObject.setUnlockPermissions(permissions);
+        }
+
+        // Set unlock cost
+        biomesObject.setUnlockCost(unlockSection.getDouble("cost"));
+
+        // Set unlock items
+        List<ItemStack> items = this.readItems(unlockSection);
+
+        if (!items.isEmpty())
+        {
+            biomesObject.setUnlockItems(items);
+        }
+    }
+
+
+    /**
+     * Reads what is needed to change to the biome.
+     *
+     * @param biomesObject the biome
+     * @param changeSection the change section of the biome
+     */
+    private void readChangeConditions(BiomesObject biomesObject, ConfigurationSection changeSection)
+    {
+        // Set change mode
+        biomesObject.setCostMode(
+            Enums.getIfPresent(BiomesObject.CostMode.class, changeSection.getString("mode", "").toUpperCase()).
+                or(BiomesObject.CostMode.STATIC));
+
+        // Set change increment
+        biomesObject.setCostIncrement(changeSection.getDouble("increment"));
+
+        // Set change cost
+        biomesObject.setCost(changeSection.getDouble("cost"));
+
+        // Set change items
+        List<ItemStack> items = this.readItems(changeSection);
+
+        if (!items.isEmpty())
+        {
+            biomesObject.setItemCost(items);
+        }
+    }
+
+
+    /**
+     * Reads the items of a section, leaving out the ones this server does not have.
+     *
+     * @param section the section with an items list
+     * @return modifiable list of the items.
+     */
+    private List<ItemStack> readItems(ConfigurationSection section)
+    {
+        return section.getStringList("items").stream().
+            map(this::parseItem).
+            filter(Objects::nonNull).
+            collect(Collectors.toCollection(ArrayList::new));
+    }
+
+
+    /**
+     * Reads a description, which can be a list or one text with lines separated by |.
+     *
+     * @param details the section of a biome or a bundle
+     * @return the lines, or {@code null} if there is no description.
+     */
+    private static @Nullable List<String> readDescription(ConfigurationSection details)
+    {
+        if (details.isList(DESCRIPTION))
+        {
+            return details.getStringList(DESCRIPTION);
+        }
+
+        String description = details.isString(DESCRIPTION) ? details.getString(DESCRIPTION) : null;
+
+        return description == null ? null : Arrays.asList(description.replace("|", "\n").split("\n"));
     }
 
 
@@ -464,25 +508,14 @@ public class BiomesImportManager
             {
                 // Read prefix
                 generatorBundle.setFriendlyName(details.getString("name",
-                    bundleId.replaceAll("_", " ")));
+                    bundleId.replace("_", " ")));
 
                 // Read description
-                if (details.isList("description"))
-                {
-                    generatorBundle.setDescription(details.getStringList("description"));
-                }
-                else if (details.isString("description"))
-                {
-                    String description = details.getString("description");
+                List<String> description = readDescription(details);
 
-                    if (description != null)
-                    {
-                        // Define as list.
-                        generatorBundle.setDescription(Arrays.asList(
-                            description.replaceAll("\\|", "\n").
-                                split("\n").
-                                clone()));
-                    }
+                if (description != null)
+                {
+                    generatorBundle.setDescription(description);
                 }
 
                 // Read icon
@@ -490,7 +523,7 @@ public class BiomesImportManager
                 generatorBundle.setBundleIcon(icon == null ? new ItemStack(Material.PAPER) : icon);
                 // Read generators
                 generatorBundle.setBiomeObjects(
-                    details.getStringList("biomes").stream().
+                    details.getStringList(BIOMES).stream().
                         map(id -> prefix + id).
                         collect(Collectors.toSet()));
             }
@@ -522,7 +555,7 @@ public class BiomesImportManager
     public boolean generateDatabaseFile(User user, World world, String fileName)
     {
         File defaultFile = new File(this.addon.getDataFolder(),
-            fileName.endsWith(".json") ? fileName : fileName + ".json");
+            fileName.endsWith(JSON) ? fileName : fileName + JSON);
 
         if (defaultFile.exists())
         {
@@ -557,7 +590,7 @@ public class BiomesImportManager
                         clone.setUniqueId(biomesObject.getUniqueId().replaceFirst(replacementString, ""));
                         return clone;
                     }).
-                    collect(Collectors.toList());
+                    collect(Collectors.toCollection(ArrayList::new));
 
                 List<BiomesBundleObject> levelList = manager.getBundles(world).
                     stream().
@@ -574,10 +607,10 @@ public class BiomesImportManager
 
                         return clone;
                     }).
-                    collect(Collectors.toList());
+                    collect(Collectors.toCollection(ArrayList::new));
 
                 DefaultDataHolder exportedGeneratorData = new DefaultDataHolder();
-                exportedGeneratorData.setUniqueId(fileName.endsWith(".json") ?
+                exportedGeneratorData.setUniqueId(fileName.endsWith(JSON) ?
                     fileName.substring(0, fileName.length() - 5) : fileName);
                 exportedGeneratorData.setBiomesObjectList(generatorTierList);
                 exportedGeneratorData.setBiomesBundleList(levelList);
@@ -597,7 +630,7 @@ public class BiomesImportManager
             if (user.isPlayer())
             {
                 Utils.sendMessage(user,
-                    user.getTranslation(Constants.ERRORS + "no-load",
+                    user.getTranslation(Constants.ERRORS + NO_LOAD,
                         Constants.PARAMETER_FILE, fileName,
                         TextVariables.DESCRIPTION, e.getMessage()));
             }
@@ -699,13 +732,13 @@ public class BiomesImportManager
         DefaultDataHolder downloadedGenerators =
             new DefaultJSONHandler(this.addon).loadWebObject(stoneGeneratorLibrary);
 
-        File downloadFile = new File(this.addon.getDataFolder(), downloadedGenerators.getUniqueId() + ".json");
+        File downloadFile = new File(this.addon.getDataFolder(), downloadedGenerators.getUniqueId() + JSON);
         int i = 1;
 
         while (downloadFile.exists())
         {
             downloadFile = new File(this.addon.getDataFolder(),
-                downloadedGenerators.getUniqueId() + "-" + i++ + ".json");
+                downloadedGenerators.getUniqueId() + "-" + i++ + JSON);
         }
 
         try (BufferedWriter writer = new BufferedWriter(
@@ -719,7 +752,7 @@ public class BiomesImportManager
             if (user.isPlayer())
             {
                 Utils.sendMessage(user,
-                    user.getTranslation(Constants.ERRORS + "no-load",
+                    user.getTranslation(Constants.ERRORS + NO_LOAD,
                         Constants.PARAMETER_FILE, downloadFile.getName(),
                         TextVariables.DESCRIPTION, e.getMessage()));
             }
@@ -790,9 +823,9 @@ public class BiomesImportManager
          */
         DefaultDataHolder loadObject(String fileName)
         {
-            if (!fileName.endsWith(".json"))
+            if (!fileName.endsWith(JSON))
             {
-                fileName = fileName + ".json";
+                fileName = fileName + JSON;
             }
 
             File defaultFile = new File(this.addon.getDataFolder(), fileName);
@@ -807,7 +840,7 @@ public class BiomesImportManager
 
                 return object;
             }
-            catch (FileNotFoundException e)
+            catch (FileNotFoundException _)
             {
                 this.addon.logError("Could not load file '" + defaultFile.getName() + "': File not found.");
             }
@@ -1027,6 +1060,26 @@ public class BiomesImportManager
      * A plain {@code MATERIAL} or {@code MATERIAL:...} item entry.
      */
     private static final Pattern PLAIN_MATERIAL = Pattern.compile("([A-Z0-9_]+)(?::|$)");
+
+    /**
+     * Extension of the exported database files.
+     */
+    private static final String JSON = ".json";
+
+    /**
+     * Locale key, inside the errors, of the message for a file that could not be read or written.
+     */
+    private static final String NO_LOAD = "no-load";
+
+    /**
+     * Template key of the biomes section, and of the biome list of a bundle.
+     */
+    private static final String BIOMES = "biomes";
+
+    /**
+     * Template key of the description of a biome or a bundle.
+     */
+    private static final String DESCRIPTION = "description";
 
     /**
      * Template biomes skipped in the current import because this server does not have their biome.

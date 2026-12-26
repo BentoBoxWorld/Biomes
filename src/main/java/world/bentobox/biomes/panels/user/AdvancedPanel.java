@@ -10,8 +10,6 @@ package world.bentobox.biomes.panels.user;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -29,7 +27,6 @@ import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.config.Settings;
 import world.bentobox.biomes.database.objects.BiomesObject;
 import world.bentobox.biomes.panels.CommonPanel;
-import world.bentobox.biomes.panels.ConversationUtils;
 import world.bentobox.biomes.utils.Constants;
 import world.bentobox.biomes.utils.Utils;
 
@@ -97,11 +94,11 @@ public class AdvancedPanel extends CommonPanel
     @NonNull
     private PanelItem createModeButton(ItemTemplateRecord template, TemplatedPanel.ItemSlot itemSlot)
     {
-        String update = (String) template.dataMap().getOrDefault("value",
+        String update = (String) template.dataMap().getOrDefault(VALUE,
             Settings.UpdateMode.ISLAND.name());
 
-        int minValue = (int) template.dataMap().getOrDefault("min-value", 1);
-        int maxValue = (int) template.dataMap().getOrDefault("max-value", Integer.MAX_VALUE);
+        int modeMinimum = (int) template.dataMap().getOrDefault("min-value", 1);
+        int modeMaximum = (int) template.dataMap().getOrDefault("max-value", Integer.MAX_VALUE);
 
         PanelItemBuilder builder = new PanelItemBuilder();
 
@@ -126,10 +123,10 @@ public class AdvancedPanel extends CommonPanel
         {
             this.updateMode = Settings.UpdateMode.getMode(update.toUpperCase());
 
-            this.minValue = Math.min(minValue, maxValue);
-            this.maxValue = Math.max(minValue, maxValue);
+            this.minValue = Math.min(modeMinimum, modeMaximum);
+            this.maxValue = Math.max(modeMinimum, modeMaximum);
 
-            this.range = Math.max(Math.min(this.range, this.maxValue), this.minValue);
+            this.range = Math.clamp(this.range, this.minValue, this.maxValue);
 
             this.build();
 
@@ -137,20 +134,7 @@ public class AdvancedPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), this.user::getTranslation);
 
         builder.glow(Settings.UpdateMode.getMode(update.toUpperCase()) == this.updateMode);
 
@@ -168,7 +152,7 @@ public class AdvancedPanel extends CommonPanel
     @NonNull
     private PanelItem createIncreaseButton(ItemTemplateRecord template, TemplatedPanel.ItemSlot itemSlot)
     {
-        int increaseValue = (int) template.dataMap().getOrDefault("value", 1);
+        int increaseValue = (int) template.dataMap().getOrDefault(VALUE, 1);
 
         PanelItemBuilder builder = new PanelItemBuilder();
 
@@ -206,20 +190,7 @@ public class AdvancedPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), this.user::getTranslation);
 
         return builder.build();
     }
@@ -235,7 +206,7 @@ public class AdvancedPanel extends CommonPanel
     @NonNull
     private PanelItem createReduceButton(ItemTemplateRecord template, TemplatedPanel.ItemSlot itemSlot)
     {
-        int decreaseValue = (int) template.dataMap().getOrDefault("value", 1);
+        int decreaseValue = (int) template.dataMap().getOrDefault(VALUE, 1);
 
         PanelItemBuilder builder = new PanelItemBuilder();
 
@@ -273,20 +244,7 @@ public class AdvancedPanel extends CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), this.user::getTranslation);
 
         return builder.build();
     }
@@ -328,57 +286,36 @@ public class AdvancedPanel extends CommonPanel
         // Add ClickHandler
         builder.clickHandler((panel, user, clickType, i) ->
         {
-            for (ItemTemplateRecord.ActionRecords actionRecords : template.actions())
-            {
-                if (clickType == actionRecords.clickType())
-                {
-                    if ("INPUT".equalsIgnoreCase(actionRecords.actionType()))
-                    {
-                        // Input consumer.
-                        Consumer<Number> numberConsumer = number ->
-                        {
-                            if (number != null)
-                            {
-                                this.range = number.intValue();
-                            }
-
-                            // reopen panel
-                            this.build();
-                        };
-
-                        ConversationUtils.createNumericInput(numberConsumer,
-                            this.user,
-                            this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
-                            this.minValue,
-                            this.maxValue);
-                    }
-                    else if ("ACCEPT".equalsIgnoreCase(actionRecords.actionType()))
-                    {
-                        this.changeBiome();
-                    }
-                }
-            }
+            template.actions().stream().
+                filter(action -> clickType == action.clickType()).
+                map(ItemTemplateRecord.ActionRecords::actionType).
+                forEach(this::runValueAction);
 
             // Always return true.
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), this.user::getTranslation);
 
         return builder.build();
+    }
+
+
+    /**
+     * Runs an action of the value button.
+     *
+     * @param actionType INPUT to type the range, or ACCEPT to change the biome
+     */
+    private void runValueAction(String actionType)
+    {
+        if ("INPUT".equalsIgnoreCase(actionType))
+        {
+            this.askNumber(number -> this.range = number.intValue(), this.minValue, this.maxValue);
+        }
+        else if ("ACCEPT".equalsIgnoreCase(actionType))
+        {
+            this.changeBiome();
+        }
     }
 
 
@@ -427,20 +364,7 @@ public class AdvancedPanel extends CommonPanel
             builder.clickHandler(this.returnButton.getClickHandler().get());
         }
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
-
-        // Add tooltips.
-        if (!tooltips.isEmpty())
-        {
-            // Empty line and tooltips.
-            builder.description("");
-            builder.description(tooltips);
-        }
+        this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
 
         return builder.build();
     }

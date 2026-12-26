@@ -8,7 +8,6 @@ package world.bentobox.biomes.handlers;
 
 import java.util.Collections;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 
@@ -64,7 +63,7 @@ public class BiomeListRequestHandler extends AddonRequestHandler
 
         return this.addon.getAddonManager().
             getBiomes(Bukkit.getWorld((String) metaData.get(WORLD_NAME))).
-            stream().map(BiomesObject::getUniqueId).collect(Collectors.toList());
+            stream().map(BiomesObject::getUniqueId).toList();
     }
 
 

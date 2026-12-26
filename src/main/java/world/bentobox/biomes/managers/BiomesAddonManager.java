@@ -41,6 +41,7 @@ import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.database.Database;
 import world.bentobox.bentobox.database.objects.Island;
 import world.bentobox.bentobox.managers.IslandWorldManager;
+import world.bentobox.bentobox.managers.RanksManager;
 import world.bentobox.bentobox.util.Pair;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.biomes.BiomesAddon;
@@ -59,6 +60,11 @@ import world.bentobox.biomes.utils.Utils;
 public class BiomesAddonManager
 {
     public static final Set<Material> NO_META_DATA_SET = Set.of(Material.TROPICAL_FISH_BUCKET);
+
+    /**
+     * End of the log lines about removed data.
+     */
+    private static final String ARE_REMOVED = " are removed!";
 
     /**
      * Message sent when the purchase money cannot be taken.
@@ -295,7 +301,7 @@ public class BiomesAddonManager
         {
             boolean changed = false;
 
-            if (biomesObject.getUniqueId().matches("(.*[A-Z].*)"))
+            if (biomesObject.getUniqueId().chars().anyMatch(c -> c >= 'A' && c <= 'Z'))
             {
                 this.biomesCache.remove(biomesObject.getUniqueId());
                 this.biomesDatabase.deleteObject(biomesObject);
@@ -381,7 +387,7 @@ public class BiomesAddonManager
 
         return this.bundleCache.values().stream().
             filter(bundle -> bundle.getUniqueId().startsWith(gameMode)).
-            collect(Collectors.toList());
+            collect(Collectors.toCollection(ArrayList::new));
     }
 
 
@@ -581,6 +587,20 @@ public class BiomesAddonManager
 
 
     /**
+     * Gets the owner of the island.
+     *
+     * @param island the island
+     * @return the owner, or {@code null} if the island has none.
+     */
+    @Nullable
+    private static User getOwner(@NotNull Island island)
+    {
+        UUID ownerId = island.getOwner();
+        return ownerId == null ? null : User.getInstance(ownerId);
+    }
+
+
+    /**
      * This method updates owner bundle for island.
      *
      * @param island Island object that requires update.
@@ -589,10 +609,10 @@ public class BiomesAddonManager
     private void updateOwnerBundle(@NotNull Island island, @NotNull BiomesIslandDataObject dataObject)
     {
         // Permission check can be done only to a player object.
-        if (island.getOwner() != null)
-        {
-            User owner = User.getInstance(island.getOwner());
+        User owner = getOwner(island);
 
+        if (owner != null)
+        {
             // Update max island generation range.
             String permissionBundle = Utils.getPermissionValue(owner,
                 Utils.getPermissionString(island.getWorld(), "[gamemode].biomes.bundle"),
@@ -677,7 +697,7 @@ public class BiomesAddonManager
 
         // If level is null, check value from addon.
         final long islandLevel = level == null ? this.getIslandLevel(island) : level;
-        final User owner = island.getOwner() == null ? null : User.getInstance(island.getOwner());
+        final User owner = getOwner(island);
 
         this.getIslandBiomes(island.getWorld(), dataObject).stream().
             filter(BiomesObject::isValid).
@@ -715,7 +735,7 @@ public class BiomesAddonManager
 
                 return biomesObjects.
                     filter(biomesObject -> bundle.getBiomeObjects().contains(biomesObject.getUniqueId())).
-                    collect(Collectors.toList());
+                    collect(Collectors.toCollection(ArrayList::new));
             }
             else if (islandData.getIslandBundle() != null &&
                 this.bundleCache.containsKey(islandData.getIslandBundle()))
@@ -724,16 +744,16 @@ public class BiomesAddonManager
 
                 return biomesObjects.
                     filter(biomesObject -> bundle.getBiomeObjects().contains(biomesObject.getUniqueId())).
-                    collect(Collectors.toList());
+                    collect(Collectors.toCollection(ArrayList::new));
             }
             else
             {
-                return biomesObjects.collect(Collectors.toList());
+                return biomesObjects.collect(Collectors.toCollection(ArrayList::new));
             }
         }
         else
         {
-            return biomesObjects.collect(Collectors.toList());
+            return biomesObjects.collect(Collectors.toCollection(ArrayList::new));
         }
     }
 
@@ -768,7 +788,7 @@ public class BiomesAddonManager
 
         // Get island level from the addon.
         final long islandLevel = this.getIslandLevel(island);
-        final User owner = island.getOwner() == null ? null : User.getInstance(island.getOwner());
+        final User owner = getOwner(island);
 
         if (biomesObject.getUnlockLevel() > islandLevel)
         {
@@ -776,17 +796,11 @@ public class BiomesAddonManager
             return false;
         }
 
-        if (!biomesObject.getUnlockPermissions().isEmpty() &&
-            (owner == null ||
-                !owner.isOnline() ||
-                !Utils.matchAllPermissions(owner, biomesObject.getUnlockPermissions())))
-        {
-            // If permissions are set, then biome unlock status can be validated only if owner is online.
-            return false;
-        }
-
-        // More unlocking stuff can be added here.
-        return true;
+        // If permissions are set, then biome unlock status can be validated only if owner is online.
+        return biomesObject.getUnlockPermissions().isEmpty() ||
+            owner != null &&
+                owner.isOnline() &&
+                Utils.matchAllPermissions(owner, biomesObject.getUnlockPermissions());
     }
 
 
@@ -874,7 +888,7 @@ public class BiomesAddonManager
         @NotNull BiomesIslandDataObject islandData,
         @NotNull BiomesObject biomesObject)
     {
-        final User owner = island.getOwner() == null ? null : User.getInstance(island.getOwner());
+        final User owner = getOwner(island);
 
         if (islandData.getPurchasedBiomes().contains(biomesObject.getUniqueId()))
         {
@@ -889,7 +903,7 @@ public class BiomesAddonManager
             Utils.sendMessage(user,
                 user.getTranslation("general.errors.insufficient-rank",
                     TextVariables.RANK,
-                    user.getTranslation(this.addon.getPlugin().getRanksManager().getRank(island.getRank(user)))));
+                    user.getTranslation(RanksManager.getInstance().getRank(island.getRank(user)))));
             return false;
         }
         else if (biomesObject.getUnlockLevel() > this.getIslandLevel(island))
@@ -917,66 +931,69 @@ public class BiomesAddonManager
                         TextVariables.PERMISSION, s)));
             return false;
         }
-        else
+
+        return this.hasUnlockMoney(user, island, biomesObject) && this.hasUnlockItems(user, biomesObject);
+    }
+
+
+    /**
+     * Checks if the user can pay the unlock cost, and tells them if not.
+     *
+     * @param user User who will pay for purchase.
+     * @param island the island whose bank is used.
+     * @param biomesObject biomes object that need to be purchased.
+     * @return {@code true} if there is enough money or no money is needed.
+     */
+    private boolean hasUnlockMoney(User user, Island island, BiomesObject biomesObject)
+    {
+        double cost = biomesObject.getUnlockCost();
+
+        if (!this.addon.isEconomyProvided() || cost <= 0)
         {
-            if (this.addon.isEconomyProvided() && biomesObject.getUnlockCost() > 0)
-            {
-                if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())
-                {
-                    if (this.addon.getBankAddon().getBankManager().getBalance(island).getValue() < biomesObject.getUnlockCost())
-                    {
-                        // Not enough money.
-                        Utils.sendMessage(user,
-                            user.getTranslation(Constants.MESSAGES + "no-credits-buy-bank",
-                                Constants.PARAMETER_BIOME, biomesObject.getFriendlyName(),
-                                TextVariables.NUMBER, this.addon.getVaultHook().format(biomesObject.getUnlockCost())));
-                        return false;
-                    }
-                }
-                else if (!this.addon.getVaultHook().has(user, biomesObject.getUnlockCost()))
-                {
-                    // Not enough money.
-
-                    Utils.sendMessage(user,
-                        user.getTranslation(Constants.MESSAGES + "no-credits-buy",
-                            Constants.PARAMETER_BIOME, biomesObject.getFriendlyName(),
-                            TextVariables.NUMBER, this.addon.getVaultHook().format(biomesObject.getUnlockCost())));
-                    return false;
-                }
-            }
-
-            if (!biomesObject.getUnlockItems().isEmpty())
-            {
-                List<Pair<ItemStack, Integer>> missingItemList = new ArrayList<>();
-
-                Utils.groupEqualItems(biomesObject.getUnlockItems(), Collections.emptySet()).forEach(itemAmountPair ->
-                {
-                    if (!Utils.hasRequiredItem(user, itemAmountPair, Collections.emptySet()))
-                    {
-                        missingItemList.add(itemAmountPair);
-                    }
-                });
-
-                if (!missingItemList.isEmpty())
-                {
-                    // Not enough items
-                    StringBuilder missingItems = new StringBuilder();
-                    missingItemList.forEach(pair -> missingItems.
-                        append(pair.getValue()).
-                        append(" ").
-                        append(Utils.prettifyObject(pair.getKey(), user)).
-                        append(" "));
-
-                    Utils.sendMessage(user,
-                        user.getTranslation(Constants.MESSAGES + "no-items-buy",
-                            Constants.PARAMETER_BIOME, biomesObject.getFriendlyName(),
-                            "[items]", missingItems.toString()));
-                    return false;
-                }
-            }
-
             return true;
         }
+
+        boolean useBank = this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided();
+        boolean hasMoney = useBank ?
+            this.addon.getBankAddon().getBankManager().getBalance(island).getValue() >= cost :
+            this.addon.getVaultHook().has(user, cost);
+
+        if (!hasMoney)
+        {
+            Utils.sendMessage(user,
+                user.getTranslation(Constants.MESSAGES + (useBank ? "no-credits-buy-bank" : "no-credits-buy"),
+                    Constants.PARAMETER_BIOME, biomesObject.getFriendlyName(),
+                    TextVariables.NUMBER, this.addon.getVaultHook().format(cost)));
+        }
+
+        return hasMoney;
+    }
+
+
+    /**
+     * Checks if the user has the items needed to unlock the biome, and tells them if not.
+     *
+     * @param user User who will pay for purchase.
+     * @param biomesObject biomes object that need to be purchased.
+     * @return {@code true} if the user has all items or no items are needed.
+     */
+    private boolean hasUnlockItems(User user, BiomesObject biomesObject)
+    {
+        List<Pair<ItemStack, Integer>> missingItemList =
+            Utils.groupEqualItems(biomesObject.getUnlockItems(), Collections.emptySet()).stream().
+                filter(itemAmountPair -> !Utils.hasRequiredItem(user, itemAmountPair, Collections.emptySet())).
+                toList();
+
+        if (missingItemList.isEmpty())
+        {
+            return true;
+        }
+
+        Utils.sendMessage(user,
+            user.getTranslation(Constants.MESSAGES + "no-items-buy",
+                Constants.PARAMETER_BIOME, biomesObject.getFriendlyName(),
+                "[items]", Utils.listItems(missingItemList, user)));
+        return false;
     }
 
 
@@ -1347,7 +1364,7 @@ public class BiomesAddonManager
             }
         });
 
-        this.addon.log("All island biomes data for " + objectKey + " are removed!");
+        this.addon.log("All island biomes data for " + objectKey + ARE_REMOVED);
     }
 
 
@@ -1441,7 +1458,7 @@ public class BiomesAddonManager
         return this.biomesCache.values().stream().
             filter(biome -> biome.getUniqueId().startsWith(gameMode)).
             sorted(BiomesObject::compareTo).
-            collect(Collectors.toList());
+            collect(Collectors.toCollection(ArrayList::new));
     }
 
 
@@ -1527,7 +1544,7 @@ public class BiomesAddonManager
             }
         });
 
-        this.addon.log("All biomes for " + objectKey + " are removed!");
+        this.addon.log("All biomes for " + objectKey + ARE_REMOVED);
 
         // Collect all bundles
         keySet = new ArrayList<>(this.bundleCache.keySet());
@@ -1542,7 +1559,7 @@ public class BiomesAddonManager
             }
         });
 
-        this.addon.log("All biome bundles for " + objectKey + " are removed!");
+        this.addon.log("All biome bundles for " + objectKey + ARE_REMOVED);
     }
 
 

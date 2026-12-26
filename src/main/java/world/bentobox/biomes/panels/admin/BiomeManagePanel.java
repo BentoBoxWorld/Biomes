@@ -9,7 +9,7 @@ package world.bentobox.biomes.panels.admin;
 import org.bukkit.Material;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import lv.id.bonne.panelutils.PanelUtils;
@@ -48,7 +48,7 @@ public class BiomeManagePanel extends CommonPagedPanel<BiomesObject>
         this.filterElements = this.elementList;
 
         // Init set with selected bundles.
-        this.selectedElements = new HashSet<>(this.elementList.size());
+        this.selectedElements = HashSet.newHashSet(this.elementList.size());
     }
 
 
@@ -88,15 +88,13 @@ public class BiomeManagePanel extends CommonPagedPanel<BiomesObject>
         {
             this.filterElements = this.elementList.stream().
                 filter(element ->
-                {
                     // If element name is set and name contains search field, then do not filter out.
-                    return element.getBiome().name().toLowerCase().
-                        contains(this.searchString.toLowerCase()) ||
-                        element.getFriendlyName().toLowerCase().
-                            contains(this.searchString.toLowerCase());
-                }).
+                    Utils.getBiomeName(element.getBiome()).toLowerCase().
+                    contains(this.searchString.toLowerCase()) ||
+                    element.getFriendlyName().toLowerCase().
+                        contains(this.searchString.toLowerCase())).
                 distinct().
-                collect(Collectors.toList());
+                toList();
         }
     }
 
@@ -113,157 +111,155 @@ public class BiomeManagePanel extends CommonPagedPanel<BiomesObject>
         String name = this.user.getTranslation(reference + "name");
         List<String> description = new ArrayList<>();
 
-        PanelItem.ClickHandler clickHandler;
-        boolean glow = false;
-
-        Material icon = Material.PAPER;
-        int count = 1;
+        PanelItemBuilder itemBuilder = new PanelItemBuilder().
+            name(name).
+            clickHandler((panel, user1, clickType, slot) -> true);
 
         switch (button)
         {
-            case ADD_BIOME -> {
-                description.add(this.user.getTranslationOrNothing(reference + "description"));
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-create"));
-
-                icon = Material.WRITABLE_BOOK;
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    String gameModePrefix = Utils.getGameMode(this.world) + "_";
-
-                    // This consumer process new bundle creating with a name and id from given
-                    // consumer value.
-                    Consumer<String> bundleIdConsumer = value ->
-                    {
-                        if (value != null)
-                        {
-                            BiomesObject newObject = this.addon.getAddonManager().createBiome(
-                                gameModePrefix + Utils.sanitizeInput(value));
-
-                            if (newObject != null)
-                            {
-                                newObject.setFriendlyName(value);
-                                this.manager.saveBiome(newObject);
-                                BiomeEditPanel.open(this, newObject);
-
-                                // Add new generator to generatorList.
-                                this.elementList.add(newObject);
-                            }
-                        }
-                        else
-                        {
-                            // Operation is canceled. Open this panel again.
-                            this.build();
-                        }
-                    };
-
-                    // This function checks if generator with a given ID already exist.
-                    Function<String, Boolean> validationFunction = objectId ->
-                        !this.manager.containsBiome(gameModePrefix + Utils.sanitizeInput(objectId));
-
-                    // Call a conversation API to get input string.
-                    ConversationUtils.createIDStringInput(bundleIdConsumer,
-                        validationFunction,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                        Constants.CONVERSATIONS + "object-already-exists");
-
-                    return true;
-                };
+            case ADD_BIOME -> this.fillAddBiome(itemBuilder, reference, description);
+            case REMOVE_BIOME -> this.fillRemoveBiome(itemBuilder, reference, description);
+            default -> {
+                // Nothing to add.
             }
-            case REMOVE_BIOME -> {
-                icon = this.selectedElements.isEmpty() ? Material.BARRIER : Material.LAVA_BUCKET;
-                glow = !this.selectedElements.isEmpty();
+        }
 
-                description.add(this.user.getTranslationOrNothing(reference + "description"));
+        return itemBuilder.description(description).build();
+    }
 
-                if (!this.selectedElements.isEmpty())
+
+    /**
+     * Fills the add biome button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillAddBiome(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslationOrNothing(reference + "description"));
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-create"));
+
+        itemBuilder.icon(Material.WRITABLE_BOOK);
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            String gameModePrefix = Utils.getGameMode(this.world) + "_";
+
+            // This consumer process new bundle creating with a name and id from given
+            // consumer value.
+            Consumer<String> bundleIdConsumer = value ->
+            {
+                if (value != null)
                 {
-                    description.add(this.user.getTranslation(reference + "title"));
-                    this.selectedElements.forEach(object ->
-                        description.add(this.user.getTranslation(reference + "value",
-                            "[biome]", object.getFriendlyName())));
+                    BiomesObject newObject = this.addon.getAddonManager().createBiome(
+                        gameModePrefix + Utils.sanitizeInput(value));
 
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
-
-                    clickHandler = (panel, user1, clickType, slot) ->
+                    if (newObject != null)
                     {
+                        newObject.setFriendlyName(value);
+                        this.manager.saveBiome(newObject);
+                        BiomeEditPanel.open(this, newObject);
 
-                        // Create consumer that accepts value from conversation.
-                        Consumer<Boolean> consumer = value ->
-                        {
-                            if (value)
-                            {
-                                this.selectedElements.forEach(biomesObject ->
-                                {
-                                    this.manager.removeBiome(biomesObject);
-                                    this.elementList.remove(biomesObject);
-                                });
-
-                                this.selectedElements.clear();
-                            }
-
-                            this.build();
-                        };
-
-                        String stickString;
-
-                        if (!this.selectedElements.isEmpty())
-                        {
-                            Iterator<BiomesObject> iterator = this.selectedElements.iterator();
-
-                            StringBuilder builder = new StringBuilder();
-                            builder.append(iterator.next().getFriendlyName());
-
-                            while (iterator.hasNext())
-                            {
-                                builder.append(", ").append(iterator.next().getFriendlyName());
-                            }
-
-                            stickString = builder.toString();
-                        }
-                        else
-                        {
-                            stickString = "";
-                        }
-
-                        // Create conversation that gets user acceptance to delete selected generator data.
-                        ConversationUtils.createConfirmation(
-                            consumer,
-                            this.user,
-                            this.user.getTranslation(Constants.CONVERSATIONS + "confirm-deletion",
-                                TextVariables.NUMBER, String.valueOf(this.selectedElements.size()),
-                                "[value]", stickString),
-                            this.user.getTranslation(Constants.CONVERSATIONS + "data-removed",
-                                "[gamemode]", Utils.getGameMode(this.world)));
-
-
-                        return true;
-                    };
+                        // Add new generator to generatorList.
+                        this.elementList.add(newObject);
+                    }
                 }
                 else
                 {
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "select-before"));
-
-                    // Do nothing as no generators are selected.
-                    clickHandler = (panel, user1, clickType, slot) -> true;
+                    // Operation is canceled. Open this panel again.
+                    this.build();
                 }
-            }
-            default -> clickHandler = (panel, user1, clickType, slot) -> true;
-        }
+            };
 
-        return new PanelItemBuilder().
-            name(name).
-            description(description).
-            icon(icon).
-            amount(count).
-            clickHandler(clickHandler).
-            glow(glow).
-            build();
+            // This function checks if generator with a given ID already exist.
+            Predicate<String> validationFunction = objectId ->
+                !this.manager.containsBiome(gameModePrefix + Utils.sanitizeInput(objectId));
+
+            // Call a conversation API to get input string.
+            ConversationUtils.createIDStringInput(bundleIdConsumer,
+                validationFunction,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
+                this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
+                Constants.CONVERSATIONS + "object-already-exists");
+
+            return true;
+        });
+    }
+
+
+    /**
+     * Fills the remove biome button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillRemoveBiome(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        itemBuilder.icon(this.selectedElements.isEmpty() ? Material.BARRIER : Material.LAVA_BUCKET);
+        itemBuilder.glow(!this.selectedElements.isEmpty());
+
+        description.add(this.user.getTranslationOrNothing(reference + "description"));
+
+        if (!this.selectedElements.isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + "title"));
+            this.selectedElements.forEach(object ->
+                description.add(this.user.getTranslation(reference + "value",
+                    "[biome]", object.getFriendlyName())));
+
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
+
+            itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+            {
+
+                // Create consumer that accepts value from conversation.
+                Consumer<Boolean> consumer = value ->
+                {
+                    if (Boolean.TRUE.equals(value))
+                    {
+                        this.selectedElements.forEach(biomesObject ->
+                        {
+                            this.manager.removeBiome(biomesObject);
+                            this.elementList.remove(biomesObject);
+                        });
+
+                        this.selectedElements.clear();
+                    }
+
+                    this.build();
+                };
+
+                String stickString = this.selectedElements.stream().
+                    map(BiomesObject::getFriendlyName).
+                    collect(Collectors.joining(", "));
+
+                // Create conversation that gets user acceptance to delete selected generator data.
+                ConversationUtils.createConfirmation(
+                    consumer,
+                    this.user,
+                    this.user.getTranslation(Constants.CONVERSATIONS + "confirm-deletion",
+                        TextVariables.NUMBER, String.valueOf(this.selectedElements.size()),
+                        "[value]", stickString),
+                    this.user.getTranslation(Constants.CONVERSATIONS + "data-removed",
+                        "[gamemode]", Utils.getGameMode(this.world)));
+
+
+                return true;
+            });
+        }
+        else
+        {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "select-before"));
+
+            // Do nothing as no generators are selected.
+            itemBuilder.clickHandler((panel, user1, clickType, slot) -> true);
+        }
     }
 
 

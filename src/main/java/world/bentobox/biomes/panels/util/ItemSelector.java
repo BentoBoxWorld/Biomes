@@ -182,24 +182,28 @@ public record ItemSelector(User user, List<ItemStack> itemStacks, BiConsumer<Boo
         @Override
         public void setGlow(boolean glow)
         {
+            // The item shows exactly what the admin put there, so it is not changed.
         }
 
 
         @Override
         public void setDescription(List<String> description)
         {
+            // The item shows exactly what the admin put there, so it is not changed.
         }
 
 
         @Override
         public void setName(String name)
         {
+            // The item shows exactly what the admin put there, so it is not changed.
         }
 
 
         @Override
         public void setHead(ItemStack itemStack)
         {
+            // The item shows exactly what the admin put there, so it is not changed.
         }
     }
 
@@ -212,12 +216,14 @@ public record ItemSelector(User user, List<ItemStack> itemStacks, BiConsumer<Boo
         @Override
         public void setup()
         {
+            // Nothing to do.
         }
 
 
         @Override
         public void onInventoryClose(InventoryCloseEvent inventoryCloseEvent)
         {
+            // Nothing to do.
         }
 
 

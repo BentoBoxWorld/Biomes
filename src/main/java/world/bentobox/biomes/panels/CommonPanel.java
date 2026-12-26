@@ -13,12 +13,12 @@ import org.bukkit.inventory.ItemStack;
 import org.eclipse.jdt.annotation.NonNull;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import world.bentobox.bentobox.api.panels.PanelItem;
@@ -166,7 +166,7 @@ public abstract class CommonPanel
         return returnString.
             replaceAll("(?m)^[ \\t]*\\r?\\n", "").
             replaceAll("(?<!\\\\)\\|", "\n").
-            replaceAll("\\\\\\|", "|");
+            replace("\\|", "|");
     }
 
 
@@ -179,7 +179,7 @@ public abstract class CommonPanel
      */
     private String generateBiomesUnlockDescription(BiomesObject biome, @Nullable User target)
     {
-        final String reference = Constants.DESCRIPTIONS + "biome.unlock.";
+        final String reference = UNLOCK_SECTION;
 
         boolean unlocked = false;
         boolean purchased = false;
@@ -201,29 +201,10 @@ public abstract class CommonPanel
             }
         }
 
-        String items = purchased ? "" : this.generateUnlockItemPrice(biome, target);
-        String price = purchased ? "" : this.generateUnlockPrice(biome, target);
+        String items = purchased ? "" : this.generateUnlockItemPrice(biome);
+        String price = purchased ? "" : this.generateUnlockPrice(biome);
 
-        String level;
-
-        if (!this.addon.isLevelProvided() || biome.getUnlockLevel() <= 0 || unlocked)
-        {
-            level = "";
-        }
-        else
-        {
-            if (target == null ||
-                this.addon.getLevelAddon().getIslandLevel(world, target.getUniqueId()) < biome.getUnlockLevel())
-            {
-                level = this.user.getTranslationOrNothing(reference + "level",
-                    "[number]", String.valueOf(biome.getUnlockLevel()));
-            }
-            else
-            {
-                level = "";
-            }
-        }
-
+        String level = unlocked ? "" : this.generateUnlockLevel(biome, target);
         String permissions = unlocked ? "" : this.generatePermissions(biome, target);
 
         return this.user.getTranslationOrNothing(reference + "lore",
@@ -235,19 +216,39 @@ public abstract class CommonPanel
 
 
     /**
+     * This method generates the description of the island level that is still missing.
+     *
+     * @param biome Biome that will be unlocked.
+     * @param target User who is targeted.
+     * @return Level description, empty if the level is reached or not needed.
+     */
+    private String generateUnlockLevel(BiomesObject biome, @Nullable User target)
+    {
+        if (!this.addon.isLevelProvided() || biome.getUnlockLevel() <= 0 ||
+            target != null &&
+                this.addon.getLevelAddon().getIslandLevel(this.world, target.getUniqueId()) >= biome.getUnlockLevel())
+        {
+            return "";
+        }
+
+        return this.user.getTranslationOrNothing(UNLOCK_SECTION + "level",
+            Constants.PARAMETER_NUMBER, String.valueOf(biome.getUnlockLevel()));
+    }
+
+
+    /**
      * This method generates price description for changing biome.
      *
      * @param biome Biome that will be changed.
-     * @param target User who is targeted.
      * @return Price description.
      */
-    private String generateUnlockPrice(BiomesObject biome, @Nullable User target)
+    private String generateUnlockPrice(BiomesObject biome)
     {
-        final String reference = Constants.DESCRIPTIONS + "biome.unlock.";
+        final String reference = UNLOCK_SECTION;
 
         return !this.addon.isEconomyProvided() || biome.getUnlockCost() <= 0 ? "" :
             this.user.getTranslationOrNothing(reference + "money",
-                "[number]", Utils.formatDouble(biome.getUnlockCost()));
+                Constants.PARAMETER_NUMBER, Utils.formatDouble(biome.getUnlockCost()));
     }
 
 
@@ -255,68 +256,58 @@ public abstract class CommonPanel
      * This method generates item price description for changing biome.
      *
      * @param biome Biome that will be changed.
-     * @param target User who is targeted.
      * @return Price description.
      */
-    private String generateUnlockItemPrice(BiomesObject biome, @Nullable User target)
+    private String generateUnlockItemPrice(BiomesObject biome)
     {
-        final String reference = Constants.DESCRIPTIONS + "biome.unlock.";
+        return this.generateItemList(UNLOCK_SECTION,
+            Utils.groupEqualItems(biome.getUnlockItems(), Collections.emptySet()));
+    }
 
-        if (!biome.getUnlockItems().isEmpty())
-        {
-            // Yes list duplication for complete menu.
-            List<Pair<ItemStack, Integer>> missingItems = Utils.groupEqualItems(biome.getUnlockItems(), Collections.emptySet());
 
-            StringBuilder itemBuilder = new StringBuilder();
-
-            if (missingItems.size() == 1)
-            {
-                String color;
-
-                if (Utils.hasRequiredItem(this.user, missingItems.getFirst(), Collections.emptySet()))
-                {
-                    color = this.user.getTranslationOrNothing(reference + "has");
-                }
-                else
-                {
-                    color = this.user.getTranslationOrNothing(reference + "missing");
-                }
-
-                itemBuilder.append(this.user.getTranslationOrNothing(reference + "item-single",
-                    "[color]", color,
-                    "[number]", String.valueOf(missingItems.getFirst().getValue()),
-                    "[item]", Utils.prettifyObject(missingItems.getFirst().getKey(), this.user)));
-            }
-            else if (!missingItems.isEmpty())
-            {
-                itemBuilder.append(this.user.getTranslationOrNothing(reference + "item-title"));
-                missingItems.forEach(itemAmountPair ->
-                {
-                    String color;
-
-                    if (Utils.hasRequiredItem(this.user, itemAmountPair, Collections.emptySet()))
-                    {
-                        color = this.user.getTranslationOrNothing(reference + "has");
-                    }
-                    else
-                    {
-                        color = this.user.getTranslationOrNothing(reference + "missing");
-                    }
-
-                    itemBuilder.append("\n");
-                    itemBuilder.append(this.user.getTranslationOrNothing(reference + "item-list",
-                        "[color]", color,
-                        "[number]", String.valueOf(itemAmountPair.getValue()),
-                        "[item]", Utils.prettifyObject(itemAmountPair.getKey(), this.user)));
-                });
-            }
-
-            return itemBuilder.toString();
-        }
-        else
+    /**
+     * This method lists the items that are needed and shows which of them the user has.
+     *
+     * @param reference the locale section of the list
+     * @param items the items with their amounts
+     * @return Item description, empty if there are no items.
+     */
+    private String generateItemList(String reference, List<Pair<ItemStack, Integer>> items)
+    {
+        if (items.isEmpty())
         {
             return "";
         }
+
+        if (items.size() == 1)
+        {
+            return this.generateItem(reference, "item-single", items.getFirst());
+        }
+
+        StringBuilder itemBuilder = new StringBuilder();
+        itemBuilder.append(this.user.getTranslationOrNothing(reference + "item-title"));
+        items.forEach(item -> itemBuilder.append("\n").append(this.generateItem(reference, "item-list", item)));
+
+        return itemBuilder.toString();
+    }
+
+
+    /**
+     * This method generates the description of one needed item.
+     *
+     * @param reference the locale section of the item
+     * @param key the locale key of the item
+     * @param item the item with its amount
+     * @return Item description.
+     */
+    private String generateItem(String reference, String key, Pair<ItemStack, Integer> item)
+    {
+        boolean hasItem = Utils.hasRequiredItem(this.user, item, Collections.emptySet());
+
+        return this.user.getTranslationOrNothing(reference + key,
+            "[color]", this.user.getTranslationOrNothing(reference + (hasItem ? "has" : "missing")),
+            Constants.PARAMETER_NUMBER, String.valueOf(item.getValue()),
+            "[item]", Utils.prettifyObject(item.getKey(), this.user));
     }
 
 
@@ -329,7 +320,7 @@ public abstract class CommonPanel
      */
     private String generatePermissions(BiomesObject biome, @Nullable User target)
     {
-        final String reference = Constants.DESCRIPTIONS + "biome.unlock.";
+        final String reference = UNLOCK_SECTION;
 
         if (!biome.getUnlockPermissions().isEmpty())
         {
@@ -375,7 +366,7 @@ public abstract class CommonPanel
      */
     private String generateBiomesChangeDescription(BiomesObject biome, @Nullable User target)
     {
-        final String reference = Constants.DESCRIPTIONS + "biome.change.";
+        final String reference = CHANGE_SECTION;
 
         BiomesIslandDataObject islandData = this.addon.getAddonManager().getIslandData(this.world, target);
 
@@ -413,7 +404,7 @@ public abstract class CommonPanel
      */
     private String generateUsageText(BiomesObject biome, @Nullable BiomesIslandDataObject islandData)
     {
-        final String reference = Constants.DESCRIPTIONS + "biome.change.";
+        final String reference = CHANGE_SECTION;
 
         if (islandData == null)
         {
@@ -421,7 +412,7 @@ public abstract class CommonPanel
         }
 
         return this.user.getTranslation(reference + "number-of-usage",
-            "[number]", String.valueOf(islandData.getBiomeChangeCounter(biome)));
+            Constants.PARAMETER_NUMBER, String.valueOf(islandData.getBiomeChangeCounter(biome)));
     }
 
 
@@ -434,23 +425,13 @@ public abstract class CommonPanel
      */
     private String generateChangePrice(BiomesObject biome, @Nullable BiomesIslandDataObject target)
     {
-        final String reference = Constants.DESCRIPTIONS + "biome.change.";
+        final String reference = CHANGE_SECTION;
 
-        double cost = biome.getCost();
-
-        if (target != null &&
-            BiomesObject.CostMode.PER_USAGE.equals(biome.getCostMode()) &&
-            biome.getCostIncrement() > 0 &&
-            target.getBiomeChangeCounter(biome.getUniqueId()) > 0)
-        {
-            int counter = target.getBiomeChangeCounter(biome.getUniqueId());
-
-            cost = cost + biome.getCostIncrement() * counter;
-        }
+        double cost = biome.getCost() + this.getUsageIncrement(biome, target);
 
         return !this.addon.isEconomyProvided() || cost <= 0 ? "" :
             this.user.getTranslationOrNothing(reference + "money",
-                "[number]", this.addon.getVaultHook().format(cost));
+                Constants.PARAMETER_NUMBER, this.addon.getVaultHook().format(cost));
     }
 
 
@@ -463,84 +444,32 @@ public abstract class CommonPanel
      */
     private String generateChangeItemPrice(BiomesObject biome, @Nullable BiomesIslandDataObject target)
     {
-        final String reference = Constants.DESCRIPTIONS + "biome.change.";
+        int increment = (int) this.getUsageIncrement(biome, target);
 
-        if (!biome.getItemCost().isEmpty())
+        return this.generateItemList(CHANGE_SECTION,
+            Utils.groupEqualItems(biome.getItemCost(), Collections.emptySet()).stream().
+                map(item -> new Pair<>(item.getKey(), item.getValue() + increment)).
+                toList());
+    }
+
+
+    /**
+     * This method returns how much the usage count adds to the cost of changing biome.
+     *
+     * @param biome Biome that will be changed.
+     * @param target island who is targeted.
+     * @return the increment, 0 if the cost does not depend on the usage.
+     */
+    private double getUsageIncrement(BiomesObject biome, @Nullable BiomesIslandDataObject target)
+    {
+        if (target == null ||
+            !BiomesObject.CostMode.PER_USAGE.equals(biome.getCostMode()) ||
+            biome.getCostIncrement() <= 0)
         {
-            double increment;
-
-            if (target != null &&
-                BiomesObject.CostMode.PER_USAGE.equals(biome.getCostMode()) &&
-                biome.getCostIncrement() > 0 &&
-                target.getBiomeChangeCounter(biome.getUniqueId()) > 0)
-            {
-                increment = biome.getCostIncrement() * target.getBiomeChangeCounter(biome.getUniqueId());
-            }
-            else
-            {
-                increment = 0;
-            }
-
-            // Yes list duplication for complete menu.
-            List<Pair<ItemStack, Integer>> missingItems =
-                Utils.groupEqualItems(biome.getItemCost(), Collections.emptySet());
-
-            StringBuilder itemBuilder = new StringBuilder();
-
-            if (missingItems.size() == 1)
-            {
-                int amount = missingItems.getFirst().getValue() + (int) increment;
-                ItemStack item = missingItems.getFirst().getKey();
-
-                String color;
-
-                if (Utils.hasRequiredItem(this.user, new Pair<>(item, amount), Collections.emptySet()))
-                {
-                    color = this.user.getTranslationOrNothing(reference + "has");
-                }
-                else
-                {
-                    color = this.user.getTranslationOrNothing(reference + "missing");
-                }
-
-                itemBuilder.append(this.user.getTranslationOrNothing(reference + "item-single",
-                    "[color]", color,
-                    "[number]", String.valueOf(amount),
-                    "[item]", Utils.prettifyObject(item, this.user)));
-            }
-            else if (!missingItems.isEmpty())
-            {
-                itemBuilder.append(this.user.getTranslationOrNothing(reference + "item-title"));
-                missingItems.forEach(itemAmountPair ->
-                {
-                    int amount = itemAmountPair.getValue() + (int) increment;
-                    ItemStack item = itemAmountPair.getKey();
-
-                    String color;
-
-                    if (Utils.hasRequiredItem(this.user, new Pair<>(item, amount), Collections.emptySet()))
-                    {
-                        color = this.user.getTranslationOrNothing(reference + "has");
-                    }
-                    else
-                    {
-                        color = this.user.getTranslationOrNothing(reference + "missing");
-                    }
-
-                    itemBuilder.append("\n");
-                    itemBuilder.append(this.user.getTranslationOrNothing(reference + "item-list",
-                        "[color]", color,
-                        "[number]", String.valueOf(amount),
-                        "[item]", Utils.prettifyObject(item, this.user)));
-                });
-            }
-
-            return itemBuilder.toString();
+            return 0;
         }
-        else
-        {
-            return "";
-        }
+
+        return biome.getCostIncrement() * target.getBiomeChangeCounter(biome.getUniqueId());
     }
 
 
@@ -628,7 +557,7 @@ public abstract class CommonPanel
 
         if (command == null)
         {
-            Utils.sendMessage(this.user, this.user.getTranslation(Constants.ERRORS + "something-went-wrong"));
+            Utils.sendMessage(this.user, this.user.getTranslation(SOMETHING_WENT_WRONG));
             this.addon.logError("Could not find GameMode command that starts with: " + this.topLabel);
             return;
         }
@@ -646,7 +575,7 @@ public abstract class CommonPanel
 
         if (commandOptional.isEmpty())
         {
-            Utils.sendMessage(this.user, this.user.getTranslation(Constants.ERRORS + "something-went-wrong"));
+            Utils.sendMessage(this.user, this.user.getTranslation(SOMETHING_WENT_WRONG));
             this.addon.logError("Could not find BiomesAddon main command that starts with: " +
                 (
                     isPlayerCommand ? this.addon.getSettings().getPlayerCommand() :
@@ -658,7 +587,7 @@ public abstract class CommonPanel
 
         if (commandOptional.isEmpty())
         {
-            Utils.sendMessage(this.user, this.user.getTranslation(Constants.ERRORS + "something-went-wrong"));
+            Utils.sendMessage(this.user, this.user.getTranslation(SOMETHING_WENT_WRONG));
             this.addon.logError("Could not find BiomesAddon SET command that starts with: " + subCommand);
             return;
         }
@@ -718,7 +647,7 @@ public abstract class CommonPanel
             for (ItemTemplateRecord.ActionRecords action : template.actions())
             {
                 if (clickType == action.clickType() &&
-                    "COMMAND".equalsIgnoreCase(action.actionType()))
+                    COMMAND.equalsIgnoreCase(action.actionType()))
                 {
                     this.executeCommand(action.content());
                 }
@@ -727,22 +656,62 @@ public abstract class CommonPanel
             return true;
         });
 
-        // Collect tooltips.
-        List<String> tooltips = template.actions().stream().
-            filter(action -> action.tooltip() != null).
-            map(action -> this.user.getTranslation(this.world, action.tooltip())).
-            filter(text -> !text.isBlank()).
-            collect(Collectors.toCollection(() -> new ArrayList<>(template.actions().size())));
+        this.addTooltips(builder, template.actions(), text -> this.user.getTranslation(this.world, text));
 
-        // Add tooltips.
+        return builder.build();
+    }
+
+
+    /**
+     * Adds the tooltips of the template actions below the description, after an empty line.
+     *
+     * @param builder the builder of the button
+     * @param actions the actions of the button
+     * @param translator translates the tooltip
+     */
+    protected void addTooltips(PanelItemBuilder builder,
+        List<ItemTemplateRecord.ActionRecords> actions,
+        UnaryOperator<String> translator)
+    {
+        List<String> tooltips = actions.stream().
+            map(ItemTemplateRecord.ActionRecords::tooltip).
+            filter(Objects::nonNull).
+            map(translator).
+            filter(text -> !text.isBlank()).
+            toList();
+
         if (!tooltips.isEmpty())
         {
             // Empty line and tooltips.
             builder.description("");
             builder.description(tooltips);
         }
+    }
 
-        return builder.build();
+
+    /**
+     * Asks the user for a number and reopens this panel afterwards.
+     *
+     * @param consumer receives the number, not called if the user cancelled
+     * @param minValue the smallest number accepted
+     * @param maxValue the largest number accepted
+     */
+    protected void askNumber(Consumer<Number> consumer, Number minValue, Number maxValue)
+    {
+        ConversationUtils.createNumericInput(number ->
+            {
+                if (number != null)
+                {
+                    consumer.accept(number);
+                }
+
+                // reopen panel
+                this.build();
+            },
+            this.user,
+            this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
+            minValue,
+            maxValue);
     }
 
 
@@ -768,6 +737,44 @@ public abstract class CommonPanel
 // ---------------------------------------------------------------------
 // Section: Variables
 // ---------------------------------------------------------------------
+
+    /**
+     * Locale keys that the panels have in common.
+     */
+    protected static final String TITLE = "title";
+    protected static final String DESCRIPTION = "description";
+    protected static final String ELEMENT = "element";
+    protected static final String VALUE = "value";
+    protected static final String ENABLED = "enabled";
+    protected static final String DISABLED = "disabled";
+
+    /**
+     * Locale keys of the tips that the panels have in common.
+     */
+    protected static final String CLICK_TO_CHANGE = "click-to-change";
+    protected static final String CLICK_TO_OPEN = "click-to-open";
+    protected static final String CLICK_TO_TOGGLE = "click-to-toggle";
+
+    /**
+     * Button and action types of the panel templates.
+     */
+    protected static final String BIOME = "BIOME";
+    protected static final String COMMAND = "COMMAND";
+
+    /**
+     * Locale section of the unlock requirements.
+     */
+    private static final String UNLOCK_SECTION = Constants.DESCRIPTIONS + "biome.unlock.";
+
+    /**
+     * Locale section of the change requirements.
+     */
+    private static final String CHANGE_SECTION = Constants.DESCRIPTIONS + "biome.change.";
+
+    /**
+     * Locale key of the message for a command that cannot be found.
+     */
+    private static final String SOMETHING_WENT_WRONG = Constants.ERRORS + "something-went-wrong";
 
     /**
      * This variable stores parent gui.

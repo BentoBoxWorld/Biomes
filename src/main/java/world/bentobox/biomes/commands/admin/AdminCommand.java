@@ -270,7 +270,7 @@ public class AdminCommand extends BiomesCompositeCommand
 
                     break;
                 case 6:
-                    if (lastString.isEmpty() || lastString.matches("[0-9]*"))
+                    if (lastString.isEmpty() || lastString.matches("\\d*"))
                     {
                         returnList.add("<number>");
                     }
@@ -474,32 +474,46 @@ public class AdminCommand extends BiomesCompositeCommand
             }
             else
             {
-                if (islandData.isUnlocked(biome))
-                {
-                    if (buy && !addonManager.isPurchased(islandData, biome))
-                    {
-                        addonManager.purchaseBiome(user, island, islandData, biome, false);
-                    }
-                    else
-                    {
-                        Utils.sendMessage(user, user.getTranslation(Constants.MESSAGES + "biome-already-unlocked",
-                            "[biome]", biome.getFriendlyName()));
-                    }
-                }
-                else
-                {
-                    addonManager.unlockBiome(islandData, user, island, biome);
-
-                    if (buy)
-                    {
-                        addonManager.purchaseBiome(user, island, islandData, biome, false);
-                    }
-                }
-
+                this.unlock(user, island, islandData, biome, buy);
                 return true;
             }
 
             return false;
+        }
+
+
+        /**
+         * Unlocks the biome for the island, and marks it as purchased if requested.
+         *
+         * @param user the user who runs the command
+         * @param island the island
+         * @param islandData the island data
+         * @param biome the biome
+         * @param buy {@code true} to also purchase the biome without taking anything
+         */
+        private void unlock(User user,
+            Island island,
+            BiomesIslandDataObject islandData,
+            BiomesObject biome,
+            boolean buy)
+        {
+            BiomesAddonManager addonManager = this.<BiomesAddon>getAddon().getAddonManager();
+
+            if (!islandData.isUnlocked(biome))
+            {
+                addonManager.unlockBiome(islandData, user, island, biome);
+            }
+            else if (!buy || addonManager.isPurchased(islandData, biome))
+            {
+                Utils.sendMessage(user, user.getTranslation(Constants.MESSAGES + "biome-already-unlocked",
+                    "[biome]", biome.getFriendlyName()));
+                return;
+            }
+
+            if (buy)
+            {
+                addonManager.purchaseBiome(user, island, islandData, biome, false);
+            }
         }
 
 
@@ -533,9 +547,7 @@ public class AdminCommand extends BiomesCompositeCommand
                         returnList.add(biomesObject.getUniqueId()
                             .substring(Utils.getGameMode(this.getWorld()).length() + 1)));
                 }
-                case 5 -> {
-                    returnList.add("true");
-                }
+                case 5 -> returnList.add("true");
                 default -> returnList.add("help");
             }
 

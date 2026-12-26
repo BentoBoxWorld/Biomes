@@ -67,101 +67,98 @@ public class ChangeBiomeRequestHandler extends AddonRequestHandler
          */
 
 
-        Map<String, Object> returnMap = new HashMap<>(2);
-
         if (metaData == null || metaData.isEmpty())
         {
-            returnMap.put(STATUS, false);
-            returnMap.put(REASON, "Given MetaData map is not defined!");
+            return result(false, "Given MetaData map is not defined!");
         }
-        else if (!metaData.containsKey(WORLD_NAME) ||
-            !(metaData.get(WORLD_NAME) instanceof String) ||
-            Bukkit.getWorld((String) metaData.get(WORLD_NAME)) == null)
+
+        if (!(metaData.get(WORLD_NAME) instanceof String worldName) || Bukkit.getWorld(worldName) == null)
         {
-            returnMap.put(STATUS, false);
-            returnMap.put(REASON, "Missing 'world-name' or it is not valid!");
+            return result(false, "Missing 'world-name' or it is not valid!");
         }
-        else if (!metaData.containsKey(PLAYER) ||
-            !(metaData.get(PLAYER) instanceof UUID))
+
+        if (!(metaData.get(PLAYER) instanceof UUID player))
         {
-            returnMap.put(STATUS, false);
-            returnMap.put(REASON, "Missing 'player' or it is not valid!");
+            return result(false, "Missing 'player' or it is not valid!");
         }
-        else if (!metaData.containsKey(BIOME_ID) ||
-            !(metaData.get(BIOME_ID) instanceof String) ||
-            this.addon.getAddonManager().getBiomeByID((String) metaData.get(BIOME_ID)) == null)
+
+        BiomesObject biome = metaData.get(BIOME_ID) instanceof String biomeId ?
+            this.addon.getAddonManager().getBiomeByID(biomeId) : null;
+
+        if (biome == null)
         {
-            returnMap.put(STATUS, false);
-            returnMap.put(REASON, "Missing 'biomeId' or it is not valid!");
+            return result(false, "Missing 'biomeId' or it is not valid!");
         }
-        else
+
+        World world = Util.getWorld(Bukkit.getWorld(worldName));
+        User user = User.getInstance(player);
+
+        BiomeUpdateHelper helper = new BiomeUpdateHelper(this.addon,
+            user,
+            user,
+            biome,
+            this.addon.getAddonManager().getIslandData(world, user),
+            world,
+            this.getUpdateMode(metaData),
+            metaData.get(RANGE) instanceof Integer range ? range : this.addon.getSettings().getDefaultSize(),
+            isNotDisabled(metaData, WITHDRAW));
+
+        if (!isNotDisabled(metaData, CHECK_REQ))
         {
-            World world = Util.getWorld(Bukkit.getWorld((String) metaData.get(WORLD_NAME)));
-
-            UUID player = (UUID) metaData.get(PLAYER);
-            BiomesObject biome = this.addon.getAddonManager().
-                getBiomeByID((String) metaData.get(BIOME_ID));
-
-            // Get Update Mode.
-
-            Settings.UpdateMode mode = metaData.containsKey(UPDATE_MODE) &&
-                metaData.get(UPDATE_MODE) instanceof String &&
-                Settings.UpdateMode.getMode((String) metaData.get(UPDATE_MODE)) != null ?
-                Settings.UpdateMode.getMode((String) metaData.get(UPDATE_MODE)) :
-                this.addon.getSettings().getDefaultMode();
-
-            // Get Update Range.
-
-            int range = metaData.containsKey(RANGE) &&
-                metaData.get(RANGE) instanceof Integer ? (int) metaData.get(RANGE) :
-                this.addon.getSettings().getDefaultSize();
-
-            // Get Requirement Checking
-
-            boolean checkRequirements = !metaData.containsKey(CHECK_REQ) ||
-                !(metaData.get(CHECK_REQ) instanceof Boolean) ||
-                (boolean) metaData.get(CHECK_REQ);
-
-            // Get Withdraw value
-
-            boolean withdraw = !metaData.containsKey(WITHDRAW) ||
-                !(metaData.get(WITHDRAW) instanceof Boolean) ||
-                (boolean) metaData.get(WITHDRAW);
-
-            BiomeUpdateHelper helper = new BiomeUpdateHelper(this.addon,
-                User.getInstance(player),
-                User.getInstance(player),
-                biome,
-                this.addon.getAddonManager().getIslandData(world, User.getInstance(player)),
-                world,
-                mode,
-                range,
-                withdraw);
-
-            if (checkRequirements)
-            {
-                if (helper.canChangeBiome())
-                {
-                    helper.updateIslandBiome();
-
-                    returnMap.put(STATUS, true);
-                    returnMap.put(REASON, "Biome is updated by checking all requirements!");
-                }
-                else
-                {
-                    returnMap.put(STATUS, false);
-                    returnMap.put(REASON, "Player does not met requirements for biome changing!");
-                }
-            }
-            else
-            {
-                helper.updateIslandBiome();
-
-                returnMap.put(STATUS, true);
-                returnMap.put(REASON, "Biome is updated by skipping all requirements!");
-            }
+            helper.updateIslandBiome();
+            return result(true, "Biome is updated by skipping all requirements!");
         }
 
+        if (helper.canChangeBiome())
+        {
+            helper.updateIslandBiome();
+            return result(true, "Biome is updated by checking all requirements!");
+        }
+
+        return result(false, "Player does not met requirements for biome changing!");
+    }
+
+
+    /**
+     * Gets the requested update mode.
+     *
+     * @param metaData the request data
+     * @return the requested mode, or the default mode if it is missing or not valid.
+     */
+    private Settings.UpdateMode getUpdateMode(Map<String, Object> metaData)
+    {
+        Settings.UpdateMode mode = metaData.get(UPDATE_MODE) instanceof String name ?
+            Settings.UpdateMode.getMode(name) : null;
+
+        return mode == null ? this.addon.getSettings().getDefaultMode() : mode;
+    }
+
+
+    /**
+     * Reads an option that is on by default.
+     *
+     * @param metaData the request data
+     * @param key the key of the option
+     * @return {@code false} only if the option is set to {@code false}.
+     */
+    private static boolean isNotDisabled(Map<String, Object> metaData, String key)
+    {
+        return !Boolean.FALSE.equals(metaData.get(key));
+    }
+
+
+    /**
+     * Creates the answer to the request.
+     *
+     * @param status {@code true} if the biome change was started
+     * @param reason the explanation of the status
+     * @return map with the status and the reason.
+     */
+    private static Map<String, Object> result(boolean status, String reason)
+    {
+        Map<String, Object> returnMap = HashMap.newHashMap(2);
+        returnMap.put(STATUS, status);
+        returnMap.put(REASON, reason);
         return returnMap;
     }
 

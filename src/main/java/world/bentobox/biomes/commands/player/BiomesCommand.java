@@ -12,7 +12,6 @@ import world.bentobox.bentobox.api.addons.GameModeAddon;
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.database.objects.Island;
-import world.bentobox.bentobox.hooks.VaultHook;
 import world.bentobox.bentobox.util.Util;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.commands.BiomesCompositeCommand;
@@ -59,7 +58,6 @@ public class BiomesCommand extends BiomesCompositeCommand
         this.setDescription(Constants.PLAYER_COMMANDS + "main.description");
 
         new BiomesSetCommand(this.getAddon(), this);
-//        new BiomesInfoCommand(this.getAddon(), this);
         new BiomesBuyCommand(this.getAddon(), this);
     }
 
@@ -106,7 +104,7 @@ public class BiomesCommand extends BiomesCompositeCommand
         if (this.getPlugin().getIslands().getIsland(this.getWorld(), user.getUniqueId()) == null)
         {
             // Do not open gui if there is no island for this player.
-            Utils.sendMessage(user, user.getTranslation("general.errors.no-island"));
+            Utils.sendMessage(user, user.getTranslation(NO_ISLAND));
             return false;
         }
 
@@ -141,110 +139,6 @@ public class BiomesCommand extends BiomesCompositeCommand
             // Show help
             this.showHelp(this, user);
             return false;
-        }
-    }
-
-
-    /**
-     * The subcommand that displays info about biomes object.
-     */
-    private class BiomesInfoCommand extends CompositeCommand
-    {
-        /**
-         * Instantiates a new Biomes info command.
-         *
-         * @param addon the addon
-         * @param parentCommand the parent command
-         */
-        public BiomesInfoCommand(BiomesAddon addon, BiomesCommand parentCommand)
-        {
-            super(addon,
-                parentCommand,
-                addon.getSettings().getPlayerInfoCommand().split(" ")[0],
-                addon.getSettings().getPlayerInfoCommand().split(" "));
-        }
-
-
-        /**
-         * Sets up command settings.
-         */
-        @Override
-        public void setup()
-        {
-            this.setPermission("biomes.info");
-            this.setParametersHelp(Constants.PLAYER_COMMANDS + "info.parameters");
-            this.setDescription(Constants.PLAYER_COMMANDS + "info.description");
-
-            this.setOnlyPlayer(true);
-        }
-
-
-        /**
-         * Execute info command.
-         *
-         * @param user the user
-         * @param string the string
-         * @param args the args
-         * @return the boolean
-         */
-        @Override
-        public boolean execute(User user, String label, List<String> args)
-        {
-            BiomesObject biomesObject = BiomesCommand.this.getBiomeObject(args, user);
-
-            if (biomesObject != null)
-            {
-                // TODO: rework information pasting or remove it.
-                user.sendMessage("biomes.information.header",
-                    "[name]", biomesObject.getFriendlyName());
-                user.sendMessage("biomes.information.type",
-                    "[type]", biomesObject.getBiome().name());
-                user.sendMessage("biomes.information.description",
-                    "[description]", BiomesCommand.this.getSingleLineDescription(biomesObject.getDescription()));
-                user.sendMessage("biomes.information.level",
-                    "[level]", Long.toString(biomesObject.getUnlockLevel()));
-                double cost = biomesObject.getUnlockCost();
-                String costStr = getPlugin().getHooks().getHook("VaultHook").map(hook -> (VaultHook)hook).map(hook -> hook.format(cost)).orElse(Double.toString(cost));
-                user.sendMessage("biomes.information.cost", "[cost]", costStr);
-
-                biomesObject.getUnlockPermissions().forEach(s ->
-                    user.sendMessage("biomes.information.permission", "[permission]", s));
-
-                return true;
-            }
-            else
-            {
-                this.showHelp(this, user);
-                return false;
-            }
-        }
-
-
-        /**
-         * Tab complete optional.
-         *
-         * @param user the user
-         * @param alias the alias
-         * @param args the args
-         * @return the optional
-         */
-        @Override
-        public Optional<List<String>> tabComplete(User user, String alias, List<String> args)
-        {
-            if (args.size() > 3)
-            {
-                // Show biome for first tab.
-                return Optional.of(new ArrayList<>());
-            }
-
-            final List<String> returnList = new ArrayList<>();
-
-            // Create suggestions with all biomes that is available for users.
-
-            this.<BiomesAddon>getAddon().getAddonManager().getBiomes(this.getWorld()).forEach(biomesObject ->
-                returnList.add(biomesObject.getUniqueId().substring(Utils.getGameMode(this.getWorld()).length() + 1)));
-
-            return Optional.of(Util.tabLimit(returnList, args.get(args.size() - 1)));
         }
     }
 
@@ -385,7 +279,7 @@ public class BiomesCommand extends BiomesCompositeCommand
 
                     break;
                 case 5:
-                    if (lastString.isEmpty() || lastString.matches("[0-9]*"))
+                    if (lastString.isEmpty() || lastString.matches("\\d*"))
                     {
                         returnList.add("<number>");
                     }
@@ -458,74 +352,103 @@ public class BiomesCommand extends BiomesCompositeCommand
             }
 
             BiomesObject biomesObject = BiomesCommand.this.getBiomeObject(args, user);
-            BiomesAddonManager addonManager = this.<BiomesAddon>getAddon().getAddonManager();
 
-            if (biomesObject != null)
-            {
-                Island island = this.getAddon().getIslands().getIsland(this.getWorld(), user);
-
-                if (island == null)
-                {
-                    Utils.sendMessage(user, user.getTranslation("general.errors.no-island"));
-                    return false;
-                }
-
-                BiomesIslandDataObject data = addonManager.getIslandData(island);
-
-                if (data == null)
-                {
-                    Utils.sendMessage(user, user.getTranslation("general.errors.no-island"));
-                    return false;
-                }
-
-                if (!data.isUnlocked(biomesObject))
-                {
-                    // Check biome unlock status.
-                    if (addonManager.canUnlockBiome(data, island, biomesObject))
-                    {
-                        // Unlock biome as it is marked as valid.
-                        addonManager.unlockBiome(data, user, island, biomesObject);
-                    }
-                    else
-                    {
-                        // Do not allow to buy non-unlocked biomes.
-                        Utils.sendMessage(user,
-                            user.getTranslation(Constants.MESSAGES + "biome-not-unlocked",
-                                Constants.PARAMETER_BIOME, biomesObject.getFriendlyName()));
-                        return false;
-                    }
-                }
-
-                if (!addonManager.hasPriceSet(biomesObject))
-                {
-                    // If price is not set check if addon should send notification to the user.
-                    if (!this.<BiomesAddon>getAddon().getSettings().isNotifyUnlockedBiomes())
-                    {
-                        // Notify user that biome is available if notify on unlock is disabled.
-                        Utils.sendUnlockMessage(user.getUniqueId(),
-                            island,
-                            biomesObject,
-                            this.getAddon(),
-                            true);
-                    }
-
-                    return true;
-                }
-
-                if (addonManager.canPurchaseBiome(user, island, data, biomesObject))
-                {
-                    // Purchase biome.
-                    addonManager.purchaseBiome(user, island, data, biomesObject);
-                    return true;
-                }
-
-                return false;
-            }
-            else
+            if (biomesObject == null)
             {
                 this.showHelp(this, user);
                 return false;
             }
+
+            Island island = this.getAddon().getIslands().getIsland(this.getWorld(), user);
+            BiomesIslandDataObject data = island == null ? null :
+                this.<BiomesAddon>getAddon().getAddonManager().getIslandData(island);
+
+            if (data == null)
+            {
+                Utils.sendMessage(user, user.getTranslation(NO_ISLAND));
+                return false;
+            }
+
+            return this.unlockIfPossible(user, island, data, biomesObject) &&
+                this.buyBiome(user, island, data, biomesObject);
+        }
+
+
+        /**
+         * Unlocks the biome if it is still locked and the island meets the requirements.
+         *
+         * @param user the user
+         * @param island the island
+         * @param data the island data
+         * @param biomesObject the biome
+         * @return {@code true} if the biome is unlocked now, {@code false} if it cannot be unlocked.
+         */
+        private boolean unlockIfPossible(User user,
+            Island island,
+            BiomesIslandDataObject data,
+            BiomesObject biomesObject)
+        {
+            BiomesAddonManager addonManager = this.<BiomesAddon>getAddon().getAddonManager();
+
+            if (data.isUnlocked(biomesObject))
+            {
+                return true;
+            }
+
+            if (addonManager.canUnlockBiome(data, island, biomesObject))
+            {
+                // Unlock biome as it is marked as valid.
+                addonManager.unlockBiome(data, user, island, biomesObject);
+                return true;
+            }
+
+            // Do not allow to buy non-unlocked biomes.
+            Utils.sendMessage(user,
+                user.getTranslation(Constants.MESSAGES + "biome-not-unlocked",
+                    Constants.PARAMETER_BIOME, biomesObject.getFriendlyName()));
+            return false;
+        }
+
+
+        /**
+         * Purchases an unlocked biome. A biome without a price needs no purchase.
+         *
+         * @param user the user
+         * @param island the island
+         * @param data the island data
+         * @param biomesObject the biome
+         * @return {@code true} if the biome is free or is being purchased, {@code false} otherwise.
+         */
+        private boolean buyBiome(User user,
+            Island island,
+            BiomesIslandDataObject data,
+            BiomesObject biomesObject)
+        {
+            BiomesAddonManager addonManager = this.<BiomesAddon>getAddon().getAddonManager();
+
+            if (!addonManager.hasPriceSet(biomesObject))
+            {
+                // If price is not set check if addon should send notification to the user.
+                if (!this.<BiomesAddon>getAddon().getSettings().isNotifyUnlockedBiomes())
+                {
+                    // Notify user that biome is available if notify on unlock is disabled.
+                    Utils.sendUnlockMessage(user.getUniqueId(),
+                        island,
+                        biomesObject,
+                        this.getAddon(),
+                        true);
+                }
+
+                return true;
+            }
+
+            if (addonManager.canPurchaseBiome(user, island, data, biomesObject))
+            {
+                addonManager.purchaseBiome(user, island, data, biomesObject);
+                return true;
+            }
+
+            return false;
         }
 
 
@@ -556,4 +479,10 @@ public class BiomesCommand extends BiomesCompositeCommand
             return Optional.of(Util.tabLimit(returnList, args.get(args.size() - 1)));
         }
     }
+
+
+    /**
+     * Locale key of the message for players without an island.
+     */
+    private static final String NO_ISLAND = "general.errors.no-island";
 }

@@ -8,7 +8,6 @@ package world.bentobox.biomes.panels.admin;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -22,7 +21,6 @@ import world.bentobox.bentobox.api.user.User;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.config.Settings;
 import world.bentobox.biomes.panels.CommonPanel;
-import world.bentobox.biomes.panels.ConversationUtils;
 import world.bentobox.biomes.utils.Constants;
 import world.bentobox.biomes.utils.Utils;
 
@@ -108,296 +106,337 @@ public class SettingsPanel extends CommonPanel
         List<String> description = new ArrayList<>();
         description.add(this.user.getTranslation(reference + "description"));
 
-        PanelItem.ClickHandler clickHandler;
-        boolean glow;
-
-        ItemStack icon;
-        int count = 1;
+        PanelItemBuilder itemBuilder = new PanelItemBuilder().
+            name(name).
+            icon(Material.PAPER).
+            clickHandler((panel, user1, clickType, slot) -> true);
 
         switch (button)
         {
-            case DEFAULT_MODE -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.getDefaultMode().equals(Settings.UpdateMode.ISLAND) ? "enabled" : "disabled")) +
-                    this.user.getTranslation(Constants.DESCRIPTIONS + "update-mode.island"));
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.getDefaultMode().equals(Settings.UpdateMode.CHUNK) ? "enabled" : "disabled")) +
-                    this.user.getTranslation(Constants.DESCRIPTIONS + "update-mode.chunk"));
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.getDefaultMode().equals(Settings.UpdateMode.RANGE) ? "enabled" : "disabled")) +
-                    this.user.getTranslation(Constants.DESCRIPTIONS + "update-mode.range"));
-
-                if (this.settings.getDefaultMode().equals(Settings.UpdateMode.ISLAND))
-                {
-                    icon = new ItemStack(Material.GRASS_BLOCK);
-                }
-                else if (this.settings.getDefaultMode().equals(Settings.UpdateMode.CHUNK))
-                {
-                    icon = new ItemStack(Material.DIRT);
-                }
-                else
-                {
-                    icon = new ItemStack(Material.GLASS);
-                }
-
-                clickHandler = (panel, user, clickType, slot) ->
-                {
-                    if (clickType.isRightClick())
-                    {
-                        this.settings.setDefaultMode(Utils.getPreviousValue(Settings.UpdateMode.values(),
-                            this.settings.getDefaultMode()));
-                    }
-                    else
-                    {
-                        this.settings.setDefaultMode(Utils.getNextValue(Settings.UpdateMode.values(),
-                            this.settings.getDefaultMode()));
-                    }
-
-                    // Rebuild just this icon
-                    panel.getInventory().setItem(slot, this.createButton(button).getItem());
-                    this.addon.saveSettings();
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "left-click-to-cycle"));
-                description.add(this.user.getTranslation(Constants.TIPS + "right-click-to-cycle"));
-            }
-            case DEFAULT_SIZE -> {
-                description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getDefaultSize())));
-
-                icon = new ItemStack(Material.PISTON, Math.max(1, this.settings.getDefaultSize()));
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    Consumer<Number> numberConsumer = number ->
-                    {
-                        if (number != null)
-                        {
-                            this.settings.setDefaultSize(number.intValue());
-                            this.addon.saveSettings();
-                        }
-
-                        // reopen panel
-                        this.build();
-                    };
-
-                    ConversationUtils.createNumericInput(numberConsumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
-                        0,
-                        Integer.MAX_VALUE);
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
-            }
-            case COOL_DOWN -> {
-                if (this.settings.getCoolDown() > 0)
-                {
-                    description.add(this.user.getTranslation(reference + "value",
-                        Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getCoolDown())));
-                }
-                else
-                {
-                    description.add(this.user.getTranslation(reference + "disabled"));
-                }
-
-                icon = new ItemStack(Material.DAYLIGHT_DETECTOR, Math.max(1, this.settings.getCoolDown()));
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    Consumer<Number> numberConsumer = number ->
-                    {
-                        if (number != null)
-                        {
-                            this.settings.setCoolDown(number.intValue());
-                            this.addon.saveSettings();
-                        }
-
-                        // reopen panel
-                        this.build();
-                    };
-
-                    ConversationUtils.createNumericInput(numberConsumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
-                        0,
-                        Integer.MAX_VALUE);
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
-            }
-            case PROTECTION_RANGE -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isUseProtectionRange() ? "enabled" : "disabled")));
-
-                icon = new ItemStack(Material.FILLED_MAP);
-                clickHandler = (panel, user, clickType, slot) ->
-                {
-                    this.settings.setUseProtectionRange(!this.settings.isUseProtectionRange());
-                    this.addon.saveSettings();
-                    this.build();
-                    return true;
-                };
-                glow = this.settings.isUseProtectionRange();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-toggle"));
-            }
-            case RESET -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isResetBiomes() ? "enabled" : "disabled")));
-
-                icon = new ItemStack(Material.DROPPER);
-                clickHandler = (panel, user, clickType, slot) ->
-                {
-                    this.settings.setResetBiomes(!this.settings.isResetBiomes());
-                    this.addon.saveSettings();
-                    this.build();
-                    return true;
-                };
-                glow = this.settings.isResetBiomes();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-toggle"));
-            }
-            case UNLOCK_NOTIFY -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isNotifyUnlockedBiomes() ? "enabled" : "disabled")));
-
-                icon = new ItemStack(Material.PAPER);
-
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    this.settings.setNotifyUnlockedBiomes(!this.settings.isNotifyUnlockedBiomes());
-                    this.addon.saveSettings();
-                    // Update button in panel
-                    this.build();
-
-                    return true;
-                };
-
-                glow = this.settings.isNotifyUnlockedBiomes();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-toggle"));
-            }
-            case CHANGE_TIMEOUT -> {
-                description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getChangeTimeout())));
-
-                icon = new ItemStack(Material.REDSTONE_LAMP, (int) Math.max(1, this.settings.getChangeTimeout()));
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    Consumer<Number> numberConsumer = number ->
-                    {
-                        if (number != null)
-                        {
-                            this.settings.setChangeTimeout(number.intValue());
-                            this.addon.saveSettings();
-                        }
-
-                        // reopen panel
-                        this.build();
-                    };
-
-                    ConversationUtils.createNumericInput(numberConsumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
-                        0,
-                        Integer.MAX_VALUE);
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
-            }
-            case PARALLEL_UPDATES -> {
-                description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getConcurrentBiomeUpdates())));
-
-                icon = new ItemStack(Material.SUGAR_CANE, Math.max(1, this.settings.getConcurrentBiomeUpdates()));
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    Consumer<Number> numberConsumer = number ->
-                    {
-                        if (number != null)
-                        {
-                            this.settings.setConcurrentBiomeUpdates(number.intValue());
-                            this.addon.saveSettings();
-                        }
-
-                        // reopen panel
-                        this.build();
-                    };
-
-                    ConversationUtils.createNumericInput(numberConsumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "input-number"),
-                        1,
-                        Integer.MAX_VALUE);
-
-                    return true;
-                };
-                glow = false;
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
-            }
-            case USE_BANK -> {
-                description.add(this.user.getTranslation(reference +
-                    (this.settings.isUseBankAccount() ? "enabled" : "disabled")));
-
-                if (this.addon.isBankProvided())
-                {
-                    icon = new ItemStack(Material.DIAMOND);
-                }
-                else
-                {
-                    icon = new ItemStack(Material.BARRIER);
-                    description.add(this.user.getTranslation(reference + "missing"));
-                }
-
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    this.settings.setUseBankAccount(!this.settings.isUseBankAccount());
-                    this.addon.saveSettings();
-                    // Update button in panel
-                    this.build();
-
-                    return true;
-                };
-
-                glow = this.settings.isUseBankAccount();
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-toggle"));
-            }
+            case DEFAULT_MODE -> this.fillDefaultMode(itemBuilder, reference, description);
+            case DEFAULT_SIZE -> this.fillDefaultSize(itemBuilder, reference, description);
+            case COOL_DOWN -> this.fillCoolDown(itemBuilder, reference, description);
+            case PROTECTION_RANGE -> this.fillProtectionRange(itemBuilder, reference, description);
+            case RESET -> this.fillReset(itemBuilder, reference, description);
+            case UNLOCK_NOTIFY -> this.fillUnlockNotify(itemBuilder, reference, description);
+            case CHANGE_TIMEOUT -> this.fillChangeTimeout(itemBuilder, reference, description);
+            case PARALLEL_UPDATES -> this.fillParallelUpdates(itemBuilder, reference, description);
+            case USE_BANK -> this.fillUseBank(itemBuilder, reference, description);
             default -> {
-                icon = new ItemStack(Material.PAPER);
-                clickHandler = (panel, user1, clickType, slot) -> true;
-                glow = false;
+                // Nothing to add.
             }
         }
 
-        return new PanelItemBuilder().
-            name(name).
-            description(description).
-            icon(icon).
-            amount(count).
-            clickHandler(clickHandler).
-            glow(glow).
-            build();
+        return itemBuilder.description(description).build();
+    }
+
+
+    /**
+     * Fills the default mode button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillDefaultMode(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslation(reference +
+            (this.settings.getDefaultMode().equals(Settings.UpdateMode.ISLAND) ? ENABLED : DISABLED)) +
+            this.user.getTranslation(Constants.DESCRIPTIONS + "update-mode.island"));
+        description.add(this.user.getTranslation(reference +
+            (this.settings.getDefaultMode().equals(Settings.UpdateMode.CHUNK) ? ENABLED : DISABLED)) +
+            this.user.getTranslation(Constants.DESCRIPTIONS + "update-mode.chunk"));
+        description.add(this.user.getTranslation(reference +
+            (this.settings.getDefaultMode().equals(Settings.UpdateMode.RANGE) ? ENABLED : DISABLED)) +
+            this.user.getTranslation(Constants.DESCRIPTIONS + "update-mode.range"));
+
+        if (this.settings.getDefaultMode().equals(Settings.UpdateMode.ISLAND))
+        {
+            itemBuilder.icon(new ItemStack(Material.GRASS_BLOCK)).amount(1);
+        }
+        else if (this.settings.getDefaultMode().equals(Settings.UpdateMode.CHUNK))
+        {
+            itemBuilder.icon(new ItemStack(Material.DIRT)).amount(1);
+        }
+        else
+        {
+            itemBuilder.icon(new ItemStack(Material.GLASS)).amount(1);
+        }
+
+        itemBuilder.clickHandler((panel, user, clickType, slot) ->
+        {
+            if (clickType.isRightClick())
+            {
+                this.settings.setDefaultMode(Utils.getPreviousValue(Settings.UpdateMode.values(),
+                    this.settings.getDefaultMode()));
+            }
+            else
+            {
+                this.settings.setDefaultMode(Utils.getNextValue(Settings.UpdateMode.values(),
+                    this.settings.getDefaultMode()));
+            }
+
+            // Rebuild just this icon
+            panel.getInventory().setItem(slot, this.createButton(Action.DEFAULT_MODE).getItem());
+            this.addon.saveSettings();
+            return true;
+        });
+        itemBuilder.glow(false);
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "left-click-to-cycle"));
+        description.add(this.user.getTranslation(Constants.TIPS + "right-click-to-cycle"));
+    }
+
+
+    /**
+     * Fills the default size button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillDefaultSize(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslation(reference + VALUE,
+            Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getDefaultSize())));
+
+        itemBuilder.icon(new ItemStack(Material.PISTON, Math.max(1, this.settings.getDefaultSize()))).amount(1);
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            this.askNumber(number ->
+            {
+                this.settings.setDefaultSize(number.intValue());
+                this.addon.saveSettings();
+            }, 0, Integer.MAX_VALUE);
+
+            return true;
+        });
+        itemBuilder.glow(false);
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the cool down button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillCoolDown(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        if (this.settings.getCoolDown() > 0)
+        {
+            description.add(this.user.getTranslation(reference + VALUE,
+                Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getCoolDown())));
+        }
+        else
+        {
+            description.add(this.user.getTranslation(reference + DISABLED));
+        }
+
+        itemBuilder.icon(new ItemStack(Material.DAYLIGHT_DETECTOR, Math.max(1, this.settings.getCoolDown()))).amount(1);
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            this.askNumber(number ->
+            {
+                this.settings.setCoolDown(number.intValue());
+                this.addon.saveSettings();
+            }, 0, Integer.MAX_VALUE);
+
+            return true;
+        });
+        itemBuilder.glow(false);
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the protection range button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillProtectionRange(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslation(reference +
+            (this.settings.isUseProtectionRange() ? ENABLED : DISABLED)));
+
+        itemBuilder.icon(new ItemStack(Material.FILLED_MAP)).amount(1);
+        itemBuilder.clickHandler((panel, user, clickType, slot) ->
+        {
+            this.settings.setUseProtectionRange(!this.settings.isUseProtectionRange());
+            this.addon.saveSettings();
+            this.build();
+            return true;
+        });
+        itemBuilder.glow(this.settings.isUseProtectionRange());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_TOGGLE));
+    }
+
+
+    /**
+     * Fills the reset button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillReset(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslation(reference +
+            (this.settings.isResetBiomes() ? ENABLED : DISABLED)));
+
+        itemBuilder.icon(new ItemStack(Material.DROPPER)).amount(1);
+        itemBuilder.clickHandler((panel, user, clickType, slot) ->
+        {
+            this.settings.setResetBiomes(!this.settings.isResetBiomes());
+            this.addon.saveSettings();
+            this.build();
+            return true;
+        });
+        itemBuilder.glow(this.settings.isResetBiomes());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_TOGGLE));
+    }
+
+
+    /**
+     * Fills the unlock notify button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillUnlockNotify(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslation(reference +
+            (this.settings.isNotifyUnlockedBiomes() ? ENABLED : DISABLED)));
+
+        itemBuilder.icon(new ItemStack(Material.PAPER)).amount(1);
+
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            this.settings.setNotifyUnlockedBiomes(!this.settings.isNotifyUnlockedBiomes());
+            this.addon.saveSettings();
+            // Update Action.UNLOCK_NOTIFY in panel
+            this.build();
+
+            return true;
+        });
+
+        itemBuilder.glow(this.settings.isNotifyUnlockedBiomes());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_TOGGLE));
+    }
+
+
+    /**
+     * Fills the change timeout button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillChangeTimeout(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslation(reference + VALUE,
+            Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getChangeTimeout())));
+
+        itemBuilder.icon(new ItemStack(Material.REDSTONE_LAMP, (int) Math.max(1, this.settings.getChangeTimeout()))).amount(1);
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            this.askNumber(number ->
+            {
+                this.settings.setChangeTimeout(number.intValue());
+                this.addon.saveSettings();
+            }, 0, Integer.MAX_VALUE);
+
+            return true;
+        });
+        itemBuilder.glow(false);
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the parallel updates button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillParallelUpdates(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslation(reference + VALUE,
+            Constants.PARAMETER_NUMBER, String.valueOf(this.settings.getConcurrentBiomeUpdates())));
+
+        itemBuilder.icon(new ItemStack(Material.SUGAR_CANE, Math.max(1, this.settings.getConcurrentBiomeUpdates()))).amount(1);
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            this.askNumber(number ->
+            {
+                this.settings.setConcurrentBiomeUpdates(number.intValue());
+                this.addon.saveSettings();
+            }, 1, Integer.MAX_VALUE);
+
+            return true;
+        });
+        itemBuilder.glow(false);
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the use bank button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillUseBank(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslation(reference +
+            (this.settings.isUseBankAccount() ? ENABLED : DISABLED)));
+
+        if (this.addon.isBankProvided())
+        {
+            itemBuilder.icon(new ItemStack(Material.DIAMOND)).amount(1);
+        }
+        else
+        {
+            itemBuilder.icon(new ItemStack(Material.BARRIER)).amount(1);
+            description.add(this.user.getTranslation(reference + "missing"));
+        }
+
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            this.settings.setUseBankAccount(!this.settings.isUseBankAccount());
+            this.addon.saveSettings();
+            // Update Action.USE_BANK in panel
+            this.build();
+
+            return true;
+        });
+
+        itemBuilder.glow(this.settings.isUseBankAccount());
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_TOGGLE));
     }
 
 

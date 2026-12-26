@@ -27,6 +27,7 @@ public class BiomesBundleObject implements DataObject
      */
     public BiomesBundleObject()
     {
+        // Required by the database, which fills the fields after creating the object.
     }
 
 
@@ -213,7 +214,7 @@ public class BiomesBundleObject implements DataObject
     /**
      * Dummy bundle is used to display a bundle that contains all generators.
      */
-    public final static BiomesBundleObject dummyBundle;
+    public static final BiomesBundleObject dummyBundle;
 
     /**
      * Populate dummy bundle with some values.

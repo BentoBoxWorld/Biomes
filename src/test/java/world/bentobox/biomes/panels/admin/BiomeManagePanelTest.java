@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Predicate;
 
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -175,7 +175,7 @@ class BiomeManagePanelTest extends AbstractAdminPanelTest {
     }
 
     @SuppressWarnings("unchecked")
-    private ArgumentCaptor<Consumer<String>> clickAdd(ArgumentCaptor<Function<String, Boolean>> validation) {
+    private ArgumentCaptor<Consumer<String>> clickAdd(ArgumentCaptor<Predicate<String>> validation) {
         ArgumentCaptor<Consumer<String>> captor = ArgumentCaptor.forClass(Consumer.class);
         open();
         click(ADD);
@@ -196,7 +196,7 @@ class BiomeManagePanelTest extends AbstractAdminPanelTest {
             return null;
         }).when(manager).saveBiome(created);
 
-        ArgumentCaptor<Function<String, Boolean>> validation = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Predicate<String>> validation = ArgumentCaptor.forClass(Predicate.class);
         ArgumentCaptor<Consumer<String>> consumer = clickAdd(validation);
         try (MockedStatic<BiomeEditPanel> edit = mockStatic(BiomeEditPanel.class)) {
             consumer.getValue().accept("My <red>Biome");
@@ -212,17 +212,17 @@ class BiomeManagePanelTest extends AbstractAdminPanelTest {
     @SuppressWarnings("unchecked")
     void testAddBiomeValidation() {
         when(manager.containsBiome("bskyblock_existing_one")).thenReturn(true);
-        ArgumentCaptor<Function<String, Boolean>> validation = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Predicate<String>> validation = ArgumentCaptor.forClass(Predicate.class);
         clickAdd(validation);
-        assertFalse(validation.getValue().apply("Existing One"));
-        assertTrue(validation.getValue().apply("Brand New"));
+        assertFalse(validation.getValue().test("Existing One"));
+        assertTrue(validation.getValue().test("Brand New"));
         verify(manager).containsBiome("bskyblock_brand_new");
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void testAddBiomeCancelledRebuilds() {
-        ArgumentCaptor<Function<String, Boolean>> validation = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Predicate<String>> validation = ArgumentCaptor.forClass(Predicate.class);
         ArgumentCaptor<Consumer<String>> consumer = clickAdd(validation);
         var before = openPanel();
         consumer.getValue().accept(null);
@@ -236,7 +236,7 @@ class BiomeManagePanelTest extends AbstractAdminPanelTest {
     @SuppressWarnings("unchecked")
     void testAddBiomeCreateFails() {
         when(manager.createBiome(anyString())).thenReturn(null);
-        ArgumentCaptor<Function<String, Boolean>> validation = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Predicate<String>> validation = ArgumentCaptor.forClass(Predicate.class);
         ArgumentCaptor<Consumer<String>> consumer = clickAdd(validation);
         consumer.getValue().accept("Taken");
         verify(manager).createBiome("bskyblock_taken");

@@ -263,10 +263,12 @@ class BiomesImportManagerTest {
      */
     @Test
     void testNameFallbackToId() throws Exception {
-        String yaml = "biomes:\n" +
-            "  my_biome:\n" +
-            "    biome: PLAINS\n" +
-            "    environment: NORMAL\n";
+        String yaml = """
+            biomes:
+              my_biome:
+                biome: PLAINS
+                environment: NORMAL
+            """;
 
         File yamlFile = new File(addon.getDataFolder(), "test_name_fallback.yml");
         Files.write(yamlFile.toPath(), yaml.getBytes(StandardCharsets.UTF_8));
@@ -284,14 +286,16 @@ class BiomesImportManagerTest {
      */
     @Test
     void testPermissionKey() throws Exception {
-        String yaml = "biomes:\n" +
-            "  perm_biome:\n" +
-            "    biome: JUNGLE\n" +
-            "    environment: NORMAL\n" +
-            "    unlock:\n" +
-            "      permission:\n" +
-            "        - 'biomes.jungle'\n" +
-            "        - 'admin.biomes'\n";
+        String yaml = """
+            biomes:
+              perm_biome:
+                biome: JUNGLE
+                environment: NORMAL
+                unlock:
+                  permission:
+                    - 'biomes.jungle'
+                    - 'admin.biomes'
+            """;
 
         File yamlFile = new File(addon.getDataFolder(), "test_permission.yml");
         Files.write(yamlFile.toPath(), yaml.getBytes(StandardCharsets.UTF_8));
@@ -311,15 +315,17 @@ class BiomesImportManagerTest {
      */
     @Test
     void testInvalidBiomeIsSkipped() throws Exception {
-        String yaml = "biomes:\n" +
-            "  invalid_biome:\n" +
-            "    biome: INVALID_BIOME_NAME\n" +
-            "    environment: NORMAL\n" +
-            "    name: 'Invalid'\n" +
-            "    icon: NOT_A_REAL_ITEM\n" +
-            "  plains:\n" +
-            "    biome: PLAINS\n" +
-            "    environment: NORMAL\n";
+        String yaml = """
+            biomes:
+              invalid_biome:
+                biome: INVALID_BIOME_NAME
+                environment: NORMAL
+                name: 'Invalid'
+                icon: NOT_A_REAL_ITEM
+              plains:
+                biome: PLAINS
+                environment: NORMAL
+            """;
 
         File yamlFile = new File(addon.getDataFolder(), "test_invalid.yml");
         Files.write(yamlFile.toPath(), yaml.getBytes(StandardCharsets.UTF_8));
@@ -328,7 +334,8 @@ class BiomesImportManagerTest {
         manager.importFile(null, world, "test_invalid");
 
         assertEquals(1, capturedBiomes.size(), "Only the known biome should be imported");
-        assertEquals(Biome.PLAINS, capturedBiomes.get(0).getBiome());
+        // Compared by key, as the registry can be another one than when the Biome constants were loaded
+        assertEquals(Biome.PLAINS.getKey(), capturedBiomes.get(0).getBiome().getKey());
         verify(addon).log(contains("invalid_biome (INVALID_BIOME_NAME)"));
         // The skipped entry's items are never read
         verify(addon, never()).log(contains("NOT_A_REAL_ITEM"));
@@ -339,20 +346,22 @@ class BiomesImportManagerTest {
      */
     @Test
     void testUnknownItemsAreIgnored() throws Exception {
-        String yaml = "biomes:\n" +
-            "  plains:\n" +
-            "    biome: PLAINS\n" +
-            "    environment: NORMAL\n" +
-            "    icon: NOT_A_REAL_ICON\n" +
-            "    unlock:\n" +
-            "      level: 1\n" +
-            "      items:\n" +
-            "        - NOT_A_REAL_ITEM:12\n" +
-            "        - STONE:4\n" +
-            "    change:\n" +
-            "      cost: 10\n" +
-            "      items:\n" +
-            "        - NOT_A_REAL_ITEM:24\n";
+        String yaml = """
+            biomes:
+              plains:
+                biome: PLAINS
+                environment: NORMAL
+                icon: NOT_A_REAL_ICON
+                unlock:
+                  level: 1
+                  items:
+                    - NOT_A_REAL_ITEM:12
+                    - STONE:4
+                change:
+                  cost: 10
+                  items:
+                    - NOT_A_REAL_ITEM:24
+            """;
 
         File yamlFile = new File(addon.getDataFolder(), "test_unknown_items.yml");
         Files.write(yamlFile.toPath(), yaml.getBytes(StandardCharsets.UTF_8));
@@ -385,20 +394,22 @@ class BiomesImportManagerTest {
      */
     @Test
     void testBundleParsing() throws Exception {
-        String yaml = "biomes:\n" +
-            "  bundle_biome_1:\n" +
-            "    biome: PLAINS\n" +
-            "    environment: NORMAL\n" +
-            "  bundle_biome_2:\n" +
-            "    biome: FOREST\n" +
-            "    environment: NORMAL\n" +
-            "bundles:\n" +
-            "  test_bundle:\n" +
-            "    name: 'Test Bundle'\n" +
-            "    icon: CHEST\n" +
-            "    biomes:\n" +
-            "      - bundle_biome_1\n" +
-            "      - bundle_biome_2\n";
+        String yaml = """
+            biomes:
+              bundle_biome_1:
+                biome: PLAINS
+                environment: NORMAL
+              bundle_biome_2:
+                biome: FOREST
+                environment: NORMAL
+            bundles:
+              test_bundle:
+                name: 'Test Bundle'
+                icon: CHEST
+                biomes:
+                  - bundle_biome_1
+                  - bundle_biome_2
+            """;
 
         File yamlFile = new File(addon.getDataFolder(), "test_bundle.yml");
         Files.write(yamlFile.toPath(), yaml.getBytes(StandardCharsets.UTF_8));

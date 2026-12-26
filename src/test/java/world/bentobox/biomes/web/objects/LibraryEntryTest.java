@@ -268,7 +268,7 @@ class LibraryEntryTest {
         String str = entry.toString();
 
         assertNotNull(str);
-        assertTrue(str.length() > 0);
+        assertFalse(str.isEmpty());
         assertTrue(str.contains("test") || str.contains("LibraryEntry"));
     }
 

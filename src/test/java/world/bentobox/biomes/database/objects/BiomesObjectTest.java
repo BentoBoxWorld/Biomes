@@ -2,6 +2,7 @@ package world.bentobox.biomes.database.objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -187,17 +188,17 @@ class BiomesObjectTest extends CommonTestSetup {
         BiomesObject other = new BiomesObject();
         obj.setUniqueId("id-a");
         other.setUniqueId("id-b");
-        assertFalse(obj.equals(other));
+        assertNotEquals(obj, other);
     }
 
     @Test
     void testEqualsWithNull() {
-        assertFalse(obj.equals(null));
+        assertNotEquals(null, obj);
     }
 
     @Test
     void testEqualsWithDifferentType() {
-        assertFalse(obj.equals("not a BiomesObject"));
+        assertNotEquals("not a BiomesObject", obj);
     }
 
     @Test
@@ -205,7 +206,7 @@ class BiomesObjectTest extends CommonTestSetup {
         BiomesObject other = new BiomesObject();
         obj.setBiome(Biome.PLAINS);
         other.setBiome(Biome.PLAINS);
-        assertTrue(obj.equals(other));
+        assertEquals(obj, other);
     }
 
     @Test
@@ -213,7 +214,7 @@ class BiomesObjectTest extends CommonTestSetup {
         BiomesObject other = new BiomesObject();
         obj.setBiome(Biome.PLAINS);
         other.setBiome(Biome.DESERT);
-        assertFalse(obj.equals(other));
+        assertNotEquals(obj, other);
     }
 
     @Test

@@ -10,7 +10,8 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import lv.id.bonne.panelutils.PanelUtils;
 import world.bentobox.bentobox.api.localization.TextVariables;
@@ -47,7 +48,7 @@ public class BundleManagePanel extends CommonPagedPanel<BiomesBundleObject>
         this.elementList = this.manager.getBundles(this.world);
 
         // Init set with selected bundles.
-        this.selectedElements = new HashSet<>(this.elementList.size());
+        this.selectedElements = HashSet.newHashSet(this.elementList.size());
     }
 
 
@@ -93,158 +94,156 @@ public class BundleManagePanel extends CommonPagedPanel<BiomesBundleObject>
         String name = this.user.getTranslation(reference + ".name");
         List<String> description = new ArrayList<>();
 
-        PanelItem.ClickHandler clickHandler;
-        boolean glow = false;
-
-        Material icon = Material.PAPER;
-        int count = 1;
+        PanelItemBuilder itemBuilder = new PanelItemBuilder().
+            name(name).
+            clickHandler((panel, user1, clickType, slot) -> true);
 
         switch (button)
         {
-            case CREATE_BUNDLE -> {
-                description.add(this.user.getTranslationOrNothing(reference + ".description"));
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-create"));
-                icon = Material.WRITABLE_BOOK;
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    String gameModePrefix = Utils.getGameMode(this.world) + "_";
-
-                    // This consumer process new bundle creating with a name and id from given
-                    // consumer value..
-                    Consumer<String> bundleIdConsumer = value ->
-                    {
-                        if (value != null)
-                        {
-                            BiomesBundleObject newBundle = new BiomesBundleObject();
-                            newBundle.setFriendlyName(value);
-                            newBundle.setUniqueId(gameModePrefix + Utils.sanitizeInput(value));
-                            // Add PAPER as new icon.
-                            newBundle.setBundleIcon(new ItemStack(Material.PAPER));
-                            newBundle.setDescription(new ArrayList<>());
-                            newBundle.setBiomeObjects(new HashSet<>());
-
-                            this.manager.saveBundle(newBundle);
-                            this.manager.loadBundle(newBundle, false, this.user);
-
-                            // Add new generator to generatorList.
-                            this.elementList.add(newBundle);
-
-                            // Open bundle edit panel.
-                            BundleEditPanel.open(this, newBundle);
-                        }
-                        else
-                        {
-                            // Operation is canceled. Open this panel again.
-                            this.build();
-                        }
-                    };
-
-                    // This function checks if generator with a given ID already exist.
-                    Function<String, Boolean> validationFunction = bundleId ->
-                        this.manager.getBundleById(gameModePrefix + Utils.sanitizeInput(bundleId)) == null;
-
-                    // Call a conversation API to get input string.
-                    ConversationUtils.createIDStringInput(bundleIdConsumer,
-                        validationFunction,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                        Constants.CONVERSATIONS + "object-already-exists");
-
-                    return true;
-                };
+            case CREATE_BUNDLE -> this.fillCreateBundle(itemBuilder, reference, description);
+            case DELETE_BUNDLE -> this.fillDeleteBundle(itemBuilder, reference, description);
+            default -> {
+                // Nothing to add.
             }
-            case DELETE_BUNDLE -> {
-                icon = this.selectedElements.isEmpty() ? Material.BARRIER : Material.LAVA_BUCKET;
-                glow = !this.selectedElements.isEmpty();
-                description.add(this.user.getTranslationOrNothing(reference + ".description"));
-                if (!this.selectedElements.isEmpty())
+        }
+
+        return itemBuilder.description(description).build();
+    }
+
+
+    /**
+     * Fills the create bundle button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillCreateBundle(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslationOrNothing(reference + ".description"));
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-create"));
+        itemBuilder.icon(Material.WRITABLE_BOOK);
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            String gameModePrefix = Utils.getGameMode(this.world) + "_";
+
+            // This consumer process new bundle creating with a name and id from given
+            // consumer value..
+            Consumer<String> bundleIdConsumer = value ->
+            {
+                if (value != null)
                 {
-                    description.add(this.user.getTranslation(reference + ".title"));
-                    this.selectedElements.forEach(bundle ->
-                        description.add(this.user.getTranslation(reference + ".value",
-                            Constants.PARAMETER_BUNDLE, bundle.getFriendlyName())));
+                    BiomesBundleObject newBundle = new BiomesBundleObject();
+                    newBundle.setFriendlyName(value);
+                    newBundle.setUniqueId(gameModePrefix + Utils.sanitizeInput(value));
+                    // Add PAPER as new icon.
+                    newBundle.setBundleIcon(new ItemStack(Material.PAPER));
+                    newBundle.setDescription(new ArrayList<>());
+                    newBundle.setBiomeObjects(new HashSet<>());
 
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
+                    this.manager.saveBundle(newBundle);
+                    this.manager.loadBundle(newBundle, false, this.user);
 
-                    clickHandler = (panel, user1, clickType, slot) ->
-                    {
+                    // Add new generator to generatorList.
+                    this.elementList.add(newBundle);
 
-                        // Create consumer that accepts value from conversation.
-                        Consumer<Boolean> consumer = value ->
-                        {
-                            if (value)
-                            {
-                                this.selectedElements.forEach(bundle ->
-                                {
-                                    this.manager.wipeBundle(bundle);
-                                    this.elementList.remove(bundle);
-                                });
-
-                                this.selectedElements.clear();
-                            }
-
-                            this.build();
-                        };
-
-                        String generatorString;
-
-                        if (!this.selectedElements.isEmpty())
-                        {
-                            Iterator<BiomesBundleObject> iterator = this.selectedElements.iterator();
-
-                            StringBuilder builder = new StringBuilder();
-                            builder.append(iterator.next().getFriendlyName());
-
-                            while (iterator.hasNext())
-                            {
-                                builder.append(", ").append(iterator.next().getFriendlyName());
-                            }
-
-                            generatorString = builder.toString();
-                        }
-                        else
-                        {
-                            generatorString = "";
-                        }
-
-                        // Create conversation that gets user acceptance to delete selected generator data.
-                        ConversationUtils.createConfirmation(
-                            consumer,
-                            this.user,
-                            this.user.getTranslation(Constants.CONVERSATIONS + "confirm-deletion",
-                                TextVariables.NUMBER, String.valueOf(this.selectedElements.size()),
-                                Constants.PARAMETER_VALUE, generatorString),
-                            this.user.getTranslation(Constants.CONVERSATIONS + "data-removed",
-                                Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
-
-
-                        return true;
-                    };
+                    // Open bundle edit panel.
+                    BundleEditPanel.open(this, newBundle);
                 }
                 else
                 {
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "select-before"));
-
-                    // Do nothing as no generators are selected.
-                    clickHandler = (panel, user1, clickType, slot) -> true;
+                    // Operation is canceled. Open this panel again.
+                    this.build();
                 }
-            }
-            default -> clickHandler = (panel, user1, clickType, slot) -> true;
-        }
+            };
 
-        return new PanelItemBuilder().
-            name(name).
-            description(description).
-            icon(icon).
-            amount(count).
-            clickHandler(clickHandler).
-            glow(glow).
-            build();
+            // This function checks if generator with a given ID already exist.
+            Predicate<String> validationFunction = bundleId ->
+                this.manager.getBundleById(gameModePrefix + Utils.sanitizeInput(bundleId)) == null;
+
+            // Call a conversation API to get input string.
+            ConversationUtils.createIDStringInput(bundleIdConsumer,
+                validationFunction,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "write-name"),
+                this.user.getTranslation(Constants.CONVERSATIONS + "new-object-created",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
+                Constants.CONVERSATIONS + "object-already-exists");
+
+            return true;
+        });
+    }
+
+
+    /**
+     * Fills the delete bundle button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillDeleteBundle(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        itemBuilder.icon(this.selectedElements.isEmpty() ? Material.BARRIER : Material.LAVA_BUCKET);
+        itemBuilder.glow(!this.selectedElements.isEmpty());
+        description.add(this.user.getTranslationOrNothing(reference + ".description"));
+        if (!this.selectedElements.isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + ".title"));
+            this.selectedElements.forEach(bundle ->
+                description.add(this.user.getTranslation(reference + ".value",
+                    Constants.PARAMETER_BUNDLE, bundle.getFriendlyName())));
+
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
+
+            itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+            {
+
+                // Create consumer that accepts value from conversation.
+                Consumer<Boolean> consumer = value ->
+                {
+                    if (Boolean.TRUE.equals(value))
+                    {
+                        this.selectedElements.forEach(bundle ->
+                        {
+                            this.manager.wipeBundle(bundle);
+                            this.elementList.remove(bundle);
+                        });
+
+                        this.selectedElements.clear();
+                    }
+
+                    this.build();
+                };
+
+                String generatorString = this.selectedElements.stream().
+                    map(BiomesBundleObject::getFriendlyName).
+                    collect(Collectors.joining(", "));
+
+                // Create conversation that gets user acceptance to delete selected generator data.
+                ConversationUtils.createConfirmation(
+                    consumer,
+                    this.user,
+                    this.user.getTranslation(Constants.CONVERSATIONS + "confirm-deletion",
+                        TextVariables.NUMBER, String.valueOf(this.selectedElements.size()),
+                        Constants.PARAMETER_VALUE, generatorString),
+                    this.user.getTranslation(Constants.CONVERSATIONS + "data-removed",
+                        Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
+
+
+                return true;
+            });
+        }
+        else
+        {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "select-before"));
+
+            // Do nothing as no generators are selected.
+            itemBuilder.clickHandler((panel, user1, clickType, slot) -> true);
+        }
     }
 
 

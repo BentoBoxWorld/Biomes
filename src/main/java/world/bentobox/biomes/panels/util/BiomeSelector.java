@@ -8,7 +8,6 @@ package world.bentobox.biomes.panels.util;
 
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -46,11 +45,11 @@ public class BiomeSelector extends PagedSelector<Biome>
         super(user);
         this.consumer = consumer;
 
-        this.elements = Arrays.stream(Biome.values()).
+        this.elements = Utils.biomeRegistry().stream().
             filter(material -> !excluded.contains(material)).
             // Sort by name
-                sorted(Comparator.comparing(Biome::name)).
-            collect(Collectors.toList());
+                sorted(Comparator.comparing(Utils::getBiomeName)).
+            toList();
         // Init without filters applied.
         this.filterElements = this.elements;
 
@@ -101,12 +100,10 @@ public class BiomeSelector extends PagedSelector<Biome>
         {
             this.filterElements = this.elements.stream().
                 filter(element ->
-                {
                     // If element name is set and name contains search field, then do not filter out.
-                    return element.name().toLowerCase().contains(this.searchString.toLowerCase());
-                }).
+                    Utils.getBiomeName(element).toLowerCase().contains(this.searchString.toLowerCase())).
                 distinct().
-                collect(Collectors.toList());
+                collect(Collectors.toCollection(ArrayList::new));
         }
         if (this.mode != null)
         {
@@ -202,7 +199,7 @@ public class BiomeSelector extends PagedSelector<Biome>
 
         List<String> description = new ArrayList<>();
         description.add(this.user.getTranslation(reference + "description",
-            "[id]", biome.name()));
+            "[id]", Utils.getBiomeName(biome)));
         description.add("");
         description.add(this.user.getTranslation(Constants.TIPS + "click-to-choose"));
 
