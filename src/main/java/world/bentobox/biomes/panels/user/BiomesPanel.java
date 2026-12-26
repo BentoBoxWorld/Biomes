@@ -98,7 +98,7 @@ public class BiomesPanel extends CommonPanel
         panelBuilder.world(this.user.getWorld());
 
         // Register button builders
-        panelBuilder.registerTypeBuilder(BIOME, this::createBiomeButton);
+        panelBuilder.registerTypeBuilder(BIOME_BUTTON, this::createBiomeButton);
 
         // Register next and previous builders
         panelBuilder.registerTypeBuilder("NEXT", this::createNextButton);
@@ -153,7 +153,7 @@ public class BiomesPanel extends CommonPanel
         }
         else
         {
-            int index = this.biomesIndex * slot.amountMap().getOrDefault(BIOME, 1) + slot.slot();
+            int index = this.biomesIndex * slot.amountMap().getOrDefault(BIOME_BUTTON, 1) + slot.slot();
 
             if (index >= this.biomeList.size())
             {
@@ -283,8 +283,8 @@ public class BiomesPanel extends CommonPanel
     {
         int size = this.biomeList.size();
 
-        if (size <= slot.amountMap().getOrDefault(BIOME, 1) ||
-            1.0 * size / slot.amountMap().getOrDefault(BIOME, 1) <= this.biomesIndex + 1)
+        if (size <= slot.amountMap().getOrDefault(BIOME_BUTTON, 1) ||
+            1.0 * size / slot.amountMap().getOrDefault(BIOME_BUTTON, 1) <= this.biomesIndex + 1)
         {
             // There are no next elements
             return null;

@@ -61,7 +61,7 @@ class WebManagerTest extends CommonTestSetup {
     /**
      * Makes the web library return the catalog with the given entries.
      */
-    private GitHubWebAPI catalog(String... entries) throws Exception {
+    private GitHubWebAPI catalog(String... entries) {
         GitHubWebAPI gitHub = mock(GitHubWebAPI.class, RETURNS_DEEP_STUBS);
         String json = "{\"biomes\": [" + String.join(",", entries) + "]}";
         String encoded = Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
@@ -130,7 +130,7 @@ class WebManagerTest extends CommonTestSetup {
     }
 
     @Test
-    void testCatalogEntriesAreSortedBySlot() throws Exception {
+    void testCatalogEntriesAreSortedBySlot() {
         catalog(entry("second", 2), entry("first", 1));
 
         webManager.requestCatalogGitHubData(false);
@@ -140,7 +140,7 @@ class WebManagerTest extends CommonTestSetup {
 
     @ParameterizedTest
     @CsvSource({"true, 1", "false, 2"})
-    void testCatalogRequestClearsCache(boolean clearCache, int entries) throws Exception {
+    void testCatalogRequestClearsCache(boolean clearCache, int entries) {
         catalog(entry("biomes", 1));
         webManager.requestCatalogGitHubData(false);
 
@@ -155,7 +155,7 @@ class WebManagerTest extends CommonTestSetup {
     }
 
     @Test
-    void testEntryIsDownloadedAndImported() throws Exception {
+    void testEntryIsDownloadedAndImported() {
         GitHubWebAPI gitHub = catalog(entry("biomes", 1));
         webManager.requestCatalogGitHubData(true);
         when(gitHub.getRepository("BentoBoxWorld", "weblink").getContent("biomes/library/biomes.json").getContent())

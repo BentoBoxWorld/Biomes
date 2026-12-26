@@ -302,12 +302,14 @@ public abstract class CommonPanel
      */
     private String generateItem(String reference, String key, Pair<ItemStack, Integer> item)
     {
-        boolean hasItem = Utils.hasRequiredItem(this.user, item, Collections.emptySet());
+        // A panel always has a user, while the item check also accepts none.
+        User viewer = Objects.requireNonNull(this.user);
+        boolean hasItem = Utils.hasRequiredItem(viewer, item, Collections.emptySet());
 
-        return this.user.getTranslationOrNothing(reference + key,
-            "[color]", this.user.getTranslationOrNothing(reference + (hasItem ? "has" : "missing")),
+        return viewer.getTranslationOrNothing(reference + key,
+            "[color]", viewer.getTranslationOrNothing(reference + (hasItem ? "has" : "missing")),
             Constants.PARAMETER_NUMBER, String.valueOf(item.getValue()),
-            "[item]", Utils.prettifyObject(item.getKey(), this.user));
+            "[item]", Utils.prettifyObject(item.getKey(), viewer));
     }
 
 
@@ -510,13 +512,13 @@ public abstract class CommonPanel
         // Add missing permissions
         if (!bundle.getBiomeObjects().isEmpty())
         {
-            biomesBuilder.append(this.user.getTranslation(reference + "title"));
+            biomesBuilder.append(this.user.getTranslation(reference + TITLE));
 
             bundle.getBiomeObjects().stream().
                 map(this.manager::getBiomeByID).
                 filter(Objects::nonNull).
                 forEach(biome -> biomesBuilder.append("\n").
-                    append(this.user.getTranslation(reference + "value",
+                    append(this.user.getTranslation(reference + VALUE,
                         Constants.PARAMETER_BIOME, biome.getFriendlyName())));
         }
         else
@@ -758,7 +760,7 @@ public abstract class CommonPanel
     /**
      * Button and action types of the panel templates.
      */
-    protected static final String BIOME = "BIOME";
+    protected static final String BIOME_BUTTON = "BIOME";
     protected static final String COMMAND = "COMMAND";
 
     /**
