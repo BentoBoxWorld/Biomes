@@ -6,18 +6,14 @@ import static org.mockito.Mockito.*;
 
 import java.util.concurrent.CompletableFuture;
 
-import org.bukkit.Bukkit;
 import org.bukkit.scheduler.BukkitTask;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import world.bentobox.bentobox.BentoBox;
-import world.bentobox.bentobox.api.user.User;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.CommonTestSetup;
 import world.bentobox.biomes.config.Settings;
-import world.bentobox.biomes.database.objects.BiomesObject;
 import world.bentobox.biomes.tasks.UpdateQueue.Result;
 
 /**

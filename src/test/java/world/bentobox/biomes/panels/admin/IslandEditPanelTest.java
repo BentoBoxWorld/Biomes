@@ -8,6 +8,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -28,7 +30,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import com.google.common.collect.ImmutableSet;
 
@@ -248,7 +249,7 @@ class IslandEditPanelTest extends AbstractAdminPanelTest {
             consumer.accept(null);
             assertNull(islandData.getIslandBundle());
         }
-        verify(manager, Mockito.times(2)).saveIslandData(islandData);
+        verify(manager, times(2)).saveIslandData(islandData);
     }
 
     @Test
@@ -343,7 +344,7 @@ class IslandEditPanelTest extends AbstractAdminPanelTest {
     void testSingleMemberIslandHasNoMemberList() {
         // Island owned by another player with no other members
         UUID other = UUID.randomUUID();
-        Player otherPlayer = Mockito.mock(Player.class);
+        Player otherPlayer = mock(Player.class);
         when(otherPlayer.getUniqueId()).thenReturn(other);
         when(otherPlayer.getName()).thenReturn("other");
         User.getInstance(otherPlayer);

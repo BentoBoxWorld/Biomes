@@ -1,12 +1,12 @@
 package world.bentobox.biomes.utils;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -22,13 +22,18 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.util.Pair;
 import world.bentobox.biomes.CommonTestSetup;
+import world.bentobox.biomes.config.Settings;
 
 /**
  * Tests for {@link Utils}.
@@ -262,21 +267,15 @@ class UtilsTest extends CommonTestSetup {
 
     // ==================== hasUserUpdateModePermission Tests ====================
 
-    @Test
-    void testHasUserUpdateModePermissionWithWildcard() {
+    @ParameterizedTest
+    @CsvSource({"skyblock.biomes.set.island.*, true", "skyblock.biomes.set.island.plains, true",
+        "skyblock.biomes.set.island.desert, false", "skyblock.biomes.set.chunk.*, false"})
+    void testHasUserUpdateModePermission(String permission, boolean allowed) {
         User user = User.getInstance(mockPlayer);
-        // Create a valid UpdateMode enum value
-        // Since I don't have direct access to Settings.UpdateMode, I'll test indirectly
-        // by ensuring the permission is set properly
-        when(mockPlayer.hasPermission("skyblock.biomes.set.island.*")).thenReturn(true);
+        when(mockPlayer.hasPermission(permission)).thenReturn(true);
 
-        // Can't test without an actual UpdateMode, so skip this test or test with mocked UpdateMode
-    }
-
-    @Test
-    void testHasUserUpdateModePermissionWithSpecific() {
-        User user = User.getInstance(mockPlayer);
-        // Can't test without an actual UpdateMode, so skip this test or test with mocked UpdateMode
+        assertEquals(allowed,
+            Utils.hasUserUpdateModePermission(user, "skyblock.", Settings.UpdateMode.ISLAND, "Plains"));
     }
 
     // ==================== getGameMode Tests ====================
@@ -489,7 +488,64 @@ class UtilsTest extends CommonTestSetup {
 
     @Test
     void testPrettifyObjectEnvironmentWithTranslation() {
-        // Skip this test - requires complex User mocking
+        User user = mock(User.class);
+        when(user.getTranslationOrNothing("biomes.environments.nether.name")).thenReturn("The Nether");
+
+        assertEquals("The Nether", Utils.prettifyObject(World.Environment.NETHER, user));
+    }
+
+    // ==================== Biome names ====================
+
+    @Test
+    void testBiomeNames() {
+        assertEquals("CHERRY_GROVE", Utils.getBiomeName(Biome.CHERRY_GROVE));
+        assertEquals("CHERRY_GROVE", Utils.getBiomeName(Utils.matchBiome("cherry grove")));
+        assertEquals("PLAINS", Utils.getBiomeName(Utils.matchBiome("PLAINS")));
+        assertEquals("PLAINS", Utils.getBiomeName(Utils.matchBiome("minecraft:plains")));
+        assertNull(Utils.matchBiome("not_a_biome"));
+        assertNull(Utils.matchBiome("not/valid:key!"));
+        assertTrue(Utils.getBiomeNameMap().containsKey("DESERT"));
+    }
+
+    @Test
+    void testBiomeNameOfCustomBiomeIsTheWholeKey() {
+        Biome biome = mock(Biome.class);
+        when(biome.getKey()).thenReturn(NamespacedKey.fromString("terra:deep_forest"));
+
+        assertEquals("terra:deep_forest", Utils.getBiomeName(biome));
+    }
+
+    // ==================== Potions ====================
+
+    /**
+     * Long and strong potions are translated as their base type, with a word for the variant.
+     */
+    @ParameterizedTest
+    @CsvSource({"SWIFTNESS, speed--", "LONG_SWIFTNESS, speed--long", "STRONG_SWIFTNESS, speed-strong-"})
+    void testPrettifyPotion(PotionType type, String expected) {
+        String section = "biomes.item-stacks.";
+        User user = mock(User.class);
+        when(user.getTranslationOrNothing(section + "potion.swiftness")).thenReturn("speed");
+        when(user.getTranslationOrNothing(section + "meta.upgraded")).thenReturn("strong");
+        when(user.getTranslationOrNothing(section + "meta.extended")).thenReturn("long");
+        when(user.getTranslationOrNothing(eq(section + "potion.name"), any(String[].class))).thenAnswer(i ->
+            i.getArgument(2) + "-" + i.getArgument(4) + "-" + i.getArgument(6));
+        ItemStack item = mock(ItemStack.class);
+        when(item.getType()).thenReturn(Material.POTION);
+        PotionMeta meta = mock(PotionMeta.class);
+        when(meta.getBasePotionType()).thenReturn(type);
+
+        assertEquals(expected, Utils.prettifyObject(item, meta, user));
+    }
+
+    @Test
+    void testPrettifyPotionWithoutBaseType() {
+        User user = mock(User.class);
+        when(user.getTranslationOrNothing(any(), any(String[].class))).thenReturn("potion");
+        ItemStack item = mock(ItemStack.class);
+        when(item.getType()).thenReturn(Material.POTION);
+
+        assertEquals("potion", Utils.prettifyObject(item, mock(PotionMeta.class), user));
     }
 
     @Test

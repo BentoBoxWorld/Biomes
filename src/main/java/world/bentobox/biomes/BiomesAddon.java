@@ -98,14 +98,12 @@ public class BiomesAddon extends Addon
         Bukkit.getScheduler().runTask(this.getPlugin(), () ->
             this.getPlugin().getAddonsManager().getGameModeAddons().forEach(gameModeAddon ->
             {
-                if (!this.settings.getDisabledGameModes().contains(gameModeAddon.getDescription().getName()))
+                if (!this.settings.getDisabledGameModes().contains(gameModeAddon.getDescription().getName()) &&
+                    !this.addonManager.hasAnyBiome(gameModeAddon.getOverWorld()))
                 {
-                    if (!this.addonManager.hasAnyBiome(gameModeAddon.getOverWorld()))
-                    {
-                        this.log("No biomes found for " + gameModeAddon.getDescription().getName() +
-                            ". Loading default biomes from biomesTemplate.yml...");
-                        this.importManager.importFile(null, gameModeAddon.getOverWorld());
-                    }
+                    this.log("No biomes found for " + gameModeAddon.getDescription().getName() +
+                        ". Loading default biomes from biomesTemplate.yml...");
+                    this.importManager.importFile(null, gameModeAddon.getOverWorld());
                 }
             }));
 

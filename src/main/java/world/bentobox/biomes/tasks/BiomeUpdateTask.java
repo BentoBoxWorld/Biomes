@@ -146,7 +146,7 @@ public class BiomeUpdateTask
     public void processBiomeChange(UpdateQueue updateQueue)
     {
         // Scan the next chunk
-        this.scanNextChunk().thenAccept(result ->
+        this.scanNextChunk().thenAccept(success ->
         {
             if (!Util.isPaper() && !Bukkit.isPrimaryThread())
             {
@@ -175,7 +175,7 @@ public class BiomeUpdateTask
                 return;
             }
 
-            if (Boolean.TRUE.equals(result) && !updateQueue.getTask().isCancelled())
+            if (Boolean.TRUE.equals(success) && !updateQueue.getTask().isCancelled())
             {
                 // Increment counter for the biome change.
                 this.processCounter.incrementAndGet();
@@ -273,7 +273,7 @@ public class BiomeUpdateTask
      */
     static int biomeStep(String minecraftVersion)
     {
-        String[] parts = minecraftVersion.split("[^0-9]+");
+        String[] parts = minecraftVersion.split("\\D+");
         int year = Integer.parseInt(parts[0]);
         int drop = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
 
@@ -309,18 +309,7 @@ public class BiomeUpdateTask
                 for (int y = chunkData.minY();
                         y <= chunkData.maxY(); y += step)
                 {
-                    // Skip ocean biomes if the setting is disabled.
-                    if (!changeOceanBiomes && OCEAN_BIOMES.contains(this.world.getBiome(x, y, z)))
-                    {
-                        continue;
-                    }
-
-                    // Biome should not be changed in Greenhouses.
-                    if (!this.addon.getAddonManager().hasGreenhouseInLocation(this.world, x, y, z))
-                    {
-                        // Change Biome
-                        this.world.setBiome(x, y, z, this.biome);
-                    }
+                    this.changeBlock(x, y, z, changeOceanBiomes);
                 }
             }
         }
@@ -337,6 +326,30 @@ public class BiomeUpdateTask
 
 
     /**
+     * Changes the biome of one block, unless it is a protected ocean biome or part of a greenhouse.
+     *
+     * @param x the block x
+     * @param y the block y
+     * @param z the block z
+     * @param changeOceanBiomes {@code false} to leave ocean biomes as they are
+     */
+    private void changeBlock(int x, int y, int z, boolean changeOceanBiomes)
+    {
+        // Skip ocean biomes if the setting is disabled.
+        if (!changeOceanBiomes && OCEAN_BIOMES.contains(this.world.getBiome(x, y, z)))
+        {
+            return;
+        }
+
+        // Biome should not be changed in Greenhouses.
+        if (!this.addon.getAddonManager().hasGreenhouseInLocation(this.world, x, y, z))
+        {
+            this.world.setBiome(x, y, z, this.biome);
+        }
+    }
+
+
+    /**
      * Gets chunk data.
      *
      * @param chunkX the chunk x
@@ -345,7 +358,10 @@ public class BiomeUpdateTask
      */
     private ChunkData constructChunkData(int chunkX, int chunkZ)
     {
-        int minX, minZ, maxX, maxZ;
+        int minX;
+        int minZ;
+        int maxX;
+        int maxZ;
 
         // transform to chunk coordinates
         if (this.minCoordinate.getBlockX() >> 4 == chunkX)

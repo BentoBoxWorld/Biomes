@@ -34,7 +34,7 @@ import world.bentobox.bank.Bank;
 import world.bentobox.bank.BankManager;
 import world.bentobox.bank.data.Money;
 import world.bentobox.bentobox.api.user.User;
-import world.bentobox.bentobox.database.objects.Island;
+import world.bentobox.bentobox.hooks.VaultHook;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.CommonTestSetup;
 import world.bentobox.biomes.config.Settings;
@@ -132,12 +132,13 @@ class BiomeUpdateHelperTest extends CommonTestSetup {
 
         // Setup economy
         when(addon.isEconomyProvided()).thenReturn(true);
-        when(addon.getVaultHook()).thenReturn(mock());
-        when(addon.getVaultHook().has(any(User.class), anyDouble())).thenReturn(true);
+        VaultHook vaultHook = mock(VaultHook.class);
+        when(addon.getVaultHook()).thenReturn(vaultHook);
+        when(vaultHook.has(any(User.class), anyDouble())).thenReturn(true);
 
         EconomyResponse successResponse = mock(EconomyResponse.class);
         when(successResponse.transactionSuccess()).thenReturn(true);
-        when(addon.getVaultHook().withdraw(any(User.class), anyDouble()))
+        when(vaultHook.withdraw(any(User.class), anyDouble()))
             .thenReturn(successResponse);
     }
 

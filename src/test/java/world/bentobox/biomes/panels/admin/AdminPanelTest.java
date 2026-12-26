@@ -1,17 +1,15 @@
 package world.bentobox.biomes.panels.admin;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.File;
-import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Predicate;
 
 import org.bukkit.World;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,8 +19,10 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 
 import world.bentobox.bentobox.api.user.User;
+import world.bentobox.bentobox.listeners.PanelListenerManager;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.CommonTestSetup;
+import world.bentobox.biomes.config.Settings;
 import world.bentobox.biomes.managers.BiomesAddonManager;
 import world.bentobox.biomes.managers.BiomesImportManager;
 import world.bentobox.biomes.panels.ConversationUtils;
@@ -30,7 +30,7 @@ import world.bentobox.biomes.panels.ConversationUtils;
 /**
  * Tests for {@link AdminPanel}.
  */
-public class AdminPanelTest extends CommonTestSetup {
+class AdminPanelTest extends CommonTestSetup {
 
     @Mock
     private BiomesAddon addon;
@@ -46,12 +46,13 @@ public class AdminPanelTest extends CommonTestSetup {
 
     private User user;
 
+    @Override
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
         user = User.getInstance(mockPlayer);
 
-        when(addon.getSettings()).thenReturn(mock());
+        when(addon.getSettings()).thenReturn(new Settings());
         when(addon.getAddonManager()).thenReturn(addonManager);
         when(addon.getImportManager()).thenReturn(importManager);
         when(addon.getDataFolder()).thenReturn(new File("test-addon"));
@@ -59,15 +60,15 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testOpenAdminPanel() {
+    void testOpenAdminPanel() {
         // Act
         AdminPanel.open(addon, world, user, "test", "test.permission");
 
-        // Verify that panel was built (no exception thrown)
+        assertNotNull(PanelListenerManager.getOpenPanels().get(uuid));
     }
 
     @Test
-    public void testManageIslandsButton() {
+    void testManageIslandsButton() {
         // Arrange
         try (MockedStatic<IslandManagePanel> mockedIslandPanel = mockStatic(IslandManagePanel.class)) {
             AdminPanel.open(addon, world, user, "test", "test.permission");
@@ -79,7 +80,7 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testWipeIslandsDataWithConfirmation() {
+    void testWipeIslandsDataWithConfirmation() {
         // Arrange
         try (MockedStatic<ConversationUtils> mockedConversation = mockStatic(ConversationUtils.class)) {
             // Capture the consumer passed to createConfirmation
@@ -96,12 +97,12 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testExportFromDatabaseWithValidation() {
+    void testExportFromDatabaseWithValidation() {
         // Arrange
         try (MockedStatic<ConversationUtils> mockedConversation = mockStatic(ConversationUtils.class)) {
             // Capture the consumer and validation function
             ArgumentCaptor<Consumer<String>> consumerCaptor = ArgumentCaptor.forClass(Consumer.class);
-            ArgumentCaptor<Function<String, Boolean>> validationCaptor = ArgumentCaptor.forClass(Function.class);
+            ArgumentCaptor<Predicate<String>> validationCaptor = ArgumentCaptor.forClass(Predicate.class);
 
             AdminPanel.open(addon, world, user, "test", "test.permission");
 
@@ -116,7 +117,7 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testWipeBiomesDataWithConfirmation() {
+    void testWipeBiomesDataWithConfirmation() {
         // Arrange
         try (MockedStatic<ConversationUtils> mockedConversation = mockStatic(ConversationUtils.class)) {
             ArgumentCaptor<Consumer<Boolean>> consumerCaptor = ArgumentCaptor.forClass(Consumer.class);
@@ -132,7 +133,7 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testSettingsPanelButton() {
+    void testSettingsPanelButton() {
         // Arrange
         try (MockedStatic<SettingsPanel> mockedSettingsPanel = mockStatic(SettingsPanel.class)) {
             AdminPanel.open(addon, world, user, "test", "test.permission");
@@ -143,7 +144,7 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testImportTemplateButton() {
+    void testImportTemplateButton() {
         // Arrange
         try (MockedStatic<LibraryPanel> mockedLibraryPanel = mockStatic(LibraryPanel.class)) {
             AdminPanel.open(addon, world, user, "test", "test.permission");
@@ -154,7 +155,7 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testWebLibraryButton() {
+    void testWebLibraryButton() {
         // Arrange
         try (MockedStatic<LibraryPanel> mockedLibraryPanel = mockStatic(LibraryPanel.class)) {
             AdminPanel.open(addon, world, user, "test", "test.permission");
@@ -164,7 +165,7 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testManageIBiomesButton() {
+    void testManageIBiomesButton() {
         // Arrange
         try (MockedStatic<BiomeManagePanel> mockedBiomePanel = mockStatic(BiomeManagePanel.class)) {
             AdminPanel.open(addon, world, user, "test", "test.permission");
@@ -174,7 +175,7 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testManageBundlesButton() {
+    void testManageBundlesButton() {
         // Arrange
         try (MockedStatic<BundleManagePanel> mockedBundlePanel = mockStatic(BundleManagePanel.class)) {
             AdminPanel.open(addon, world, user, "test", "test.permission");
@@ -184,7 +185,7 @@ public class AdminPanelTest extends CommonTestSetup {
     }
 
     @Test
-    public void testImportToDatabaseButton() {
+    void testImportToDatabaseButton() {
         // Arrange
         try (MockedStatic<LibraryPanel> mockedLibraryPanel = mockStatic(LibraryPanel.class)) {
             AdminPanel.open(addon, world, user, "test", "test.permission");

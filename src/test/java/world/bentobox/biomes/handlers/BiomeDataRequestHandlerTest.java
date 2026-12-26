@@ -3,8 +3,6 @@ package world.bentobox.biomes.handlers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -116,7 +114,8 @@ class BiomeDataRequestHandlerTest extends CommonTestSetup {
         when(biome.getFriendlyName()).thenReturn("Plains");
         when(biome.getDescription()).thenReturn(Collections.singletonList("A flat biome"));
         when(biome.isDeployed()).thenReturn(true);
-        when(biome.getIcon()).thenReturn(mock(ItemStack.class));
+        ItemStack icon = mock(ItemStack.class);
+        when(biome.getIcon()).thenReturn(icon);
         when(biome.getOrder()).thenReturn(1);
         when(biome.getUnlockCost()).thenReturn(100.0);
         when(biome.getUnlockLevel()).thenReturn(10L);
@@ -154,7 +153,8 @@ class BiomeDataRequestHandlerTest extends CommonTestSetup {
         when(biome.getFriendlyName()).thenReturn("Desert");
         when(biome.getDescription()).thenReturn(Collections.emptyList());
         when(biome.isDeployed()).thenReturn(true);
-        when(biome.getIcon()).thenReturn(mock(ItemStack.class));
+        ItemStack icon = mock(ItemStack.class);
+        when(biome.getIcon()).thenReturn(icon);
         when(biome.getOrder()).thenReturn(2);
         when(biome.getUnlockCost()).thenReturn(0.0);
         when(biome.getUnlockLevel()).thenReturn(0L);
@@ -181,7 +181,8 @@ class BiomeDataRequestHandlerTest extends CommonTestSetup {
         when(biome.getFriendlyName()).thenReturn("Beach");
         when(biome.getDescription()).thenReturn(Collections.emptyList());
         when(biome.isDeployed()).thenReturn(false);
-        when(biome.getIcon()).thenReturn(mock(ItemStack.class));
+        ItemStack icon = mock(ItemStack.class);
+        when(biome.getIcon()).thenReturn(icon);
         when(biome.getOrder()).thenReturn(5);
         when(biome.getUnlockCost()).thenReturn(50.0);
         when(biome.getUnlockLevel()).thenReturn(5L);

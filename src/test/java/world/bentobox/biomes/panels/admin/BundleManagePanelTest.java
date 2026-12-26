@@ -17,7 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Predicate;
 
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
@@ -201,7 +201,7 @@ class BundleManagePanelTest extends AbstractAdminPanelTest {
     }
 
     @SuppressWarnings("unchecked")
-    private Consumer<String> clickCreate(ArgumentCaptor<Function<String, Boolean>> validation) {
+    private Consumer<String> clickCreate(ArgumentCaptor<Predicate<String>> validation) {
         ArgumentCaptor<Consumer<String>> captor = ArgumentCaptor.forClass(Consumer.class);
         open();
         click(CREATE);
@@ -213,7 +213,7 @@ class BundleManagePanelTest extends AbstractAdminPanelTest {
     @Test
     @SuppressWarnings("unchecked")
     void testCreateBundle() {
-        ArgumentCaptor<Function<String, Boolean>> validation = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Predicate<String>> validation = ArgumentCaptor.forClass(Predicate.class);
         Consumer<String> consumer = clickCreate(validation);
         ArgumentCaptor<BiomesBundleObject> saved = ArgumentCaptor.forClass(BiomesBundleObject.class);
         try (MockedStatic<BundleEditPanel> edit = mockStatic(BundleEditPanel.class)) {
@@ -235,17 +235,17 @@ class BundleManagePanelTest extends AbstractAdminPanelTest {
     @SuppressWarnings("unchecked")
     void testCreateBundleValidation() {
         when(manager.getBundleById("bskyblock_starter")).thenReturn(starter);
-        ArgumentCaptor<Function<String, Boolean>> validation = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Predicate<String>> validation = ArgumentCaptor.forClass(Predicate.class);
         clickCreate(validation);
-        assertFalse(validation.getValue().apply("Starter"));
-        assertTrue(validation.getValue().apply("Something Else"));
+        assertFalse(validation.getValue().test("Starter"));
+        assertTrue(validation.getValue().test("Something Else"));
         verify(manager).getBundleById("bskyblock_something_else");
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void testCreateBundleCancelled() {
-        ArgumentCaptor<Function<String, Boolean>> validation = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Predicate<String>> validation = ArgumentCaptor.forClass(Predicate.class);
         Consumer<String> consumer = clickCreate(validation);
         var before = openPanel();
         consumer.accept(null);

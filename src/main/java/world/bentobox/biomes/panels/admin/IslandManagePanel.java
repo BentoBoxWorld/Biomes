@@ -65,7 +65,7 @@ public class IslandManagePanel extends CommonPagedPanel<Island>
                 }
             }).
             distinct().
-            collect(Collectors.toList());
+            collect(Collectors.toCollection(ArrayList::new));
 
         this.currentAction = Action.MANAGE_DATA;
 
@@ -116,33 +116,9 @@ public class IslandManagePanel extends CommonPagedPanel<Island>
         else
         {
             this.filterElements = this.elementList.stream().
-                filter(island ->
-                {
-                    // If island name is set and name contains search field, then do not filter out.
-                    if (island.getName() != null &&
-                        !island.getName().isEmpty() &&
-                        island.getName().toLowerCase().contains(this.searchString.toLowerCase()))
-                    {
-                        return true;
-                    }
-
-                    // If island member names do not contains search field, then filter it out.
-                    for (UUID uuid : island.getMemberSet())
-                    {
-                        User member = User.getInstance(uuid);
-
-                        if (member.isPlayer() &&
-                            member.getName().toLowerCase().contains(this.searchString.toLowerCase()))
-                        {
-                            return true;
-                        }
-                    }
-
-                    // Island do not contains filter field.
-                    return false;
-                }).
+                filter(this::matchesSearch).
                 distinct().
-                collect(Collectors.toList());
+                collect(Collectors.toCollection(ArrayList::new));
         }
 
         if (this.activeTab == Tab.IS_ONLINE)
@@ -158,53 +134,52 @@ public class IslandManagePanel extends CommonPagedPanel<Island>
 
 
     /**
-     * This method creates button for given island.
+     * Checks if the island name or a member name contains the searched text.
      *
-     * @param island Island which button must be created.
-     * @return PanelItem button for given island.
+     * @param island the island
+     * @return {@code true} if the island should be shown.
      */
-    @Override
-    protected PanelItem createElementButton(Island island)
+    private boolean matchesSearch(Island island)
     {
-        final String reference = Constants.BUTTON + "island_name.";
+        String search = this.searchString.toLowerCase();
 
-        // Generate island name.
-        String name = island.getName();
+        return island.getName() != null && island.getName().toLowerCase().contains(search) ||
+            island.getMemberSet().stream().
+                map(User::getInstance).
+                anyMatch(member -> member.isPlayer() && member.getName().toLowerCase().contains(search));
+    }
 
-        // If name is not set, then use owner island translation.
-        if (name == null || name.equals(""))
+
+    /**
+     * Gets the island name, or the owner's name if the island has none.
+     *
+     * @param island the island
+     * @param reference the locale section of the button
+     * @return the name.
+     */
+    private String getIslandName(Island island, String reference)
+    {
+        if (island.getName() != null && !island.getName().isEmpty())
         {
-            // Deal with situations when island name is not set.
-
-            if (island.getOwner() != null)
-            {
-                name = this.user.getTranslation(reference + "island-owner",
-                    Constants.PARAMETER_PLAYER, this.addon.getPlayers().getName(island.getOwner()));
-            }
-            else
-            {
-                name = this.user.getTranslation(reference + "island-owner",
-                    Constants.PARAMETER_PLAYER, this.user.getTranslation(reference + "unknown"));
-            }
+            return island.getName();
         }
 
-        // Transform name into button title.
-        name = this.user.getTranslation(reference + "name",
-            Constants.PARAMETER_NAME, name);
+        return this.user.getTranslation(reference + "island-owner",
+            Constants.PARAMETER_PLAYER, island.getOwner() != null ?
+                this.addon.getPlayers().getName(island.getOwner()) :
+                this.user.getTranslation(reference + "unknown"));
+    }
 
-        // Create owner name translated string.
-        String ownerName = this.addon.getPlayers().getName(island.getOwner());
 
-        if (ownerName.equals(""))
-        {
-            ownerName = this.user.getTranslation(reference + "unknown");
-        }
-
-        ownerName = this.user.getTranslation(reference + "owner",
-            Constants.PARAMETER_PLAYER, ownerName);
-
-        // Create island members translated string.
-
+    /**
+     * Lists the island members other than the owner.
+     *
+     * @param island the island
+     * @param reference the locale section of the button
+     * @return the list as text, empty if the owner is alone.
+     */
+    private String listMembers(Island island, String reference)
+    {
         StringBuilder builder = new StringBuilder();
 
         ImmutableSet<UUID> members = island.getMemberSet();
@@ -222,12 +197,42 @@ public class IslandManagePanel extends CommonPagedPanel<Island>
             }
         }
 
+        return builder.toString();
+    }
+
+
+    /**
+     * This method creates button for given island.
+     *
+     * @param island Island which button must be created.
+     * @return PanelItem button for given island.
+     */
+    @Override
+    protected PanelItem createElementButton(Island island)
+    {
+        final String reference = Constants.BUTTON + "island_name.";
+
+        // Transform name into button title.
+        String name = this.user.getTranslation(reference + "name",
+            Constants.PARAMETER_NAME, this.getIslandName(island, reference));
+
+        // Create owner name translated string.
+        String ownerName = this.addon.getPlayers().getName(island.getOwner());
+
+        if (ownerName.isEmpty())
+        {
+            ownerName = this.user.getTranslation(reference + "unknown");
+        }
+
+        ownerName = this.user.getTranslation(reference + "owner",
+            Constants.PARAMETER_PLAYER, ownerName);
+
         // Create description list
         List<String> description = new ArrayList<>();
 
         description.add(this.user.getTranslation(reference + "description",
             Constants.PARAMETER_OWNER, ownerName,
-            "[members]", builder.toString(),
+            Constants.PARAMETER_MEMBERS, this.listMembers(island, reference),
             Constants.PARAMETER_ID, island.getUniqueId()));
 
         description.add("");
@@ -254,7 +259,7 @@ public class IslandManagePanel extends CommonPagedPanel<Island>
                     // Create consumer that accepts value from conversation.
                     Consumer<Boolean> consumer = value ->
                     {
-                        if (value)
+                        if (Boolean.TRUE.equals(value))
                         {
                             this.addon.getAddonManager().wipeIslandData(island);
                         }
@@ -278,10 +283,7 @@ public class IslandManagePanel extends CommonPagedPanel<Island>
 
                 description.add(this.user.getTranslation(Constants.TIPS + "click-to-clear"));
             }
-            default -> {
-                // empty action.
-                clickHandler = (panel, user1, clickType, i) -> true;
-            }
+            default -> clickHandler = (panel, user1, clickType, i) -> true;
         }
 
         return new PanelItemBuilder().

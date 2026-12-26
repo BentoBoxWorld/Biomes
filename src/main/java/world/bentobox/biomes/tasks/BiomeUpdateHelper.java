@@ -6,14 +6,12 @@
 package world.bentobox.biomes.tasks;
 
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -23,7 +21,6 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BlockVector;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.milkbowl.vault.economy.EconomyResponse;
@@ -34,6 +31,7 @@ import world.bentobox.bank.data.TxType;
 import world.bentobox.bentobox.api.localization.TextVariables;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.bentobox.database.objects.Island;
+import world.bentobox.bentobox.managers.IslandWorldManager;
 import world.bentobox.bentobox.util.Pair;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.config.Settings.UpdateMode;
@@ -98,23 +96,10 @@ public class BiomeUpdateHelper
      */
     public boolean canChangeBiome()
     {
-        // Check if environment is valid.
-        if (!this.biome.getEnvironment().equals(World.Environment.NORMAL))
+        if (!this.isEnvironmentAvailable())
         {
-            // Check if nether and the end islands are enabled.
-            if ((
-                !this.biome.getEnvironment().equals(World.Environment.NETHER) ||
-                    !this.addon.getPlugin().getIWM().isNetherGenerate(this.world) ||
-                    !this.addon.getPlugin().getIWM().isNetherIslands(this.world)) &&
-                (
-                    !this.biome.getEnvironment().equals(World.Environment.THE_END) ||
-                        !this.addon.getPlugin().getIWM().isEndGenerate(this.world) ||
-                        !this.addon.getPlugin().getIWM().isEndIslands(this.world)))
-            {
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation("general.errors.wrong-world"));
-                return false;
-            }
+            Utils.sendMessage(this.callerUser, this.callerUser.getTranslation(WRONG_WORLD));
+            return false;
         }
 
         this.island = this.addon.getIslands().getIsland(this.world, this.targetUser);
@@ -127,190 +112,247 @@ public class BiomeUpdateHelper
             return false;
         }
 
-        if (this.notForced)
+        return this.notForced ? this.checkRequirements() : this.prepareForcedChange();
+    }
+
+
+    /**
+     * Checks if the game mode has islands in the environment of the biome.
+     *
+     * @return {@code true} if the biome can be used in this game mode.
+     */
+    private boolean isEnvironmentAvailable()
+    {
+        IslandWorldManager iwm = this.addon.getPlugin().getIWM();
+
+        return switch (this.biome.getEnvironment())
+            {
+                case NORMAL -> true;
+                case NETHER -> iwm.isNetherGenerate(this.world) && iwm.isNetherIslands(this.world);
+                case THE_END -> iwm.isEndGenerate(this.world) && iwm.isEndIslands(this.world);
+                default -> false;
+            };
+    }
+
+
+    /**
+     * Checks everything a player needs to change the biome, and tells them what is missing.
+     *
+     * @return {@code true} if user can change biome.
+     */
+    private boolean checkRequirements()
+    {
+        if (!this.biome.getEnvironment().equals(this.callerUser.getWorld().getEnvironment()))
         {
-            if (!this.biome.getEnvironment().equals(this.callerUser.getWorld().getEnvironment()))
-            {
-                // User must be in the same environment as biome require.
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation("general.errors.wrong-world"));
-                return false;
-            }
-
-            if (!this.checkUnlockStatus())
-            {
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "not-unlocked"));
-                return false;
-            }
-
-            if (!this.checkPurchaseStatus())
-            {
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "not-purchased"));
-                return false;
-            }
-
-            if (!this.hasPermissionToUpdateMode())
-            {
-                String missingPermission =
-                    this.addon.getPlugin().getIWM().getPermissionPrefix(this.world) + 
-                        "biomes.set." + 
-                        this.updateMode.name().toLowerCase() +
-                        "." + 
-                        this.biome.getUniqueId().toLowerCase();
-                
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation("general.errors.no-permission",
-                        "[permission]",
-                        missingPermission));
-                return false;
-            }
-
-            if (!this.updateMode.equals(UpdateMode.ISLAND) && this.range <= 0)
-            {
-                // Cannot update negative numbers.
-
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "incorrect-range",
-                        TextVariables.NUMBER,
-                        Integer.toString(this.range)));
-                return false;
-            }
-
-            if (this.worldProtectionFlag)
-            {
-                Optional<Island> onIsland =
-                    this.addon.getIslands().getIslandAt(this.callerUser.getLocation());
-
-                if (onIsland.isEmpty() || onIsland.get() != this.island)
-                {
-                    // User is not on his island.
-                    Utils.sendMessage(this.callerUser,
-                        this.callerUser.getTranslation("general.errors.not-on-island"));
-
-                    return false;
-                }
-
-                if (!this.island.isAllowed(this.callerUser, BiomesAddon.BIOMES_ISLAND_PROTECTION))
-                {
-                    // This can be checked only if island exists.
-
-                    Utils.sendMessage(this.callerUser,
-                        this.callerUser.getTranslation(Constants.ERRORS + "no-rank"));
-                    return false;
-                }
-            }
-            else if (this.updateMode.equals(UpdateMode.ISLAND))
-            {
-                // Island option is not possible for worlds without world protection.
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(BiomesAddon.BIOMES_WORLD_PROTECTION.getHintReference()));
-                return false;
-            }
-
-            // Init starting location.
-            this.standingLocation = this.targetUser.getLocation();
-            this.calculateArea();
-
-            // Process biome mode cost
-            return switch (this.biome.getCostMode())
-                {
-                    case PER_BLOCK -> this.checkPerBlockCost();
-                    case PER_USAGE -> this.checkPerUsageCost();
-                    case STATIC -> this.checkStaticCost();
-                };
+            // User must be in the same environment as biome require.
+            Utils.sendMessage(this.callerUser,
+                this.callerUser.getTranslation(WRONG_WORLD));
+            return false;
         }
-        else
+
+        if (!this.checkUnlockStatus())
         {
-            if (!this.worldProtectionFlag)
+            Utils.sendMessage(this.callerUser,
+                this.callerUser.getTranslation(Constants.ERRORS + "not-unlocked"));
+            return false;
+        }
+
+        if (!this.checkPurchaseStatus())
+        {
+            Utils.sendMessage(this.callerUser,
+                this.callerUser.getTranslation(Constants.ERRORS + "not-purchased"));
+            return false;
+        }
+
+        if (!this.hasPermissionToUpdateMode())
+        {
+            String missingPermission =
+                this.addon.getPlugin().getIWM().getPermissionPrefix(this.world) +
+                    "biomes.set." +
+                    this.updateMode.name().toLowerCase() +
+                    "." +
+                    this.biome.getUniqueId().toLowerCase();
+
+            Utils.sendMessage(this.callerUser,
+                this.callerUser.getTranslation("general.errors.no-permission",
+                    "[permission]",
+                    missingPermission));
+            return false;
+        }
+
+        if (!this.updateMode.equals(UpdateMode.ISLAND) && this.range <= 0)
+        {
+            // Cannot update negative numbers.
+
+            Utils.sendMessage(this.callerUser,
+                this.callerUser.getTranslation(Constants.ERRORS + "incorrect-range",
+                    TextVariables.NUMBER,
+                    Integer.toString(this.range)));
+            return false;
+        }
+
+        if (!this.checkIslandProtection())
+        {
+            return false;
+        }
+
+        // Init starting location.
+        this.standingLocation = this.targetUser.getLocation();
+        this.calculateArea();
+
+        // Process biome mode cost
+        return this.hasMoney(this.getMoneyCost()) && this.checkItems();
+    }
+
+
+    /**
+     * Checks that the player is on their island and allowed to change its biome, if the world is protected.
+     *
+     * @return {@code true} if the world and island protection allow the change.
+     */
+    private boolean checkIslandProtection()
+    {
+        if (this.worldProtectionFlag)
+        {
+            if (!this.isOnIsland(this.callerUser))
             {
-                if (this.updateMode.equals(UpdateMode.ISLAND))
-                {
-                    // Island option is not possible for worlds without world protection.
-                    if (this.callerUser.isPlayer())
-                    {
-                        Utils.sendMessage(this.callerUser,
-                            this.callerUser.getTranslation(BiomesAddon.BIOMES_WORLD_PROTECTION.getHintReference()));
-                    }
-                    else
-                    {
-                        this.addon.logWarning("Biome change is not possible with Island mode " +
-                            "for this world as BIOMES_WORLD_PROTECTION is disabled!");
-                    }
+                // User is not on his island.
+                Utils.sendMessage(this.callerUser,
+                    this.callerUser.getTranslation("general.errors.not-on-island"));
 
-                    return false;
-                }
-                else
-                {
-                    if (this.targetUser.isOnline())
-                    {
-                        this.standingLocation = this.targetUser.getLocation();
-                    }
-                    else if (this.callerUser.isPlayer())
-                    {
-                        this.standingLocation = this.callerUser.getLocation();
-                    }
-                    else
-                    {
-                        this.addon.logWarning("Target Player is not online. Cannot find biome change location!");
-                        return false;
-                    }
-                }
+                return false;
             }
-            else if (this.updateMode.equals(UpdateMode.ISLAND))
+
+            if (!this.island.isAllowed(this.callerUser, BiomesAddon.BIOMES_ISLAND_PROTECTION))
             {
-                this.standingLocation = this.targetUser.getLocation();
-                this.calculateArea();
+                // This can be checked only if island exists.
 
-                // Return false if targeted user has no island.
-                return this.addon.getIslands().getIsland(this.world, this.targetUser) != null;
+                Utils.sendMessage(this.callerUser,
+                    this.callerUser.getTranslation(Constants.ERRORS + "no-rank"));
+                return false;
             }
-            else if (this.callerUser.isPlayer())
-            {
-                // Chunk and square based update modes can be called only by player.
+        }
+        else if (this.updateMode.equals(UpdateMode.ISLAND))
+        {
+            // Island option is not possible for worlds without world protection.
+            Utils.sendMessage(this.callerUser,
+                this.callerUser.getTranslation(BiomesAddon.BIOMES_WORLD_PROTECTION.getHintReference()));
+            return false;
+        }
 
-                Optional<Island> onIsland =
-                    this.addon.getIslands().getIslandAt(this.callerUser.getLocation());
+        return true;
+    }
 
-                if (onIsland.isEmpty() || onIsland.get() != this.island)
-                {
-                    // Admin is not on user island.
-                    Utils.sendMessage(this.callerUser,
-                        this.callerUser.getTranslation(Constants.ERRORS + "admin-not-on-island",
-                            "[user]",
-                            this.targetUser.getName()));
 
-                    return false;
-                }
-
-                // Admin must be located on island to change biome, as his location will be
-                // taken for update.
-                this.standingLocation = this.callerUser.getLocation();
-            }
-            else
-            {
-                // Check if target user is his island.
-
-                Optional<Island> onIsland =
-                    this.addon.getIslands().getIslandAt(this.targetUser.getLocation());
-
-                if (onIsland.isEmpty() || onIsland.get() != this.island)
-                {
-                    // Admin is not on user island.
-                    this.addon.logWarning("Biome change for player " + this.targetUser.getName() +
-                        " is not possible as he is not on his island!");
-                    return false;
-                }
-
-                // Init start location
-                this.standingLocation = this.targetUser.getLocation();
-            }
+    /**
+     * Finds the location and the area for a change without requirements, like one made by an admin.
+     *
+     * @return {@code true} if biome can be changed.
+     */
+    private boolean prepareForcedChange()
+    {
+        if (this.worldProtectionFlag && this.updateMode.equals(UpdateMode.ISLAND))
+        {
+            this.standingLocation = this.targetUser.getLocation();
+        }
+        else if (!(this.worldProtectionFlag ? this.findLocationOnIsland() : this.findLocationInOpenWorld()))
+        {
+            return false;
         }
 
         // Area can be calculated only when the location from which update starts is known.
         this.calculateArea();
         return true;
+    }
+
+
+    /**
+     * Finds the location for a forced change in a world without world protection.
+     *
+     * @return {@code true} if the location is known.
+     */
+    private boolean findLocationInOpenWorld()
+    {
+        if (this.updateMode.equals(UpdateMode.ISLAND))
+        {
+            // Island option is not possible for worlds without world protection.
+            if (this.callerUser.isPlayer())
+            {
+                Utils.sendMessage(this.callerUser,
+                    this.callerUser.getTranslation(BiomesAddon.BIOMES_WORLD_PROTECTION.getHintReference()));
+            }
+            else
+            {
+                this.addon.logWarning("Biome change is not possible with Island mode " +
+                    "for this world as BIOMES_WORLD_PROTECTION is disabled!");
+            }
+
+            return false;
+        }
+
+        if (this.targetUser.isOnline())
+        {
+            this.standingLocation = this.targetUser.getLocation();
+        }
+        else if (this.callerUser.isPlayer())
+        {
+            this.standingLocation = this.callerUser.getLocation();
+        }
+        else
+        {
+            this.addon.logWarning("Target Player is not online. Cannot find biome change location!");
+            return false;
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Finds the location for a forced chunk or range change in a protected world. The admin must be on the island,
+     * as their location is used. If the console makes the change, then the target must be on their island.
+     *
+     * @return {@code true} if the location is on the island.
+     */
+    private boolean findLocationOnIsland()
+    {
+        User locatedUser = this.callerUser.isPlayer() ? this.callerUser : this.targetUser;
+
+        if (this.isOnIsland(locatedUser))
+        {
+            this.standingLocation = locatedUser.getLocation();
+            return true;
+        }
+
+        if (this.callerUser.isPlayer())
+        {
+            // Admin is not on user island.
+            Utils.sendMessage(this.callerUser,
+                this.callerUser.getTranslation(Constants.ERRORS + "admin-not-on-island",
+                    "[user]",
+                    this.targetUser.getName()));
+        }
+        else
+        {
+            this.addon.logWarning("Biome change for player " + this.targetUser.getName() +
+                " is not possible as he is not on his island!");
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Checks if the user stands on the island whose biome is changed.
+     *
+     * @param user the user
+     * @return {@code true} if the user is on the island.
+     */
+    private boolean isOnIsland(User user)
+    {
+        return this.addon.getIslands().getIslandAt(user.getLocation()).
+            filter(onIsland -> onIsland == this.island).
+            isPresent();
     }
 
 
@@ -428,13 +470,13 @@ public class BiomeUpdateHelper
         else
         {
             // limit by island distance to avoid issues with long updating.
-            int range = this.addon.getPlugin().getIWM().getIslandDistance(this.world);
+            int distance = this.addon.getPlugin().getIWM().getIslandDistance(this.world);
 
-            minX = this.alignToBiomeCell(this.standingLocation.getBlockX() - range);
-            minZ = this.alignToBiomeCell(this.standingLocation.getBlockZ() - range);
+            minX = this.alignToBiomeCell(this.standingLocation.getBlockX() - distance);
+            minZ = this.alignToBiomeCell(this.standingLocation.getBlockZ() - distance);
 
-            maxX = this.alignToBiomeCell(this.standingLocation.getBlockX() + range);
-            maxZ = this.alignToBiomeCell(this.standingLocation.getBlockZ() + range);
+            maxX = this.alignToBiomeCell(this.standingLocation.getBlockX() + distance);
+            maxZ = this.alignToBiomeCell(this.standingLocation.getBlockZ() + distance);
         }
 
         switch (this.updateMode)
@@ -548,12 +590,7 @@ public class BiomeUpdateHelper
 
         if (this.notForced)
         {
-            switch (this.biome.getCostMode())
-            {
-                case PER_BLOCK -> this.withdrawPerBlock(changeBiomeStage);
-                case PER_USAGE -> this.withdrawPerUsage(changeBiomeStage);
-                case STATIC -> this.withdrawStatic(changeBiomeStage);
-            }
+            this.withdrawCosts(changeBiomeStage, this.getMoneyCost(), this.getItemCost());
         }
         else
         {
@@ -579,8 +616,12 @@ public class BiomeUpdateHelper
             this.addon.getAddonManager().saveIslandData(this.islandData);
         }
 
-        this.addon.getUpdateQueue().addUpdateTask(task).thenAccept((result) ->
+        this.addon.getUpdateQueue().addUpdateTask(task).thenAccept(result ->
         {
+            String area = " from min=" + this.minCoordinate +
+                " max=" + this.maxCoordinate +
+                " while standing on location=" + this.getStandingVector();
+
             switch (result)
             {
                 case FINISHED -> {
@@ -589,32 +630,20 @@ public class BiomeUpdateHelper
                             "[biome]", this.biome.getFriendlyName()));
 
                     this.addon.log(this.callerUser.getName() + " changed biome in loaded chunks to " +
-                        this.biome.getFriendlyName() + " from" +
-                        " min=" + this.minCoordinate +
-                        " max=" + this.maxCoordinate +
-                        " while standing on" +
-                        " location=" + this.getStandingVector());
+                        this.biome.getFriendlyName() + area);
                 }
                 case TIMEOUT -> {
                     Utils.sendMessage(this.callerUser,
                         this.callerUser.getTranslation(Constants.ERRORS + "timeout"));
 
                     this.addon.logWarning(this.callerUser.getName() + " timeout while changing biome to " +
-                        this.biome.getFriendlyName() + " from" +
-                        " min=" + this.minCoordinate +
-                        " max=" + this.maxCoordinate +
-                        " while standing on" +
-                        " location=" + this.getStandingVector());
+                        this.biome.getFriendlyName() + area);
                 }
                 default -> {
                     Utils.sendMessage(this.callerUser, this.callerUser.getTranslation(Constants.ERRORS + "failed"));
 
                     this.addon.logError(this.callerUser.getName() + " failed to changed biome to " +
-                        this.biome.getFriendlyName() + " from" +
-                        " min=" + this.minCoordinate +
-                        " max=" + this.maxCoordinate +
-                        " while standing on" +
-                        " location=" + this.getStandingVector());
+                        this.biome.getFriendlyName() + area);
                 }
             }
 
@@ -791,7 +820,7 @@ public class BiomeUpdateHelper
                 itemsInInventory = Arrays.stream(this.callerUser.getInventory().getContents()).
                     filter(Objects::nonNull).
                     filter(i -> i.getType().equals(required.getKey().getType())).
-                    collect(Collectors.toList());
+                    toList();
             }
             else
             {
@@ -799,7 +828,7 @@ public class BiomeUpdateHelper
                 itemsInInventory = Arrays.stream(this.callerUser.getInventory().getContents()).
                     filter(Objects::nonNull).
                     filter(i -> i.isSimilar(required.getKey())).
-                    collect(Collectors.toList());
+                    toList();
             }
 
             for (ItemStack itemStack : itemsInInventory)
@@ -837,55 +866,6 @@ public class BiomeUpdateHelper
 
 
     /**
-     * Withdraw per block cost.
-     *
-     * @param changeBiomeStage the change biome stage
-     */
-    private void withdrawPerBlock(CompletableFuture<Boolean> changeBiomeStage)
-    {
-        int blockCount = this.getBlockCount();
-
-        List<Pair<ItemStack, Integer>> scaledCost =
-            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()).stream().
-                map(pair -> new Pair<>(pair.getKey(), pair.getValue() * blockCount)).
-                toList();
-
-        this.withdrawCosts(changeBiomeStage, this.biome.getCost() * blockCount, scaledCost);
-    }
-
-
-    /**
-     * Withdraw per usage cost.
-     *
-     * @param changeBiomeStage the change biome stage
-     */
-    private void withdrawPerUsage(CompletableFuture<Boolean> changeBiomeStage)
-    {
-        double increment = this.getUsageIncrement();
-
-        List<Pair<ItemStack, Integer>> scaledCost =
-            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()).stream().
-                map(pair -> new Pair<>(pair.getKey(), pair.getValue() + (int) increment)).
-                toList();
-
-        this.withdrawCosts(changeBiomeStage, this.biome.getCost() + increment, scaledCost);
-    }
-
-
-    /**
-     * Withdraw static cost.
-     *
-     * @param changeBiomeStage the change biome stage
-     */
-    private void withdrawStatic(CompletableFuture<Boolean> changeBiomeStage)
-    {
-        this.withdrawCosts(changeBiomeStage,
-            this.biome.getCost(),
-            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()));
-    }
-
-
-    /**
      * This method checks if given biome object is unlocked for island.
      *
      * @return {@code true} if biomeObject is unlocked, {@code false} otherwise.
@@ -910,141 +890,105 @@ public class BiomeUpdateHelper
 
 
     /**
-     * Check static cost of changing biome.
+     * Gets the money that the change costs in the cost mode of the biome.
      *
-     * @return {@code true} if player has requirements, {@code false} otherwise.
+     * @return the money
      */
-    private boolean checkStaticCost()
+    private double getMoneyCost()
     {
-        if (this.addon.isEconomyProvided())
-        {
-            if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())
+        return switch (this.biome.getCostMode())
             {
-                if (this.addon.getBankAddon().getBankManager().getBalance(this.island).getValue() < this.biome.getCost())
-                {
-                    // Not enough money.
-                    Utils.sendMessage(this.callerUser,
-                        this.callerUser.getTranslation(Constants.ERRORS + "not-enough-money-bank",
-                            TextVariables.NUMBER,
-                            this.addon.getVaultHook().format(this.biome.getCost())));
-                    return false;
-                }
-            }
-            else if (!this.addon.getVaultHook().has(this.callerUser, this.biome.getCost()))
-            {
-                // Not enough money.
-
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "not-enough-money",
-                        TextVariables.NUMBER,
-                        this.addon.getVaultHook().format(this.biome.getCost())));
-                return false;
-            }
-        }
-
-        if (!this.biome.getItemCost().isEmpty())
-        {
-            List<Pair<ItemStack, Integer>> missingItemList = new ArrayList<>();
-
-            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()).forEach(itemAmountPair ->
-            {
-                if (!Utils.hasRequiredItem(this.callerUser, itemAmountPair, BiomesAddonManager.NO_META_DATA_SET))
-                {
-                    missingItemList.add(itemAmountPair);
-                }
-            });
-
-            if (!missingItemList.isEmpty())
-            {
-                // Not enough items
-                StringBuilder missingItems = new StringBuilder();
-                missingItemList.forEach(itemAmountPair -> missingItems.
-                    append(itemAmountPair.getValue()).
-                    append(" ").
-                    append(Utils.prettifyObject(itemAmountPair.getKey(), this.callerUser)).
-                    append(" "));
-
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "not-enough-items",
-                        "[items]", missingItems.toString()));
-                return false;
-            }
-        }
-
-        return true;
+                case PER_BLOCK -> this.biome.getCost() * this.getBlockCount();
+                case PER_USAGE -> this.biome.getCost() + this.getUsageIncrement();
+                case STATIC -> this.biome.getCost();
+            };
     }
 
 
     /**
-     * Check per usage cost of changing biome.
+     * Gets the items that the change costs in the cost mode of the biome.
      *
-     * @return {@code true} if player has requirements, {@code false} otherwise.
+     * @return the items with their amounts
      */
-    private boolean checkPerUsageCost()
+    private List<Pair<ItemStack, Integer>> getItemCost()
     {
-        double increment = this.getUsageIncrement();
+        List<Pair<ItemStack, Integer>> items =
+            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet());
 
-        if (this.addon.isEconomyProvided())
-        {
-            double cost = this.biome.getCost() + increment;
-
-            if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())
+        return switch (this.biome.getCostMode())
             {
-                if (this.addon.getBankAddon().getBankManager().getBalance(this.island).getValue() < cost)
-                {
-                    // Not enough money.
-                    Utils.sendMessage(this.callerUser,
-                        this.callerUser.getTranslation(Constants.ERRORS + "not-enough-money-bank",
-                            TextVariables.NUMBER,
-                            this.addon.getVaultHook().format(cost)));
-                    return false;
+                case PER_BLOCK -> {
+                    int blockCount = this.getBlockCount();
+                    yield items.stream().
+                        map(pair -> new Pair<>(pair.getKey(), pair.getValue() * blockCount)).
+                        toList();
                 }
-            }
-            else if (!this.addon.getVaultHook().has(this.callerUser, cost))
-            {
-                // Not enough money.
+                case PER_USAGE -> {
+                    int increment = (int) this.getUsageIncrement();
+                    yield items.stream().
+                        map(pair -> new Pair<>(pair.getKey(), pair.getValue() + increment)).
+                        toList();
+                }
+                case STATIC -> items;
+            };
+    }
 
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "not-enough-money",
-                        TextVariables.NUMBER,
-                        this.addon.getVaultHook().format(cost)));
-                return false;
-            }
+
+    /**
+     * Checks if the island bank or the player has enough money, and tells the player if not.
+     *
+     * @param cost the money that is needed
+     * @return {@code true} if there is enough money or no economy is used.
+     */
+    private boolean hasMoney(double cost)
+    {
+        if (!this.addon.isEconomyProvided())
+        {
+            return true;
         }
 
-        if (!this.biome.getItemCost().isEmpty())
+        boolean useBank = this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided();
+        boolean hasMoney = useBank ?
+            this.addon.getBankAddon().getBankManager().getBalance(this.island).getValue() >= cost :
+            this.addon.getVaultHook().has(this.callerUser, cost);
+
+        if (!hasMoney)
         {
-            List<Pair<ItemStack, Integer>> missingItemList = new ArrayList<>();
-
-            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()).forEach(itemAmountPair ->
-            {
-                Pair<ItemStack, Integer> adjustedPair = new Pair<>(itemAmountPair.getKey(),
-                    itemAmountPair.getValue() + (int) increment);
-
-                if (!Utils.hasRequiredItem(this.callerUser, adjustedPair, Collections.emptySet()))
-                {
-                    missingItemList.add(adjustedPair);
-                }
-            });
-
-            if (!missingItemList.isEmpty())
-            {
-                // Not enough items
-                StringBuilder missingItems = new StringBuilder();
-                missingItemList.forEach(itemAmountPair -> missingItems.
-                    append(itemAmountPair.getValue()).
-                    append(" ").
-                    append(Utils.prettifyObject(itemAmountPair.getKey(), this.callerUser)).
-                    append(" "));
-
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "not-enough-items",
-                        "[items]", missingItems.toString()));
-                return false;
-            }
+            Utils.sendMessage(this.callerUser,
+                this.callerUser.getTranslation(
+                    Constants.ERRORS + (useBank ? "not-enough-money-bank" : "not-enough-money"),
+                    TextVariables.NUMBER,
+                    this.addon.getVaultHook().format(cost)));
         }
 
-        return true;
+        return hasMoney;
+    }
+
+
+    /**
+     * Checks if the player has the items for the change, and tells them if not.
+     *
+     * @return {@code true} if the player has all items or no items are needed.
+     */
+    private boolean checkItems()
+    {
+        // Only the static cost check ignores the metadata of some items.
+        Set<Material> ignoreMetaData = this.biome.getCostMode() == BiomesObject.CostMode.STATIC ?
+            BiomesAddonManager.NO_META_DATA_SET : Collections.emptySet();
+
+        List<Pair<ItemStack, Integer>> missingItemList = this.getItemCost().stream().
+            filter(itemAmountPair -> !Utils.hasRequiredItem(this.callerUser, itemAmountPair, ignoreMetaData)).
+            toList();
+
+        if (missingItemList.isEmpty())
+        {
+            return true;
+        }
+
+        Utils.sendMessage(this.callerUser,
+            this.callerUser.getTranslation(Constants.ERRORS + "not-enough-items",
+                "[items]", Utils.listItems(missingItemList, this.callerUser)));
+        return false;
     }
 
 
@@ -1057,79 +1001,6 @@ public class BiomeUpdateHelper
     {
         return this.islandData == null ? 0 :
             this.biome.getCostIncrement() * this.islandData.getBiomeChangeCounter(this.biome);
-    }
-
-
-    /**
-     * Check per block cost boolean.
-     *
-     * @return {@code true} if player has requirements, {@code false} otherwise.
-     */
-    private boolean checkPerBlockCost()
-    {
-        int blockCount = this.getBlockCount();
-
-        if (this.addon.isEconomyProvided())
-        {
-            double cost = this.biome.getCost() * blockCount;
-
-            if (this.addon.getSettings().isUseBankAccount() && this.addon.isBankProvided())
-            {
-                if (this.addon.getBankAddon().getBankManager().getBalance(this.island).getValue() < cost)
-                {
-                    // Not enough money.
-                    Utils.sendMessage(this.callerUser,
-                        this.callerUser.getTranslation(Constants.ERRORS + "not-enough-money-bank",
-                            TextVariables.NUMBER,
-                            this.addon.getVaultHook().format(cost)));
-                    return false;
-                }
-            }
-            else if (!this.addon.getVaultHook().has(this.callerUser, cost))
-            {
-                // Not enough money.
-
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "not-enough-money",
-                        TextVariables.NUMBER,
-                        this.addon.getVaultHook().format(cost)));
-                return false;
-            }
-        }
-
-        if (!this.biome.getItemCost().isEmpty())
-        {
-            List<Pair<ItemStack, Integer>> missingItemList = new ArrayList<>();
-
-            Utils.groupEqualItems(this.biome.getItemCost(), Collections.emptySet()).forEach(itemAmountPair ->
-            {
-                Pair<ItemStack, Integer> itemPair = new Pair<>(itemAmountPair.getKey(),
-                    itemAmountPair.getValue() * blockCount);
-
-                if (!Utils.hasRequiredItem(this.callerUser, itemPair, Collections.emptySet()))
-                {
-                    missingItemList.add(itemPair);
-                }
-            });
-
-            if (!missingItemList.isEmpty())
-            {
-                // Not enough items
-                StringBuilder missingItems = new StringBuilder();
-                missingItemList.forEach(itemStack -> missingItems.
-                    append(itemStack.getValue()).
-                    append(" ").
-                    append(Utils.prettifyObject(itemStack.getKey(), this.callerUser)).
-                    append(" "));
-
-                Utils.sendMessage(this.callerUser,
-                    this.callerUser.getTranslation(Constants.ERRORS + "not-enough-items",
-                        "[items]", missingItems.toString()));
-                return false;
-            }
-        }
-
-        return true;
     }
 
 
@@ -1159,18 +1030,6 @@ public class BiomeUpdateHelper
 
 
     /**
-     * This method checks if user has all required permissions.
-     *
-     * @return true if user has all required permissions, otherwise false.
-     */
-    private boolean checkPermissions()
-    {
-        return this.biome.getUnlockPermissions().isEmpty() ||
-            this.biome.getUnlockPermissions().stream().allMatch(this.callerUser::hasPermission);
-    }
-
-
-    /**
      * This method returns if the caller user have a permission to change biome with a given update mode for given
      * biomeObject.
      *
@@ -1179,7 +1038,6 @@ public class BiomeUpdateHelper
      */
     public boolean hasPermissionToUpdateMode()
     {
-        // TODO: probably passing permission string to helper would be more efficient.
         return Utils.hasUserUpdateModePermission(this.callerUser,
             this.addon.getPlugin().getIWM().getPermissionPrefix(this.world),
             this.updateMode,
@@ -1191,6 +1049,11 @@ public class BiomeUpdateHelper
     // Section: Variables
     // ---------------------------------------------------------------------
 
+
+    /**
+     * Locale key of the message for a biome that belongs to another environment.
+     */
+    private static final String WRONG_WORLD = "general.errors.wrong-world";
 
     /**
      * This variable stores caller addon.

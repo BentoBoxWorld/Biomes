@@ -2,272 +2,191 @@ package world.bentobox.biomes.panels.admin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.ToLongFunction;
+import java.util.stream.Stream;
 
-import org.bukkit.World;
+import org.bukkit.Material;
+import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
 import org.mockito.MockedStatic;
 
 import world.bentobox.bentobox.api.user.User;
-import world.bentobox.biomes.BiomesAddon;
-import world.bentobox.biomes.CommonTestSetup;
 import world.bentobox.biomes.config.Settings;
 import world.bentobox.biomes.config.Settings.UpdateMode;
-import world.bentobox.biomes.managers.BiomesAddonManager;
-import world.bentobox.biomes.panels.CommonPanel;
 import world.bentobox.biomes.panels.ConversationUtils;
 
 /**
  * Tests for {@link SettingsPanel}.
  */
-public class SettingsPanelTest extends CommonTestSetup {
+class SettingsPanelTest extends AbstractAdminPanelTest {
 
-    @Mock
-    private BiomesAddon addon;
-
-    @Mock
-    private BiomesAddonManager addonManager;
-
-    @Mock
-    private World world;
+    private static final int DEFAULT_MODE = 10;
+    private static final int DEFAULT_SIZE = 11;
+    private static final int COOL_DOWN = 14;
+    private static final int PROTECTION_RANGE = 15;
+    private static final int RESET = 16;
+    private static final int UNLOCK_NOTIFY = 23;
+    private static final int USE_BANK = 24;
+    private static final int CHANGE_TIMEOUT = 28;
+    private static final int PARALLEL_UPDATES = 29;
 
     private Settings settings;
-    private User user;
 
+    @Override
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
-        user = User.getInstance(mockPlayer);
 
         settings = new Settings();
         settings.setDefaultMode(UpdateMode.ISLAND);
         settings.setDefaultSize(50);
         settings.setCoolDown(60);
-        settings.setUseProtectionRange(true);
-        settings.setResetBiomes(false);
-        settings.setNotifyUnlockedBiomes(true);
         settings.setChangeTimeout(5);
-        settings.setConcurrentBiomeUpdates(1);
-        settings.setUseBankAccount(false);
+        settings.setConcurrentBiomeUpdates(2);
 
         when(addon.getSettings()).thenReturn(settings);
-        when(addon.getAddonManager()).thenReturn(addonManager);
         when(addon.isBankProvided()).thenReturn(true);
     }
 
-    @Test
-    public void testOpenSettingsPanel() {
-        // Act - Open directly with parameters since SettingsPanel needs a real parent
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Verify that settings were applied
+    private void open() {
+        SettingsPanel.open(parent);
     }
 
     @Test
-    public void testDefaultModeLeftClick() {
-        // Arrange
+    void testOpenWithDirectParameters() {
+        SettingsPanel.open(addon, panelWorld, user, "test", "test.permission");
+
+        assertNotNull(openPanel());
+        assertEquals(Material.GRASS_BLOCK, item(DEFAULT_MODE).getItem().getType());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ISLAND, GRASS_BLOCK", "CHUNK, DIRT", "RANGE, GLASS"})
+    void testDefaultModeShowsCurrentValue(UpdateMode mode, Material icon) {
+        settings.setDefaultMode(mode);
+        translation(button("default_mode.enabled"), "ON ");
+        open();
+
+        assertEquals(icon, item(DEFAULT_MODE).getItem().getType());
+        assertTrue(description(DEFAULT_MODE).contains(
+            "ON biomes.gui.descriptions.update-mode." + mode.name().toLowerCase()));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"LEFT, CHUNK", "RIGHT, RANGE"})
+    void testDefaultModeClickCycles(ClickType clickType, UpdateMode expected) {
         settings.setDefaultMode(UpdateMode.ISLAND);
+        open();
 
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
+        assertTrue(click(DEFAULT_MODE, clickType));
 
-        // Note: Testing actual click handlers requires mocking PanelBuilder and capturing items
-        // This is a structural test that panel opens
+        assertEquals(expected, settings.getDefaultMode());
+        verify(addon).saveSettings();
     }
 
-    @Test
-    public void testDefaultModeRightClick() {
-        // Arrange
-        settings.setDefaultMode(UpdateMode.ISLAND);
-
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Testing cyclic behavior through UpdateMode enum
+    static Stream<Arguments> numbers() {
+        return Stream.of(
+            number(DEFAULT_SIZE, "default_size", 50, 0, Settings::getDefaultSize),
+            number(COOL_DOWN, "cool_down", 60, 0, Settings::getCoolDown),
+            number(CHANGE_TIMEOUT, "change_timeout", 5, 0, Settings::getChangeTimeout),
+            number(PARALLEL_UPDATES, "parallel_updates", 2, 1, Settings::getConcurrentBiomeUpdates));
     }
 
-    @Test
-    public void testDefaultSizeNumericInput() {
-        // Arrange
-        try (MockedStatic<ConversationUtils> mockedConversation = mockStatic(ConversationUtils.class)) {
-            settings.setDefaultSize(100);
+    private static Arguments number(int slot, String name, int value, int minimum, ToLongFunction<Settings> getter) {
+        return Arguments.of(slot, name, value, minimum, getter);
+    }
 
-            // Act
-            SettingsPanel.open(addon, world, user, "test", "test.permission");
+    @ParameterizedTest
+    @MethodSource("numbers")
+    void testNumberInput(int slot, String name, int value, int minimum, ToLongFunction<Settings> getter) {
+        translation(button(name + ".value"), "Value: [number]");
+        open();
+        assertTrue(description(slot).contains("Value: " + value));
 
-            // Verify numeric input prompt would be called on click
+        try (MockedStatic<ConversationUtils> conversation = mockStatic(ConversationUtils.class)) {
+            assertTrue(click(slot));
+
+            @SuppressWarnings("unchecked")
+            ArgumentCaptor<Consumer<Number>> consumer = ArgumentCaptor.forClass(Consumer.class);
+            conversation.verify(() -> ConversationUtils.createNumericInput(consumer.capture(), any(User.class),
+                anyString(), eq(minimum), eq(Integer.MAX_VALUE)));
+
+            // Cancelled: nothing changes
+            consumer.getValue().accept(null);
+            assertEquals(value, getter.applyAsLong(settings));
+            verify(addon, never()).saveSettings();
+
+            consumer.getValue().accept(7);
+            assertEquals(7, getter.applyAsLong(settings));
+            verify(addon).saveSettings();
+            assertTrue(description(slot).contains("Value: 7"));
         }
     }
 
     @Test
-    public void testCoolDownNumericInput() {
-        // Arrange
-        try (MockedStatic<ConversationUtils> mockedConversation = mockStatic(ConversationUtils.class)) {
-            settings.setCoolDown(120);
-
-            // Act
-            SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-            // Numeric input for cool down should be available
-        }
-    }
-
-    @Test
-    public void testCoolDownZero() {
-        // Arrange
+    void testCoolDownZeroIsShownAsDisabled() {
         settings.setCoolDown(0);
+        open();
 
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Panel should show "disabled" state
+        assertTrue(description(COOL_DOWN).contains(button("cool_down.disabled")));
     }
 
-    @Test
-    public void testProtectionRangeToggle() {
-        // Arrange
+    static Stream<Arguments> toggles() {
+        return Stream.of(
+            toggle(PROTECTION_RANGE, "protection_range", Settings::isUseProtectionRange),
+            toggle(RESET, "reset", Settings::isResetBiomes),
+            toggle(UNLOCK_NOTIFY, "unlock_notify", Settings::isNotifyUnlockedBiomes),
+            toggle(USE_BANK, "use_bank", Settings::isUseBankAccount));
+    }
+
+    private static Arguments toggle(int slot, String name, Predicate<Settings> getter) {
+        return Arguments.of(slot, name, getter);
+    }
+
+    @ParameterizedTest
+    @MethodSource("toggles")
+    void testToggle(int slot, String name, Predicate<Settings> getter) {
         settings.setUseProtectionRange(true);
-
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Panel button should glow when enabled
-    }
-
-    @Test
-    public void testResetBiomesToggle() {
-        // Arrange
         settings.setResetBiomes(true);
-
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Panel button should glow when enabled
-    }
-
-    @Test
-    public void testUnlockNotifyToggle() {
-        // Arrange
         settings.setNotifyUnlockedBiomes(true);
+        settings.setUseBankAccount(true);
+        open();
+        assertTrue(item(slot).isGlow());
+        assertTrue(description(slot).contains(button(name + ".enabled")));
 
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
+        assertTrue(click(slot));
 
-        // Panel button should glow when enabled
+        assertFalse(getter.test(settings));
+        verify(addon).saveSettings();
+        assertFalse(item(slot).isGlow());
+        assertTrue(description(slot).contains(button(name + ".disabled")));
     }
 
-    @Test
-    public void testChangeTimeoutNumericInput() {
-        // Arrange
-        try (MockedStatic<ConversationUtils> mockedConversation = mockStatic(ConversationUtils.class)) {
-            settings.setChangeTimeout(10);
+    @ParameterizedTest
+    @CsvSource({"true, DIAMOND", "false, BARRIER"})
+    void testUseBankShowsIfBankIsMissing(boolean provided, Material icon) {
+        when(addon.isBankProvided()).thenReturn(provided);
+        open();
 
-            // Act
-            SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-            // Numeric input for change timeout should be available
-        }
-    }
-
-    @Test
-    public void testParallelUpdatesNumericInput() {
-        // Arrange
-        try (MockedStatic<ConversationUtils> mockedConversation = mockStatic(ConversationUtils.class)) {
-            settings.setConcurrentBiomeUpdates(4);
-
-            // Act
-            SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-            // Numeric input for concurrent updates should be available
-        }
-    }
-
-    @Test
-    public void testParallelUpdatesMinimumOne() {
-        // Arrange
-        settings.setConcurrentBiomeUpdates(1);
-
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Minimum value should be 1
-    }
-
-    @Test
-    public void testUseBankToggleWhenBankProvided() {
-        // Arrange
-        when(addon.isBankProvided()).thenReturn(true);
-        settings.setUseBankAccount(false);
-
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Bank toggle should be available
-    }
-
-    @Test
-    public void testUseBankToggleWhenBankNotProvided() {
-        // Arrange
-        when(addon.isBankProvided()).thenReturn(false);
-        settings.setUseBankAccount(false);
-
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Bank toggle should show as unavailable with BARRIER material
-    }
-
-    @Test
-    public void testOpenWithDirectParameters() {
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Verify that panel was built
-    }
-
-    @Test
-    public void testSettingsSaveOnChange() {
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Settings should be initialized
-        assertTrue(settings.isUseProtectionRange());
-        assertTrue(settings.isNotifyUnlockedBiomes());
-    }
-
-    @Test
-    public void testDefaultModeShowsCurrentValue() {
-        // Arrange
-        settings.setDefaultMode(UpdateMode.CHUNK);
-
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Panel should display CHUNK mode
-        assertEquals(UpdateMode.CHUNK, settings.getDefaultMode());
-    }
-
-    @Test
-    public void testDefaultSizeShowsCurrentValue() {
-        // Arrange
-        settings.setDefaultSize(75);
-
-        // Act
-        SettingsPanel.open(addon, world, user, "test", "test.permission");
-
-        // Panel should display size 75
-        assertEquals(75, settings.getDefaultSize());
+        assertEquals(icon, item(USE_BANK).getItem().getType());
+        assertEquals(!provided, description(USE_BANK).contains(button("use_bank.missing")));
     }
 }

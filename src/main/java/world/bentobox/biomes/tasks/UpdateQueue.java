@@ -145,11 +145,11 @@ public class UpdateQueue
 
         List<BiomeUpdateTask> toCancel = new ArrayList<>();
 
-        this.processQueue.removeIf(task ->
+        this.processQueue.removeIf(queuedTask ->
         {
-            if (islandId.equals(task.getIslandId()))
+            if (islandId.equals(queuedTask.getIslandId()))
             {
-                toCancel.add(task);
+                toCancel.add(queuedTask);
                 return true;
             }
             return false;
@@ -165,10 +165,10 @@ public class UpdateQueue
             return false;
         });
 
-        toCancel.forEach(task ->
+        toCancel.forEach(cancelledTask ->
         {
-            task.cancel();
-            task.getResult().complete(Result.FAILED);
+            cancelledTask.cancel();
+            cancelledTask.getResult().complete(Result.FAILED);
         });
     }
 

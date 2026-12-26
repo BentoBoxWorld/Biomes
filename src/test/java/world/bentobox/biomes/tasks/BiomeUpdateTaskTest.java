@@ -12,7 +12,6 @@ import java.util.concurrent.CompletableFuture;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.scheduler.BukkitTask;
@@ -180,18 +179,6 @@ class BiomeUpdateTaskTest extends CommonTestSetup {
     }
 
     @Test
-    void testGetNumberOfChunksAfterUpdate() {
-        BlockVector min = new BlockVector(0, 0, 0);
-        BlockVector max = new BlockVector(31, 10, 31);
-
-        task.setMinCoordinate(min);
-        task.setMaxCoordinate(max);
-        task.updateChunkQueue();
-
-        assertEquals(4, task.getNumberOfChunks());
-    }
-
-    @Test
     void testGetResult() {
         CompletableFuture<?> result = task.getResult();
         assertNotNull(result);
@@ -200,22 +187,12 @@ class BiomeUpdateTaskTest extends CommonTestSetup {
 
     @Test
     void testNotifyStarting() {
-        // Should not throw when calling notifyStarting
-        try {
-            task.notifyStarting();
-        } catch (Exception e) {
-            fail("notifyStarting threw exception: " + e.getMessage());
-        }
+        assertDoesNotThrow(task::notifyStarting);
     }
 
     @Test
     void testNotifyWaiting() {
-        // Should not throw when calling notifyWaiting
-        try {
-            task.notifyWaiting();
-        } catch (Exception e) {
-            fail("notifyWaiting threw exception: " + e.getMessage());
-        }
+        assertDoesNotThrow(task::notifyWaiting);
     }
 
     @Test
@@ -291,9 +268,11 @@ class BiomeUpdateTaskTest extends CommonTestSetup {
     @CsvSource({"26.3, 32", "26.4.1, 2048"})
     void testProcessBiomeChangeSetsWholeArea(String version, int blocks) {
         mockedBukkit.when(Bukkit::getMinecraftVersion).thenReturn(version);
-        when(addon.getAddonManager()).thenReturn(mock(BiomesAddonManager.class));
+        BiomesAddonManager addonManager = mock(BiomesAddonManager.class);
+        when(addon.getAddonManager()).thenReturn(addonManager);
         when(updateQueue.getProcessStartMap()).thenReturn(new HashMap<>(Map.of(task, System.currentTimeMillis())));
-        when(updateQueue.getTask()).thenReturn(mock(BukkitTask.class));
+        BukkitTask queueTask = mock(BukkitTask.class);
+        when(updateQueue.getTask()).thenReturn(queueTask);
         mockedUtil.when(() -> Util.getChunkAtAsync(any(World.class), anyInt(), anyInt(), anyBoolean()))
                 .thenReturn(CompletableFuture.completedFuture(mock(Chunk.class)));
         when(sch.runTask(any(), any(Runnable.class))).thenAnswer(i -> {
@@ -321,11 +300,15 @@ class BiomeUpdateTaskTest extends CommonTestSetup {
         when(addon.getAddonManager()).thenReturn(manager);
         // Make each chunk use up the time of one tick.
         when(manager.hasGreenhouseInLocation(any(), anyInt(), anyInt(), anyInt())).thenAnswer(i -> {
-            Thread.sleep(BiomeUpdateTask.MAX_WORK_TIME / 1_000_000L + 5);
+            long end = System.nanoTime() + BiomeUpdateTask.MAX_WORK_TIME + 5_000_000L;
+            while (System.nanoTime() < end) {
+                Thread.onSpinWait();
+            }
             return false;
         });
         when(updateQueue.getProcessStartMap()).thenReturn(new HashMap<>(Map.of(task, System.currentTimeMillis())));
-        when(updateQueue.getTask()).thenReturn(mock(BukkitTask.class));
+        BukkitTask queueTask = mock(BukkitTask.class);
+        when(updateQueue.getTask()).thenReturn(queueTask);
         mockedUtil.when(() -> Util.getChunkAtAsync(any(World.class), anyInt(), anyInt(), anyBoolean()))
                 .thenReturn(CompletableFuture.completedFuture(mock(Chunk.class)));
         // Like the server: a task runs after the one that scheduled it has ended.

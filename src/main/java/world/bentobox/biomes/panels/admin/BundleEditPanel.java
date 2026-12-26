@@ -12,7 +12,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import lv.id.bonne.panelutils.PanelUtils;
 import world.bentobox.bentobox.api.panels.PanelItem;
@@ -172,7 +171,7 @@ public class BundleEditPanel extends CommonPagedPanel<BiomesObject>
             sorted(Comparator.comparing(BiomesObject::getOrder).
                 thenComparing(BiomesObject::getFriendlyName).
                 thenComparing(BiomesObject::getBiome)).
-            collect(Collectors.toList());
+            toList();
 
         if (this.mode == Mode.ADD)
         {
@@ -182,7 +181,7 @@ public class BundleEditPanel extends CommonPagedPanel<BiomesObject>
             // Assign new list to generator tier objects.
             bundleBiomeList = this.addon.getAddonManager().getBiomes(this.world).stream().
                 filter(biome -> !currentSet.contains(biome)).
-                collect(Collectors.toList());
+                toList();
         }
 
         this.populateElements(panelBuilder, bundleBiomeList);
@@ -200,128 +199,163 @@ public class BundleEditPanel extends CommonPagedPanel<BiomesObject>
         final String reference = Constants.BUTTON + button.name().toLowerCase() + ".";
         String name = this.user.getTranslation(reference + "name");
         List<String> description = new ArrayList<>();
-        description.add(this.user.getTranslationOrNothing(reference + "description"));
+        description.add(this.user.getTranslationOrNothing(reference + DESCRIPTION));
 
-        PanelItem.ClickHandler clickHandler = (panel, user, clickType, i) -> true;
-
-        boolean glow = false;
-        ItemStack itemStack = new ItemStack(Material.AIR);
+        PanelItemBuilder itemBuilder = new PanelItemBuilder().
+            name(name).
+            clickHandler((panel, user1, clickType, slot) -> true);
 
         switch (button)
         {
-            case BUNDLE_NAME -> {
-                itemStack = new ItemStack(Material.NAME_TAG);
-
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    // Create consumer that process description change
-                    Consumer<String> consumer = value ->
-                    {
-                        if (value != null)
-                        {
-                            this.bundle.setFriendlyName(value);
-                            this.manager.saveBundle(this.bundle);
-                        }
-
-                        this.build();
-                    };
-
-                    // start conversation
-                    ConversationUtils.createStringInput(consumer,
-                        user,
-                        user.getTranslation(Constants.CONVERSATIONS + "write-name"),
-                        user.getTranslation(Constants.CONVERSATIONS + "name-changed"),
-                        this.bundle.getFriendlyName());
-
-                    return true;
-                };
-
-                description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_BUNDLE, this.bundle.getFriendlyName()));
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
-            }
-            case BUNDLE_ICON -> {
-                itemStack = this.bundle.getBundleIcon();
-
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    // TODO: implement GUI for block selection
-                    this.isIconSelected = !this.isIconSelected;
-                    panel.getInventory().setItem(i, this.createButton(button).getItem());
-
-                    return true;
-                };
-
-                if (!this.isIconSelected)
-                {
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
-                }
-                else
-                {
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "click-on-item"));
-                }
-
-                glow = this.isIconSelected;
-            }
-            case BUNDLE_DESCRIPTION -> {
-                itemStack = new ItemStack(Material.WRITTEN_BOOK);
-
-                clickHandler = (panel, user, clickType, i) ->
-                {
-                    // Create consumer that process description change
-                    Consumer<List<String>> consumer = value ->
-                    {
-                        if (value != null)
-                        {
-                            this.bundle.setDescription(value);
-                            this.manager.saveBundle(this.bundle);
-                        }
-
-                        this.build();
-                    };
-
-                    // start conversation
-                    ConversationUtils.createStringListInput(consumer,
-                        user,
-                        user.getTranslation(Constants.CONVERSATIONS + "write-description"),
-                        user.getTranslation(Constants.CONVERSATIONS + "description-changed"),
-                        this.bundle.getDescription());
-
-                    return true;
-                };
-
-                if (this.bundle.getDescription().isEmpty())
-                {
-                    description.add(this.user.getTranslation(reference + "none"));
-                }
-                else
-                {
-                    description.add(this.user.getTranslation(reference + "value"));
-                    description.addAll(this.bundle.getDescription());
-                }
-
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-change"));
-            }
-            case BUNDLE_PERMISSION -> {
-                itemStack = new ItemStack(Material.REDSTONE_TORCH);
-
-                description.add(this.user.getTranslation(reference + "value",
-                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world),
-                    Constants.PARAMETER_ID, this.bundle.getUniqueId()));
-            }
+            case BUNDLE_NAME -> this.fillBundleName(itemBuilder, reference, description);
+            case BUNDLE_ICON -> this.fillBundleIcon(itemBuilder, description);
+            case BUNDLE_DESCRIPTION -> this.fillBundleDescription(itemBuilder, reference, description);
+            case BUNDLE_PERMISSION -> this.fillBundlePermission(itemBuilder, reference, description);
         }
 
-        return new PanelItemBuilder().
-            name(name).
-            description(description).
-            icon(itemStack).
-            clickHandler(clickHandler).
-            glow(glow).
-            build();
+        return itemBuilder.description(description).build();
+    }
+
+
+    /**
+     * Fills the bundle name button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillBundleName(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        itemBuilder.icon(new ItemStack(Material.NAME_TAG));
+
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            // Create consumer that process description change
+            Consumer<String> consumer = value ->
+            {
+                if (value != null)
+                {
+                    this.bundle.setFriendlyName(value);
+                    this.manager.saveBundle(this.bundle);
+                }
+
+                this.build();
+            };
+
+            // start conversation
+            ConversationUtils.createStringInput(consumer,
+                user,
+                user.getTranslation(Constants.CONVERSATIONS + "write-name"),
+                user.getTranslation(Constants.CONVERSATIONS + "name-changed"),
+                this.bundle.getFriendlyName());
+
+            return true;
+        });
+
+        description.add(this.user.getTranslation(reference + VALUE,
+            Constants.PARAMETER_BUNDLE, this.bundle.getFriendlyName()));
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the bundle icon button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillBundleIcon(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        itemBuilder.icon(this.bundle.getBundleIcon());
+
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            this.isIconSelected = !this.isIconSelected;
+            panel.getInventory().setItem(i, this.createButton(Button.BUNDLE_ICON).getItem());
+
+            return true;
+        });
+
+        if (!this.isIconSelected)
+        {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_CHANGE));
+        }
+        else
+        {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "click-on-item"));
+        }
+
+        itemBuilder.glow(this.isIconSelected);
+    }
+
+
+    /**
+     * Fills the bundle description button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillBundleDescription(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        itemBuilder.icon(new ItemStack(Material.WRITTEN_BOOK));
+
+        itemBuilder.clickHandler((panel, user, clickType, i) ->
+        {
+            // Create consumer that process description change
+            Consumer<List<String>> consumer = value ->
+            {
+                if (value != null)
+                {
+                    this.bundle.setDescription(value);
+                    this.manager.saveBundle(this.bundle);
+                }
+
+                this.build();
+            };
+
+            // start conversation
+            ConversationUtils.createStringListInput(consumer,
+                user,
+                user.getTranslation(Constants.CONVERSATIONS + "write-description"),
+                user.getTranslation(Constants.CONVERSATIONS + "description-changed"),
+                this.bundle.getDescription());
+
+            return true;
+        });
+
+        if (this.bundle.getDescription().isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + "none"));
+        }
+        else
+        {
+            description.add(this.user.getTranslation(reference + VALUE));
+            description.addAll(this.bundle.getDescription());
+        }
+
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_CHANGE));
+    }
+
+
+    /**
+     * Fills the bundle permission button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillBundlePermission(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        itemBuilder.icon(new ItemStack(Material.REDSTONE_TORCH));
+
+        description.add(this.user.getTranslation(reference + VALUE,
+            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world),
+            Constants.PARAMETER_ID, this.bundle.getUniqueId()));
     }
 
 
@@ -374,123 +408,140 @@ public class BundleEditPanel extends CommonPagedPanel<BiomesObject>
         final String reference = Constants.BUTTON + button.name().toLowerCase() + ".";
         String name = this.user.getTranslation(reference + "name");
         List<String> description = new ArrayList<>();
-        PanelItem.ClickHandler clickHandler = (panel, user, clickType, i) -> true;
 
-        boolean glow = false;
-        Material icon = Material.PAPER;
-        int count = 1;
+        PanelItemBuilder itemBuilder = new PanelItemBuilder().
+            name(name).
+            clickHandler((panel, user1, clickType, slot) -> true);
 
-        switch (button)
+        if (button == Action.ADD_BUNDLE_BIOME)
         {
-            case ADD_BUNDLE_BIOME -> {
-                description.add(this.user.getTranslationOrNothing(reference + "description"));
+            this.fillAddBundleBiome(itemBuilder, reference, description);
+        }
+        else
+        {
+            this.fillRemoveBundleBiome(itemBuilder, reference, description);
+        }
 
-                if (this.mode == Mode.VIEW)
-                {
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "click-to-choose"));
-                }
-                else
-                {
-                    if (this.selectedBiomes.isEmpty())
-                    {
-                        description.add("");
-                        description.add(this.user.getTranslation(Constants.TIPS + "select-before"));
-                    }
-                    else
-                    {
-                        description.add(this.user.getTranslation(reference + "title"));
-                        this.selectedBiomes.forEach(biome ->
-                            description.add(this.user.getTranslation(reference + "value",
-                                Constants.PARAMETER_BIOME, biome.getFriendlyName())));
+        return itemBuilder.description(description).build();
+    }
 
-                        description.add("");
-                        description.add(this.user.getTranslation(Constants.TIPS + "click-to-add"));
-                    }
-                }
 
-                icon = Material.WRITABLE_BOOK;
-                glow = !this.selectedBiomes.isEmpty() && this.mode.equals(Mode.ADD);
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
+    /**
+     * Fills the add bundle biome button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillAddBundleBiome(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslationOrNothing(reference + DESCRIPTION));
 
-                    if (this.mode == Mode.VIEW)
-                    {
-                        this.mode = Mode.ADD;
-                    }
-                    else
-                    {
-                        // Switch mode to view.
-                        this.mode = Mode.VIEW;
-
-                        // Add all selected generators to the current bundle
-                        this.selectedBiomes.forEach(biomes ->
-                            this.bundle.getBiomeObjects().add(biomes.getUniqueId()));
-
-                        if (!this.selectedBiomes.isEmpty())
-                        {
-                            this.manager.saveBundle(this.bundle);
-                        }
-
-                        // clear selected generator list.
-                        this.selectedBiomes.clear();
-                    }
-
-                    this.build();
-                    return true;
-                };
+        if (this.mode == Mode.VIEW)
+        {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "click-to-choose"));
+        }
+        else
+        {
+            if (this.selectedBiomes.isEmpty())
+            {
+                description.add("");
+                description.add(this.user.getTranslation(Constants.TIPS + "select-before"));
             }
-            case REMOVE_BUNDLE_BIOME -> {
-                description.add(this.user.getTranslationOrNothing(reference + "description"));
+            else
+            {
+                description.add(this.user.getTranslation(reference + "title"));
+                this.selectedBiomes.forEach(biome ->
+                    description.add(this.user.getTranslation(reference + VALUE,
+                        Constants.PARAMETER_BIOME, biome.getFriendlyName())));
 
-                icon = this.selectedBiomes.isEmpty() ? Material.BARRIER : Material.LAVA_BUCKET;
-                glow = !this.selectedBiomes.isEmpty() && this.mode.equals(Mode.VIEW);
-
-                if (!this.selectedBiomes.isEmpty())
-                {
-                    description.add(this.user.getTranslation(reference + "title"));
-                    this.selectedBiomes.forEach(generator ->
-                        description.add(this.user.getTranslation(reference + "value",
-                            Constants.PARAMETER_BIOME, generator.getFriendlyName())));
-
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
-
-                    clickHandler = (panel, user1, clickType, slot) ->
-                    {
-
-                        // Should be active only in view mode.
-                        if (this.mode == Mode.VIEW)
-                        {
-                            // Remove all selected generators to the current bundle
-                            this.selectedBiomes.forEach(biomes ->
-                                this.bundle.getBiomeObjects().remove(biomes.getUniqueId()));
-                            this.manager.saveBundle(this.bundle);
-
-                            // clear selected generator list.
-                            this.selectedBiomes.clear();
-                            this.build();
-                        }
-
-                        return true;
-                    };
-                }
-                else
-                {
-                    description.add("");
-                    description.add(this.user.getTranslation(Constants.TIPS + "select-before"));
-                }
+                description.add("");
+                description.add(this.user.getTranslation(Constants.TIPS + "click-to-add"));
             }
         }
 
-        return new PanelItemBuilder().
-            name(name).
-            description(description).
-            icon(icon).
-            amount(count).
-            clickHandler(clickHandler).
-            glow(glow).
-            build();
+        itemBuilder.icon(Material.WRITABLE_BOOK);
+        itemBuilder.glow(!this.selectedBiomes.isEmpty() && this.mode.equals(Mode.ADD));
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+
+            if (this.mode == Mode.VIEW)
+            {
+                this.mode = Mode.ADD;
+            }
+            else
+            {
+                // Switch mode to view.
+                this.mode = Mode.VIEW;
+
+                // Add all selected generators to the current bundle
+                this.selectedBiomes.forEach(biomes ->
+                    this.bundle.getBiomeObjects().add(biomes.getUniqueId()));
+
+                if (!this.selectedBiomes.isEmpty())
+                {
+                    this.manager.saveBundle(this.bundle);
+                }
+
+                // clear selected generator list.
+                this.selectedBiomes.clear();
+            }
+
+            this.build();
+            return true;
+        });
+    }
+
+
+    /**
+     * Fills the remove bundle biome button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param reference the locale section of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillRemoveBundleBiome(PanelItemBuilder itemBuilder, String reference, List<String> description)
+    {
+        description.add(this.user.getTranslationOrNothing(reference + DESCRIPTION));
+
+        itemBuilder.icon(this.selectedBiomes.isEmpty() ? Material.BARRIER : Material.LAVA_BUCKET);
+        itemBuilder.glow(!this.selectedBiomes.isEmpty() && this.mode.equals(Mode.VIEW));
+
+        if (!this.selectedBiomes.isEmpty())
+        {
+            description.add(this.user.getTranslation(reference + "title"));
+            this.selectedBiomes.forEach(generator ->
+                description.add(this.user.getTranslation(reference + VALUE,
+                    Constants.PARAMETER_BIOME, generator.getFriendlyName())));
+
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "click-to-remove"));
+
+            itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+            {
+
+                // Should be active only in view mode.
+                if (this.mode == Mode.VIEW)
+                {
+                    // Remove all selected generators to the current bundle
+                    this.selectedBiomes.forEach(biomes ->
+                        this.bundle.getBiomeObjects().remove(biomes.getUniqueId()));
+                    this.manager.saveBundle(this.bundle);
+
+                    // clear selected generator list.
+                    this.selectedBiomes.clear();
+                    this.build();
+                }
+
+                return true;
+            });
+        }
+        else
+        {
+            description.add("");
+            description.add(this.user.getTranslation(Constants.TIPS + "select-before"));
+        }
     }
 
 

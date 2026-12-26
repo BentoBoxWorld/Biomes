@@ -17,7 +17,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import lv.id.bonne.panelutils.PanelUtils;
 import world.bentobox.bentobox.api.panels.PanelItem;
@@ -88,7 +87,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
             map(file -> LibraryEntry.fromTemplate(
                 file.getName().substring(0, file.getName().length() - 5),
                 Material.PAPER)).
-            collect(Collectors.toList());
+            toList();
     }
 
 
@@ -128,7 +127,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
                     LibraryEntry.fromTemplate(name, Material.PAPER) :
                     LibraryEntry.fromTemplate(name, Material.PAPER, language, TEMPLATE_AUTHOR, version);
             }).
-            collect(Collectors.toList());
+            toList();
     }
 
 
@@ -180,7 +179,7 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
                         element.language().toLowerCase().contains(this.searchString.toLowerCase());
                 }).
                 distinct().
-                collect(Collectors.toList());
+                toList();
         }
     }
 
@@ -323,45 +322,10 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
     {
         Consumer<Boolean> consumer = value ->
         {
-            if (value)
+            if (Boolean.TRUE.equals(value))
             {
-                switch (this.mode)
-                {
-                    case TEMPLATE -> {
-                        this.addon.getImportManager().importFile(this.user,
-                            this.world,
-                            libraryEntry.name());
-
-                        CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
-                    }
-                    case DATABASE -> {
-                        this.addon.getImportManager().importDatabaseFile(this.user,
-                            this.world,
-                            libraryEntry.name());
-
-                        CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
-                    }
-                    case WEB -> {
-                        if (!this.blockedForDownland)
-                        {
-                            this.blockedForDownland = true;
-
-                            Utils.sendMessage(this.user, this.user.getTranslation(
-                                Constants.MESSAGES + "start-downloading"));
-
-                            // Run download task after 5 ticks.
-                            this.updateTask = this.addon.getPlugin().getServer().getScheduler().
-                                runTaskLaterAsynchronously(
-                                    this.addon.getPlugin(),
-                                    () -> this.addon.getWebManager().requestEntryGitHubData(this.user,
-                                        this.world,
-                                        libraryEntry),
-                                    5L);
-                        }
-
-                        CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
-                    }
-                }
+                this.importEntry(libraryEntry);
+                CommonPanel.reopen(this.parentPanel != null ? this.parentPanel : this);
             }
 
             if (this.mode.equals(Library.WEB) || this.libraryEntries.size() > 1)
@@ -377,6 +341,47 @@ public class LibraryPanel extends CommonPagedPanel<LibraryEntry>
                 Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
             this.user.getTranslation(Constants.CONVERSATIONS + "new-data-imported",
                 Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
+    }
+
+
+    /**
+     * Imports the entry, or starts its download.
+     *
+     * @param libraryEntry Entry that must be processed.
+     */
+    private void importEntry(LibraryEntry libraryEntry)
+    {
+        switch (this.mode)
+        {
+            case TEMPLATE -> this.addon.getImportManager().importFile(this.user, this.world, libraryEntry.name());
+            case DATABASE ->
+                this.addon.getImportManager().importDatabaseFile(this.user, this.world, libraryEntry.name());
+            case WEB -> this.downloadEntry(libraryEntry);
+        }
+    }
+
+
+    /**
+     * Downloads the entry, unless a download was already started.
+     *
+     * @param libraryEntry Entry that must be downloaded.
+     */
+    private void downloadEntry(LibraryEntry libraryEntry)
+    {
+        if (this.blockedForDownland)
+        {
+            return;
+        }
+
+        this.blockedForDownland = true;
+
+        Utils.sendMessage(this.user, this.user.getTranslation(Constants.MESSAGES + "start-downloading"));
+
+        // Run download task after 5 ticks.
+        this.updateTask = this.addon.getPlugin().getServer().getScheduler().runTaskLaterAsynchronously(
+            this.addon.getPlugin(),
+            () -> this.addon.getWebManager().requestEntryGitHubData(this.user, this.world, libraryEntry),
+            5L);
     }
 
 

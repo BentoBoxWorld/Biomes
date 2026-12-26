@@ -9,7 +9,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -78,7 +77,7 @@ class BiomeSelectorTest extends PanelTestSupport {
 
     private void assertAllShownMatch(Predicate<Biome> predicate) {
         Map<String, Map.Entry<Integer, PanelItem>> shown = shownBiomes();
-        List<String> expected = Arrays.stream(Biome.values()).filter(predicate).map(Biome::name).sorted().toList();
+        List<String> expected = Utils.biomeRegistry().stream().filter(predicate).map(Utils::getBiomeName).sorted().toList();
         assertEquals(expected, new ArrayList<>(shown.keySet()).stream().sorted().toList());
     }
 
@@ -96,7 +95,7 @@ class BiomeSelectorTest extends PanelTestSupport {
         // Sorted by name, first page holds 21 biomes
         Map<String, Map.Entry<Integer, PanelItem>> shown = shownBiomes();
         assertEquals(21, shown.size());
-        String first = Arrays.stream(Biome.values()).map(Biome::name).sorted().findFirst().orElseThrow();
+        String first = Utils.biomeRegistry().stream().map(Utils::getBiomeName).sorted().findFirst().orElseThrow();
         assertEquals(10, shown.get(first).getKey());
         assertTrue(hasItem(NEXT));
         assertTrue(hasItem(SEARCH));
@@ -105,7 +104,7 @@ class BiomeSelectorTest extends PanelTestSupport {
 
     @Test
     void testExcludedBiomesAreNotShown() {
-        Set<Biome> excluded = Arrays.stream(Biome.values())
+        Set<Biome> excluded = Utils.biomeRegistry().stream()
                 .filter(b -> b != Biome.PLAINS && b != Biome.DESERT).collect(Collectors.toSet());
 
         open(excluded);
@@ -183,12 +182,12 @@ class BiomeSelectorTest extends PanelTestSupport {
                     anyString(), anyString()));
 
             consumer.getValue().accept("Ocean");
-            assertAllShownMatch(b -> b.name().contains("OCEAN"));
+            assertAllShownMatch(b -> Utils.getBiomeName(b).contains("OCEAN"));
             assertTrue(joined(item(SEARCH)).contains("Searching Ocean"));
 
             // Aquatic filter on top of the search
             click(4, openPanel().getItems().get(4), ClickType.LEFT);
-            assertAllShownMatch(b -> b.name().contains("OCEAN") && Utils.isAquaticBiome(b));
+            assertAllShownMatch(b -> Utils.getBiomeName(b).contains("OCEAN") && Utils.isAquaticBiome(b));
 
             // Right click clears the search, the filter stays
             click(SEARCH, ClickType.RIGHT);

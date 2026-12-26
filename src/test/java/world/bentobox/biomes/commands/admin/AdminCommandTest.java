@@ -1,22 +1,16 @@
 package world.bentobox.biomes.commands.admin;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
-import org.bukkit.World;
-import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -145,11 +139,7 @@ class AdminCommandTest extends CommonTestSetup {
         args.add("unknown_subcommand");
 
         // When an unknown subcommand is passed, it should show help
-        boolean result = command.execute(adminUser, "admin", args);
-
-        // Depending on implementation, might be true or false
-        // The important part is it doesn't crash
-        assertTrue(true);
+        assertDoesNotThrow(() -> command.execute(adminUser, "admin", args));
     }
 
     @Test

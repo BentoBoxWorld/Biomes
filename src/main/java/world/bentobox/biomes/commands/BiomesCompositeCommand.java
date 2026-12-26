@@ -33,7 +33,7 @@ public abstract class BiomesCompositeCommand extends CompositeCommand
      * @param label the label
      * @param aliases the aliases
      */
-    public BiomesCompositeCommand(BiomesAddon addon,
+    protected BiomesCompositeCommand(BiomesAddon addon,
         CompositeCommand parentCommand,
         String label,
         String... aliases)
@@ -51,7 +51,7 @@ public abstract class BiomesCompositeCommand extends CompositeCommand
      */
     protected BiomesObject getBiomeObject(List<String> args, User user)
     {
-        if (args.size() > 0)
+        if (!args.isEmpty())
         {
             String uniqueID = args.get(0);
             String addonName = Utils.getGameMode(this.getWorld());
@@ -127,7 +127,7 @@ public abstract class BiomesCompositeCommand extends CompositeCommand
             {
                 range = Integer.parseInt(args.get(2));
             }
-            catch (Exception e)
+            catch (Exception _)
             {
                 range = -1;
             }

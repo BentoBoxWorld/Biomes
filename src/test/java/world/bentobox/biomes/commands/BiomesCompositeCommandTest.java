@@ -8,19 +8,18 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
-import org.bukkit.block.Biome;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import world.bentobox.bentobox.api.commands.CompositeCommand;
 import world.bentobox.bentobox.api.user.User;
-import world.bentobox.bentobox.util.Util;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.CommonTestSetup;
 import world.bentobox.biomes.config.Settings;
@@ -195,76 +194,14 @@ class BiomesCompositeCommandTest extends CommonTestSetup {
         assertEquals(Settings.UpdateMode.ISLAND, result);
     }
 
-    @Test
-    void testGetUpdateRangeWithValidRange() {
+    @ParameterizedTest
+    @CsvSource({"50, 50", "1, 1", "1000, 1000", "0, 0", "-5, -5", "invalid, -1"})
+    void testGetUpdateRange(String argument, int expected) {
         when(command.getWorld()).thenReturn(world);
 
-        List<String> args = Arrays.asList("plains", "ISLAND", "50");
-        User user = User.getInstance(mockPlayer);
+        List<String> args = Arrays.asList("plains", "ISLAND", argument);
 
-        int result = command.getUpdateRange(args, user);
-
-        assertEquals(50, result);
-    }
-
-    @Test
-    void testGetUpdateRangeWithSmallRange() {
-        when(command.getWorld()).thenReturn(world);
-
-        List<String> args = Arrays.asList("plains", "ISLAND", "1");
-        User user = User.getInstance(mockPlayer);
-
-        int result = command.getUpdateRange(args, user);
-
-        assertEquals(1, result);
-    }
-
-    @Test
-    void testGetUpdateRangeWithLargeRange() {
-        when(command.getWorld()).thenReturn(world);
-
-        List<String> args = Arrays.asList("plains", "ISLAND", "1000");
-        User user = User.getInstance(mockPlayer);
-
-        int result = command.getUpdateRange(args, user);
-
-        assertEquals(1000, result);
-    }
-
-    @Test
-    void testGetUpdateRangeWithInvalidRange() {
-        when(command.getWorld()).thenReturn(world);
-
-        List<String> args = Arrays.asList("plains", "ISLAND", "invalid");
-        User user = User.getInstance(mockPlayer);
-
-        int result = command.getUpdateRange(args, user);
-
-        assertEquals(-1, result);
-    }
-
-    @Test
-    void testGetUpdateRangeWithZeroRange() {
-        when(command.getWorld()).thenReturn(world);
-
-        List<String> args = Arrays.asList("plains", "ISLAND", "0");
-        User user = User.getInstance(mockPlayer);
-
-        int result = command.getUpdateRange(args, user);
-
-        assertEquals(0, result);
-    }
-
-    @Test
-    void testGetUpdateRangeWithNegativeRange() {
-        when(command.getWorld()).thenReturn(world);
-
-        List<String> args = Arrays.asList("plains", "ISLAND", "-5");
-        User user = User.getInstance(mockPlayer);
-
-        int result = command.getUpdateRange(args, user);
-
-        assertEquals(-5, result);
+        assertEquals(expected, command.getUpdateRange(args, User.getInstance(mockPlayer)));
     }
 
     @Test

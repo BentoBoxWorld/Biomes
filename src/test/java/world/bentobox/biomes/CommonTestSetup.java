@@ -9,7 +9,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
@@ -190,7 +189,8 @@ public abstract class CommonTestSetup {
 
         // Util static mock
         mockedUtil = Mockito.mockStatic(Util.class, Mockito.CALLS_REAL_METHODS);
-        mockedUtil.when(() -> Util.getWorld(any())).thenReturn(mock(World.class));
+        World utilWorld = mock(World.class);
+        mockedUtil.when(() -> Util.getWorld(any())).thenReturn(utilWorld);
         Util.setPlugin(plugin);
         mockedUtil.when(() -> Util.findFirstMatchingEnum(any(), any())).thenCallRealMethod();
 

@@ -386,9 +386,10 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      * Gets required level.
      *
      * @return the required level
+     * @deprecated only used to migrate old data. Use {@link #getUnlockLevel()}.
      */
     @Nullable
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     public Long getRequiredLevel()
     {
         return requiredLevel;
@@ -399,8 +400,9 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      * Sets required level.
      *
      * @param requiredLevel the required level
+     * @deprecated only used to migrate old data. Use {@link #setUnlockLevel}.
      */
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     public void setRequiredLevel(@Nullable Long requiredLevel)
     {
         this.requiredLevel = requiredLevel;
@@ -411,9 +413,10 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      * Gets required cost.
      *
      * @return the required cost
+     * @deprecated only used to migrate old data. Use {@link #getUnlockCost()}.
      */
     @Nullable
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     public Double getRequiredCost()
     {
         return requiredCost;
@@ -424,8 +427,9 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      * Sets required cost.
      *
      * @param requiredCost the required cost
+     * @deprecated only used to migrate old data. Use {@link #setUnlockCost}.
      */
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     public void setRequiredCost(@Nullable Double requiredCost)
     {
         this.requiredCost = requiredCost;
@@ -436,9 +440,10 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      * Gets required permissions.
      *
      * @return the required permissions
+     * @deprecated only used to migrate old data. Use {@link #getUnlockPermissions()}.
      */
     @Nullable
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     public Set<String> getRequiredPermissions()
     {
         return requiredPermissions;
@@ -449,8 +454,9 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      * Sets required permissions.
      *
      * @param requiredPermissions the required permissions
+     * @deprecated only used to migrate old data. Use {@link #setUnlockPermissions}.
      */
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     public void setRequiredPermissions(@Nullable Set<String> requiredPermissions)
     {
         this.requiredPermissions = requiredPermissions;
@@ -564,14 +570,14 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
 
         if (this.unlockItems != null && !this.unlockItems.isEmpty())
         {
-            object.setUnlockItems(this.unlockItems.stream().map(ItemStack::clone).collect(Collectors.toList()));
+            object.setUnlockItems(this.unlockItems.stream().map(ItemStack::clone).collect(Collectors.toCollection(ArrayList::new)));
         }
 
         object.setCost(this.cost);
 
         if (this.itemCost != null && !this.itemCost.isEmpty())
         {
-            object.setItemCost(this.itemCost.stream().map(ItemStack::clone).collect(Collectors.toList()));
+            object.setItemCost(this.itemCost.stream().map(ItemStack::clone).collect(Collectors.toCollection(ArrayList::new)));
         }
 
         object.setCostMode(this.costMode);
@@ -734,7 +740,7 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      */
     @Expose
     @Nullable
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     private Long requiredLevel;
 
     /**
@@ -743,7 +749,7 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      */
     @Expose
     @Nullable
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     private Double requiredCost;
 
     /**
@@ -752,6 +758,6 @@ public class BiomesObject implements DataObject, Comparable<BiomesObject>
      */
     @Expose
     @Nullable
-    @Deprecated
+    @Deprecated(since = "2.0.0")
     private Set<String> requiredPermissions;
 }

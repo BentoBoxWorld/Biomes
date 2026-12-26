@@ -13,7 +13,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Predicate;
 
 import lv.id.bonne.panelutils.PanelUtils;
 import world.bentobox.bentobox.api.panels.PanelItem;
@@ -102,223 +102,297 @@ public class AdminPanel extends CommonPanel
         List<String> description = new ArrayList<>();
         description.add(this.user.getTranslationOrNothing(reference + ".description"));
 
-        Material material;
-        PanelItem.ClickHandler clickHandler;
-        boolean glow = false;
+        PanelItemBuilder itemBuilder = new PanelItemBuilder().
+            name(name);
 
         switch (button)
         {
-            case MANAGE_ISLANDS:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-open"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    IslandManagePanel.open(this);
-                    return true;
-                };
-                material = Material.PLAYER_HEAD;
-                break;
-            }
-            case MANAGE_BIOMES:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-open"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    BiomeManagePanel.open(this);
-                    return true;
-                };
-                material = Material.COBBLESTONE;
-                break;
-            }
-            case MANAGE_BUNDLES:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-open"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    BundleManagePanel.open(this);
-                    return true;
-                };
-                material = Material.CHEST;
-                break;
-            }
-            case SETTINGS:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-open"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    SettingsPanel.open(this);
-                    return true;
-                };
-                material = Material.CRAFTING_TABLE;
-                break;
-            }
-            case IMPORT_TEMPLATE:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-open"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    LibraryPanel.open(this, LibraryPanel.Library.TEMPLATE);
-                    return true;
-                };
-                material = Material.BOOKSHELF;
-                break;
-            }
-            case WEB_LIBRARY:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-open"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    LibraryPanel.open(this, LibraryPanel.Library.WEB);
-                    return true;
-                };
-                material = Material.COBWEB;
-                break;
-            }
-            case EXPORT_FROM_DATABASE:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-export"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    // This consumer process file exporting after user input is returned.
-                    Consumer<String> fileNameConsumer = value ->
-                    {
-                        if (value != null)
-                        {
-                            this.addon.getImportManager().generateDatabaseFile(this.user,
-                                this.world,
-                                Utils.sanitizeInput(value));
-                        }
-
-                        this.build();
-                    };
-
-                    // This function checks if file can be created.
-                    Function<String, Boolean> validationFunction = fileName ->
-                    {
-                        String sanitizedName = Utils.sanitizeInput(fileName);
-                        return !new File(this.addon.getDataFolder(),
-                            sanitizedName.endsWith(".json") ? sanitizedName : sanitizedName + ".json").exists();
-                    };
-
-                    // Call a conversation API to get input string.
-                    ConversationUtils.createIDStringInput(fileNameConsumer,
-                        validationFunction,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "exported-file-name"),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "database-export-completed",
-                            Constants.PARAMETER_WORLD, world.getName()),
-                        Constants.CONVERSATIONS + "file-name-exist");
-
-                    return true;
-                };
-                material = Material.HOPPER;
-                break;
-            }
-            case IMPORT_TO_DATABASE:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-open"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    LibraryPanel.open(this, LibraryPanel.Library.DATABASE);
-                    return true;
-                };
-                material = Material.BOOKSHELF;
-                glow = true;
-                break;
-            }
-            case WIPE_ISLANDS_DATA:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-wipe"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    // Create consumer that accepts value from conversation.
-                    Consumer<Boolean> consumer = value ->
-                    {
-                        if (value)
-                        {
-                            this.addon.getAddonManager().
-                                wipeIslandData(this.addon.getPlugin().getIWM().getAddon(this.world));
-                        }
-
-                        this.build();
-                    };
-                    // Create conversation that gets user acceptance to delete island data.
-                    ConversationUtils.createConfirmation(
-                        consumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "confirm-island-data-deletion",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "user-data-removed",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
-
-                    return true;
-                };
-
-                material = Material.TNT;
-                break;
-            }
-            case WIPE_BIOMES_DATA:
-            {
-                description.add("");
-                description.add(this.user.getTranslation(Constants.TIPS + "click-to-wipe"));
-
-                clickHandler = (panel, user1, clickType, slot) ->
-                {
-                    // Create consumer that accepts value from conversation.
-                    Consumer<Boolean> consumer = value ->
-                    {
-                        if (value)
-                        {
-                            this.addon.getAddonManager().
-                                wipeGameModeBiomes(this.addon.getPlugin().getIWM().getAddon(this.world));
-                        }
-
-                        this.build();
-                    };
-                    // Create conversation that gets user acceptance to delete generator data.
-                    ConversationUtils.createConfirmation(
-                        consumer,
-                        this.user,
-                        this.user.getTranslation(Constants.CONVERSATIONS + "confirm-biome-data-deletion",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
-                        this.user.getTranslation(Constants.CONVERSATIONS + "biome-data-removed",
-                            Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
-
-                    return true;
-                };
-
-                material = Material.TNT;
-                break;
-            }
-            default:
+            case MANAGE_ISLANDS -> this.fillManageIslands(itemBuilder, description);
+            case MANAGE_BIOMES -> this.fillManageBiomes(itemBuilder, description);
+            case MANAGE_BUNDLES -> this.fillManageBundles(itemBuilder, description);
+            case SETTINGS -> this.fillSettings(itemBuilder, description);
+            case IMPORT_TEMPLATE -> this.fillImportTemplate(itemBuilder, description);
+            case WEB_LIBRARY -> this.fillWebLibrary(itemBuilder, description);
+            case EXPORT_FROM_DATABASE -> this.fillExportFromDatabase(itemBuilder, description);
+            case IMPORT_TO_DATABASE -> this.fillImportToDatabase(itemBuilder, description);
+            case WIPE_ISLANDS_DATA -> this.fillWipeIslandsData(itemBuilder, description);
+            case WIPE_BIOMES_DATA -> this.fillWipeBiomesData(itemBuilder, description);
+            default -> {
                 return PanelItem.empty();
+            }
         }
 
-        return new PanelItemBuilder().
-            name(name).
-            description(description).
-            icon(material).
-            clickHandler(clickHandler).
-            glow(glow).
-            build();
+        return itemBuilder.description(description).build();
+    }
+
+
+    /**
+     * Fills the manage islands button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillManageIslands(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_OPEN));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            IslandManagePanel.open(this);
+            return true;
+        });
+        itemBuilder.icon(Material.PLAYER_HEAD);
+    }
+
+
+    /**
+     * Fills the manage biomes button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillManageBiomes(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_OPEN));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            BiomeManagePanel.open(this);
+            return true;
+        });
+        itemBuilder.icon(Material.COBBLESTONE);
+    }
+
+
+    /**
+     * Fills the manage bundles button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillManageBundles(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_OPEN));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            BundleManagePanel.open(this);
+            return true;
+        });
+        itemBuilder.icon(Material.CHEST);
+    }
+
+
+    /**
+     * Fills the settings button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillSettings(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_OPEN));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            SettingsPanel.open(this);
+            return true;
+        });
+        itemBuilder.icon(Material.CRAFTING_TABLE);
+    }
+
+
+    /**
+     * Fills the import template button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillImportTemplate(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_OPEN));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            LibraryPanel.open(this, LibraryPanel.Library.TEMPLATE);
+            return true;
+        });
+        itemBuilder.icon(Material.BOOKSHELF);
+    }
+
+
+    /**
+     * Fills the web library button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillWebLibrary(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_OPEN));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            LibraryPanel.open(this, LibraryPanel.Library.WEB);
+            return true;
+        });
+        itemBuilder.icon(Material.COBWEB);
+    }
+
+
+    /**
+     * Fills the export from database button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillExportFromDatabase(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-export"));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            // This consumer process file exporting after user input is returned.
+            Consumer<String> fileNameConsumer = value ->
+            {
+                if (value != null)
+                {
+                    this.addon.getImportManager().generateDatabaseFile(this.user,
+                        this.world,
+                        Utils.sanitizeInput(value));
+                }
+
+                this.build();
+            };
+
+            // This function checks if file can be created.
+            Predicate<String> validationFunction = fileName ->
+            {
+                String sanitizedName = Utils.sanitizeInput(fileName);
+                return !new File(this.addon.getDataFolder(),
+                    sanitizedName.endsWith(".json") ? sanitizedName : sanitizedName + ".json").exists();
+            };
+
+            // Call a conversation API to get input string.
+            ConversationUtils.createIDStringInput(fileNameConsumer,
+                validationFunction,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "exported-file-name"),
+                this.user.getTranslation(Constants.CONVERSATIONS + "database-export-completed",
+                    Constants.PARAMETER_WORLD, world.getName()),
+                Constants.CONVERSATIONS + "file-name-exist");
+
+            return true;
+        });
+        itemBuilder.icon(Material.HOPPER);
+    }
+
+
+    /**
+     * Fills the import to database button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillImportToDatabase(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + CLICK_TO_OPEN));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            LibraryPanel.open(this, LibraryPanel.Library.DATABASE);
+            return true;
+        });
+        itemBuilder.icon(Material.BOOKSHELF);
+        itemBuilder.glow(true);
+    }
+
+
+    /**
+     * Fills the wipe islands data button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillWipeIslandsData(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-wipe"));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            // Create consumer that accepts value from conversation.
+            Consumer<Boolean> consumer = value ->
+            {
+                if (Boolean.TRUE.equals(value))
+                {
+                    this.addon.getAddonManager().
+                        wipeIslandData(this.addon.getPlugin().getIWM().getAddon(this.world));
+                }
+
+                this.build();
+            };
+            // Create conversation that gets user acceptance to delete island data.
+            ConversationUtils.createConfirmation(
+                consumer,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "confirm-island-data-deletion",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
+                this.user.getTranslation(Constants.CONVERSATIONS + "user-data-removed",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
+
+            return true;
+        });
+
+        itemBuilder.icon(Material.TNT);
+    }
+
+
+    /**
+     * Fills the wipe biomes data button.
+     *
+     * @param itemBuilder the builder of the button
+     * @param description the description lines, added to the button after this call
+     */
+    private void fillWipeBiomesData(PanelItemBuilder itemBuilder, List<String> description)
+    {
+        description.add("");
+        description.add(this.user.getTranslation(Constants.TIPS + "click-to-wipe"));
+
+        itemBuilder.clickHandler((panel, user1, clickType, slot) ->
+        {
+            // Create consumer that accepts value from conversation.
+            Consumer<Boolean> consumer = value ->
+            {
+                if (Boolean.TRUE.equals(value))
+                {
+                    this.addon.getAddonManager().
+                        wipeGameModeBiomes(this.addon.getPlugin().getIWM().getAddon(this.world));
+                }
+
+                this.build();
+            };
+            // Create conversation that gets user acceptance to delete generator data.
+            ConversationUtils.createConfirmation(
+                consumer,
+                this.user,
+                this.user.getTranslation(Constants.CONVERSATIONS + "confirm-biome-data-deletion",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)),
+                this.user.getTranslation(Constants.CONVERSATIONS + "biome-data-removed",
+                    Constants.PARAMETER_GAMEMODE, Utils.getGameMode(this.world)));
+
+            return true;
+        });
+
+        itemBuilder.icon(Material.TNT);
     }
 
 

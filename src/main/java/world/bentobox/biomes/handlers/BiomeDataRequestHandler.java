@@ -13,6 +13,7 @@ import java.util.Map;
 import world.bentobox.bentobox.api.addons.request.AddonRequestHandler;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.database.objects.BiomesObject;
+import world.bentobox.biomes.utils.Utils;
 
 
 /**
@@ -87,7 +88,7 @@ public class BiomeDataRequestHandler extends AddonRequestHandler
             biomesDataMap = new HashMap<>();
 
             biomesDataMap.put("uniqueId", biome.getUniqueId());
-            biomesDataMap.put("biome", biome.getBiome().name());
+            biomesDataMap.put("biome", Utils.getBiomeName(biome.getBiome()));
 
             biomesDataMap.put("name", biome.getFriendlyName());
             biomesDataMap.put("description", biome.getDescription());

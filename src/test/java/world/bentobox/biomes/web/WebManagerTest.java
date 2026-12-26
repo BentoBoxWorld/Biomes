@@ -1,21 +1,26 @@
 package world.bentobox.biomes.web;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import world.bentobox.bentobox.api.github.GitHubWebAPI;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
-import org.bukkit.Material;
+import org.bukkit.Server;
+import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 
-import world.bentobox.bentobox.BentoBox;
 import world.bentobox.bentobox.api.user.User;
 import world.bentobox.biomes.BiomesAddon;
 import world.bentobox.biomes.CommonTestSetup;
+import world.bentobox.biomes.managers.BiomesImportManager;
 import world.bentobox.biomes.web.objects.LibraryEntry;
 
 /**
@@ -53,181 +58,113 @@ class WebManagerTest extends CommonTestSetup {
         webManager = new WebManager(addon);
     }
 
-    @Test
-    void testConstructorWithDownloadDisabled() {
-        assertNotNull(webManager);
-        List<LibraryEntry> entries = webManager.getLibraryEntries();
-        assertNotNull(entries);
-        assertTrue(entries.isEmpty());
+    /**
+     * Makes the web library return the catalog with the given entries.
+     */
+    private GitHubWebAPI catalog(String... entries) {
+        GitHubWebAPI gitHub = mock(GitHubWebAPI.class, RETURNS_DEEP_STUBS);
+        String json = "{\"biomes\": [" + String.join(",", entries) + "]}";
+        String encoded = Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
+        // GitHub splits the encoded content into lines
+        when(gitHub.getRepository("BentoBoxWorld", "weblink").getContent("biomes/catalog.json").getContent())
+            .thenReturn(encoded.substring(0, 10) + "\n" + encoded.substring(10) + "\n");
+        when(plugin.getWebManager().getGitHub()).thenReturn(Optional.of(gitHub));
+        return gitHub;
+    }
+
+    private static String entry(String name, int slot) {
+        return "{\"name\": \"" + name + "\", \"slot\": " + slot + ", \"icon\": \"STONE\", \"repository\": \"" + name
+            + "\", \"description\": \"\", \"author\": \"a\", \"language\": \"en-US\", \"version\": \"1\","
+            + " \"for\": \"BSkyBlock\"}";
+    }
+
+    private List<String> names() {
+        return webManager.getLibraryEntries().stream().map(LibraryEntry::name).toList();
     }
 
     @Test
-    void testConstructorWithDownloadEnabled() {
-        // If download is enabled, scheduler would be called - just test with disabled
-        // To properly test download enabled would require complex mocking of Bukkit.getScheduler()
-        when(bentoBoxSettings.isGithubDownloadData()).thenReturn(false);
+    void testNoDownloadIsScheduledWhenDisabled() {
+        assertTrue(webManager.getLibraryEntries().isEmpty());
+        verify(plugin, never()).getServer();
+    }
 
-        WebManager manager = new WebManager(addon);
-        assertNotNull(manager);
+    @ParameterizedTest
+    @CsvSource({"10, 72000", "120, 144000"})
+    void testDownloadIsRepeatedAtMostHourly(int minutes, long ticks) {
+        BukkitScheduler scheduler = enableDownload(minutes);
+
+        new WebManager(addon);
+
+        verify(scheduler).runTaskTimerAsynchronously(eq(plugin), any(Runnable.class), eq(600L), eq(ticks));
     }
 
     @Test
-    void testGetLibraryEntriesEmpty() {
-        List<LibraryEntry> entries = webManager.getLibraryEntries();
+    void testDownloadRunsOnceWithoutInterval() {
+        BukkitScheduler scheduler = enableDownload(0);
 
-        assertNotNull(entries);
-        assertTrue(entries.isEmpty());
+        new WebManager(addon);
+
+        verify(scheduler).runTaskLaterAsynchronously(eq(plugin), any(Runnable.class), eq(600L));
+    }
+
+    private BukkitScheduler enableDownload(int minutes) {
+        BukkitScheduler scheduler = mock(BukkitScheduler.class);
+        Server pluginServer = mock(Server.class);
+        when(pluginServer.getScheduler()).thenReturn(scheduler);
+        when(plugin.getServer()).thenReturn(pluginServer);
+        when(bentoBoxSettings.isGithubDownloadData()).thenReturn(true);
+        when(bentoBoxSettings.getGithubConnectionInterval()).thenReturn(minutes);
+        return scheduler;
     }
 
     @Test
     void testIsEnabledWhenGithubNotPresent() {
-        when(plugin.getWebManager()).thenReturn(mock());
-        when(plugin.getWebManager().getGitHub()).thenReturn(Optional.empty());
-
-        boolean enabled = WebManager.isEnabled();
-        assertFalse(enabled);
+        assertFalse(WebManager.isEnabled());
     }
 
     @Test
-    void testRequestCatalogWithEmptyContent() {
-        // This would require mocking GitHub API - for now, test behavior with empty catalog
-        webManager.requestCatalogGitHubData(false);
-
-        List<LibraryEntry> entries = webManager.getLibraryEntries();
-        assertNotNull(entries);
-    }
-
-    @Test
-    void testGetLibraryEntriesSorted() {
-        // Manually add entries via reflection or through catalog parsing
-        LibraryEntry entry1 = LibraryEntry.fromTemplate("entry1", Material.STONE, "en", "Author", "1.0");
-        LibraryEntry entry2 = LibraryEntry.fromTemplate("entry2", Material.DIRT, "en", "Author", "1.0");
-
-        List<LibraryEntry> entries = webManager.getLibraryEntries();
-        // Entries should be sorted by slot
-        assertNotNull(entries);
-    }
-
-    @Test
-    void testWebManagerNotNull() {
-        assertNotNull(webManager);
-    }
-
-    @Test
-    void testMultipleCatalogRequests() {
-        webManager.requestCatalogGitHubData(false);
+    void testCatalogIsEmptyWithoutGitHub() {
         webManager.requestCatalogGitHubData(true);
 
-        // Should complete without error
-        assertNotNull(webManager.getLibraryEntries());
+        assertTrue(webManager.getLibraryEntries().isEmpty());
     }
 
     @Test
-    void testCatalogDataProcessing() {
-        // Test that catalog data can be processed
+    void testCatalogEntriesAreSortedBySlot() {
+        catalog(entry("second", 2), entry("first", 1));
+
         webManager.requestCatalogGitHubData(false);
 
-        List<LibraryEntry> entries = webManager.getLibraryEntries();
-        assertNotNull(entries);
-        // Entries should be sorted
-        for (int i = 1; i < entries.size(); i++) {
-            assertTrue(entries.get(i - 1).slot() <= entries.get(i).slot());
-        }
+        assertEquals(List.of("first", "second"), names());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true, 1", "false, 2"})
+    void testCatalogRequestClearsCache(boolean clearCache, int entries) {
+        catalog(entry("biomes", 1));
+        webManager.requestCatalogGitHubData(false);
+
+        webManager.requestCatalogGitHubData(clearCache);
+
+        assertEquals(entries, webManager.getLibraryEntries().size());
     }
 
     @Test
     void testGetLibraryEntriesReturnsNew() {
-        List<LibraryEntry> entries1 = webManager.getLibraryEntries();
-        List<LibraryEntry> entries2 = webManager.getLibraryEntries();
-
-        // Should return new list each time (copy)
-        assertNotSame(entries1, entries2);
-        assertEquals(entries1.size(), entries2.size());
+        assertNotSame(webManager.getLibraryEntries(), webManager.getLibraryEntries());
     }
 
     @Test
-    void testWebManagerWithLogging() {
-        when(bentoBoxSettings.isGithubDownloadData()).thenReturn(false);
-        when(bentoBoxSettings.isLogGithubDownloadData()).thenReturn(true);
-
-        WebManager manager = new WebManager(addon);
-        assertNotNull(manager);
-    }
-
-    @Test
-    void testCatalogRequestClearsCacheWhenTrue() {
+    void testEntryIsDownloadedAndImported() {
+        GitHubWebAPI gitHub = catalog(entry("biomes", 1));
         webManager.requestCatalogGitHubData(true);
+        when(gitHub.getRepository("BentoBoxWorld", "weblink").getContent("biomes/library/biomes.json").getContent())
+            .thenReturn(Base64.getEncoder().encodeToString("data".getBytes(StandardCharsets.UTF_8)) + "\n");
+        BiomesImportManager importManager = mock(BiomesImportManager.class);
+        when(addon.getImportManager()).thenReturn(importManager);
 
-        List<LibraryEntry> entries = webManager.getLibraryEntries();
-        assertNotNull(entries);
-    }
+        webManager.requestEntryGitHubData(user, world, webManager.getLibraryEntries().getFirst());
 
-    @Test
-    void testCatalogRequestKeepsCacheWhenFalse() {
-        webManager.requestCatalogGitHubData(false);
-
-        List<LibraryEntry> entries = webManager.getLibraryEntries();
-        assertNotNull(entries);
-    }
-
-    @Test
-    void testEntryGithubDataRequest() {
-        LibraryEntry entry = LibraryEntry.fromTemplate("test", Material.STONE,
-            "en", "Author", "1.0");
-
-        // Should not throw
-        webManager.requestEntryGitHubData(user, world, entry);
-
-        assertNotNull(entry);
-    }
-
-    @Test
-    void testWebManagerStateAfterConstruction() {
-        WebManager manager = new WebManager(addon);
-
-        assertNotNull(manager.getLibraryEntries());
-        assertTrue(manager.getLibraryEntries().isEmpty());
-    }
-
-    @Test
-    void testMultipleWebManagerInstances() {
-        WebManager manager1 = new WebManager(addon);
-        WebManager manager2 = new WebManager(addon);
-
-        assertNotNull(manager1);
-        assertNotNull(manager2);
-        assertNotSame(manager1, manager2);
-    }
-
-    @Test
-    void testRequestCatalogMultipleTimes() {
-        for (int i = 0; i < 5; i++) {
-            webManager.requestCatalogGitHubData(false);
-        }
-
-        // Should complete without error or exceptions
-        List<LibraryEntry> entries = webManager.getLibraryEntries();
-        assertNotNull(entries);
-    }
-
-    @Test
-    void testDownloadDisabledNoTasks() {
-        when(bentoBoxSettings.isGithubDownloadData()).thenReturn(false);
-
-        WebManager manager = new WebManager(addon);
-
-        // Should not schedule any tasks if download is disabled
-        assertNotNull(manager);
-    }
-
-    @Test
-    void testDownloadEnabledSchedulesTasks() {
-        // Keep download disabled for simplicity - testing actual scheduler would need more mocking
-        when(bentoBoxSettings.isGithubDownloadData()).thenReturn(false);
-
-        WebManager manager = new WebManager(addon);
-
-        // Should complete without error
-        assertNotNull(manager);
+        verify(importManager).processDownloadedFile(user, world, "data");
     }
 }

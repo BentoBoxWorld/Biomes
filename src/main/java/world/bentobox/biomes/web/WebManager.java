@@ -83,7 +83,7 @@ public class WebManager
             {
                 catalogContent = gitHubWebAPI.getRepository("BentoBoxWorld", "weblink").
                     getContent("biomes/catalog.json").
-                    getContent().replaceAll("\\n", "");
+                    getContent().replace("\n", "");
             }
             catch (Exception e)
             {
@@ -143,7 +143,7 @@ public class WebManager
                 biomesLibrary = gitHubWebAPI.getRepository("BentoBoxWorld", "weblink").
                     getContent("biomes/library/" + entry.repository() + ".json").
                     getContent().
-                    replaceAll("\\n", "");
+                    replace("\n", "");
             }
             catch (Exception e)
             {
